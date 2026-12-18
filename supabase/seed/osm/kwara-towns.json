@@ -1,0 +1,219 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-18T20:31:13Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 496091921,
+  "lat": 9.6099484,
+  "lon": 3.9414245,
+  "tags": {
+    "is_in": "Nigeria",
+    "name": "Kaiama",
+    "name:ru": "Каяма",
+    "place": "town"
+  }
+},
+{
+  "type": "node",
+  "id": 501414796,
+  "lat": 8.3833330,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2010826",
+    "alt_name": "Idofiyan",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Idofian",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501423662,
+  "lat": 8.8226416,
+  "lon": 4.9749570,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2026498",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Share",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501471690,
+  "lat": 8.3833330,
+  "lon": 4.8833330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2010991",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Igbaja",
+    "place": "village",
+    "source": "GNS",
+    "wikidata": "Q5991539"
+  }
+},
+{
+  "type": "node",
+  "id": 501474294,
+  "lat": 8.7281693,
+  "lon": 5.7576249,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2024860",
+    "fixme": "no population estimate available, defaulted to village",
+    "name": "Pategi",
+    "place": "town",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501474360,
+  "lat": 8.2548066,
+  "lon": 4.9899820,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2022637",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Oke Oyi",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501489807,
+  "lat": 8.1385895,
+  "lon": 5.1013260,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2023618",
+    "is_in:country": "Nigeria",
+    "name": "Omu Aran",
+    "place": "town",
+    "source": "GNS",
+    "wikidata": "Q49277987",
+    "wikipedia": "en:Omu-Aran"
+  }
+},
+{
+  "type": "node",
+  "id": 501493190,
+  "lat": 8.2416580,
+  "lon": 4.8109590,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1998332",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ajasse Ipo",
+    "place": "town",
+    "source": "GNS",
+    "wikidata": "Q4699568"
+  }
+},
+{
+  "type": "node",
+  "id": 501494826,
+  "lat": 8.2337909,
+  "lon": 4.8846815,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2022646",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Oro",
+    "place": "town",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501520048,
+  "lat": 9.1204875,
+  "lon": 4.8237942,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2013562",
+    "alt_name": "Djebba",
+    "is_in:country": "Nigeria",
+    "name": "Jebba",
+    "place": "town",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501520053,
+  "lat": 9.0166670,
+  "lon": 5.1500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2026735",
+    "fixme": "no population estimate available, defaulted to village",
+    "name": "Shonga",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501524386,
+  "lat": 8.8537499,
+  "lon": 5.4189547,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2017310",
+    "name": "Lafiagi",
+    "place": "town",
+    "population": "102779",
+    "source": "GNS",
+    "wikidata": "Q11752609"
+  }
+},
+{
+  "type": "node",
+  "id": 501528225,
+  "lat": 9.6225000,
+  "lon": 3.9480560,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2014217",
+    "alt_name": "Kaima",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Kaiama",
+    "place": "village",
+    "source": "GNS"
+  }
+}
+
+  ]
+}

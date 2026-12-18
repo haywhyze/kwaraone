@@ -14,7 +14,8 @@
 		"typecheck": "tsc --noEmit",
 		"miniapps:sql": "node --no-warnings scripts/miniapps-sql.ts > supabase/miniapps.sql",
 		"fares:sql": "node --no-warnings scripts/fares-sql.ts > supabase/seed/fares.sql",
-		"prices:sql": "node --no-warnings scripts/prices-sql.ts > supabase/seed/prices.sql"
+		"prices:sql": "node --no-warnings scripts/prices-sql.ts > supabase/seed/prices.sql",
+		"harvest:sql": "node --no-warnings scripts/harvest-sql.ts > supabase/seed/harvest.sql"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.22.0",
