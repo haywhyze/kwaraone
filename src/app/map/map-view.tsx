@@ -2,7 +2,8 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import Link from "next/link";
+import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip } from "react-leaflet";
 import { JOBS, getJob } from "@/lib/jobs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -25,11 +26,21 @@ type Pin = {
 	observed_on: string | null;
 	created_at: string;
 	is_sample: boolean;
+	/** Reports only: the report code and how many residents reported it. */
+	code?: string;
+	count?: number;
 };
 
 type Row = Omit<Pin, "lat" | "lng"> & { lat: number | null; lng: number | null };
 
 const COLUMNS = "id, job, title, area, lat, lng, observed_on, created_at, is_sample";
+
+// Reports come from their own table (public fields only) and show as one pin each, with a count.
+const REPORT_COLUMNS = "id, code, summary, area, lat, lng, report_count, created_at, is_sample";
+type ReportRow = { id: string; code: string; summary: string; area: string | null; lat: number | null; lng: number | null; report_count: number; created_at: string; is_sample: boolean };
+function reportRow(r: ReportRow): Row {
+	return { id: r.id, job: "report", title: r.summary, area: r.area, lat: r.lat, lng: r.lng, observed_on: null, created_at: r.created_at, is_sample: r.is_sample, code: r.code, count: r.report_count };
+}
 
 function hasCoords(row: Row): row is Pin {
 	return typeof row.lat === "number" && typeof row.lng === "number";
@@ -72,6 +83,21 @@ export default function MapView() {
 				setStatus("ready");
 			});
 
+		supabase
+			.from("reports")
+			.select(REPORT_COLUMNS)
+			.not("lat", "is", null)
+			.order("created_at", { ascending: false })
+			.limit(1000)
+			.then(({ data, error }) => {
+				if (cancelled || error) return;
+				setPins((prev) => {
+					const loaded = (data as ReportRow[]).map(reportRow).filter(hasCoords);
+					const ids = new Set(loaded.map((p) => p.id));
+					return [...prev.filter((p) => !ids.has(p.id)), ...loaded];
+				});
+			});
+
 		const channel = supabase
 			.channel("map-listings")
 			.on("postgres_changes", { event: "*", schema: "public", table: "listings" }, (change) => {
@@ -81,6 +107,18 @@ export default function MapView() {
 					return;
 				}
 				const row = change.new as Row;
+				setPins((prev) => {
+					const rest = prev.filter((p) => p.id !== row.id);
+					return hasCoords(row) ? [row, ...rest] : rest;
+				});
+			})
+			.on("postgres_changes", { event: "*", schema: "public", table: "reports" }, (change) => {
+				if (change.eventType === "DELETE") {
+					const id = (change.old as { id?: string }).id;
+					setPins((prev) => prev.filter((p) => p.id !== id));
+					return;
+				}
+				const row = reportRow(change.new as ReportRow);
 				setPins((prev) => {
 					const rest = prev.filter((p) => p.id !== row.id);
 					return hasCoords(row) ? [row, ...rest] : rest;
@@ -130,9 +168,14 @@ export default function MapView() {
 						<CircleMarker
 							key={pin.id}
 							center={[pin.lat, pin.lng]}
-							radius={9}
+							radius={pin.count && pin.count > 1 ? Math.min(9 + pin.count * 2, 20) : 9}
 							pathOptions={{ color: "#fff", weight: 2, fillColor: jobColour(pin.job), fillOpacity: 0.9 }}
 						>
+							{pin.count && pin.count > 1 ? (
+								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-[11px] !font-bold !text-white !shadow-none before:!hidden">
+									{pin.count}
+								</Tooltip>
+							) : null}
 							<Popup>
 								<div className="min-w-40 space-y-0.5 text-[13px] leading-snug [&_p]:!m-0">
 									{pin.is_sample && (
@@ -143,6 +186,14 @@ export default function MapView() {
 									<p className="font-semibold text-neutral-900">{pin.title}</p>
 									<p className="text-neutral-600">{pin.area ?? "Area not given"}</p>
 									<p className="text-neutral-500">{formatDate(pin)}</p>
+									{pin.code && (
+										<p className="text-neutral-700">
+											{pin.count} {pin.count === 1 ? "report" : "reports"} ·{" "}
+											<Link href={`/r/${pin.code}`} className="font-medium text-green-800 underline">
+												{pin.code}
+											</Link>
+										</p>
+									)}
 									<p className="mt-1 flex items-center gap-1.5 text-neutral-500">
 										<span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: jobColour(pin.job) }} />
 										{getJob(pin.job)?.title ?? pin.job}

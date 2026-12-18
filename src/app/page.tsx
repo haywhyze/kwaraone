@@ -92,7 +92,7 @@ export default function Home() {
 									</span>
 								)}
 								{m.content ? (
-									<p className="whitespace-pre-wrap">{m.content}</p>
+									<p className="whitespace-pre-wrap break-words">{linkify(m.content)}</p>
 								) : (
 									<span className="inline-flex gap-1 py-1" aria-label="KwaraOne is typing">
 										<Dot delay="0ms" />
@@ -202,4 +202,18 @@ function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disable
 			</div>
 		</section>
 	);
+}
+
+// Report and request pages in a reply become tappable links ("/r/KW-4821", or the full URL).
+const PAGE_LINK = /((?:https?:\/\/[^\s/]+)?\/(?:r|req)\/(?:KW|RQ)-\d{4,6})/gi;
+function linkify(text: string) {
+	return text.split(PAGE_LINK).map((part, i) => {
+		if (i % 2 === 0) return part;
+		const path = part.replace(/^https?:\/\/[^/]+/i, "");
+		return (
+			<Link key={i} href={path} className="font-medium underline">
+				{part}
+			</Link>
+		);
+	});
 }

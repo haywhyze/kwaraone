@@ -1,0 +1,128 @@
+import "server-only";
+
+import type Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+// Job 1a: the report loop's tools. The model extracts the category, the area as written and a
+// one-line summary; the file_report Postgres function does the rest (area, office, merge, log)
+// in one transaction, so routing and merging are rules, not model choices (system design §5).
+
+export const REPORT_CATEGORIES = ["road", "drainage", "waste", "power", "water", "security", "other"] as const;
+
+export type ReportContext = { residentSession: string; origin: string };
+
+export const REPORT_TOOLS: Anthropic.Tool[] = [
+	{
+		name: "file_report",
+		description:
+			"File a public problem report (job 'report'). Call once you know what is wrong and the area. It matches the area, routes it to the office for that category, merges it with the same open problem nearby, pins it on the map and logs each step. Returns the report code, office and page link, or need_area when the area can't be placed.",
+		input_schema: {
+			type: "object",
+			properties: {
+				category: {
+					type: "string",
+					enum: [...REPORT_CATEGORIES],
+					description:
+						"road (potholes, broken road or bridge), drainage (blocked gutter, flooding), waste (refuse, dumping), power (no light, streetlight, transformer), water (no pipe water, burst pipe), security (unsafe spot, theft), other.",
+				},
+				area_text: { type: "string", description: "The area exactly as the person wrote it, e.g. 'Tanke', 'Gaa Akanbi', 'near Unity roundabout'." },
+				landmark: { type: "string", description: "Nearest landmark, if they gave one." },
+				summary: { type: "string", description: "One plain-English line, at most 80 characters, e.g. 'Blocked gutter flooding the road'. No names or phone numbers." },
+				raw_text: { type: "string", description: "What the person wrote about the problem, word for word." },
+			},
+			required: ["category", "area_text", "summary", "raw_text"],
+		},
+	},
+	{
+		name: "reply_to_resident",
+		description:
+			"Save your reply to the person in their report's activity log, so the report page shows what they were told. Call once after a successful file_report, with the reply you are about to send.",
+		input_schema: {
+			type: "object",
+			properties: {
+				report_id: { type: "string", description: "The report code, e.g. KW-4821." },
+				text: { type: "string", description: "The reply, as you will send it." },
+			},
+			required: ["report_id", "text"],
+		},
+	},
+];
+
+export const REPORT_PROMPT = `## Reporting a problem (job "report", live)
+- You need two things: what is wrong, and the area. If either is missing, ask one short question for what's missing (one question even if both are missing). Do not call file_report until you have both.
+- Then call file_report once: pick the category, keep the area as they wrote it, write a one-line summary, and pass their words as raw_text. Do not use post or lookup for reports.
+- If it returns need_area, ask one short follow-up for the nearest known area, junction or market in Ilorin.
+- Only if someone may be in danger right now (a security threat, fire, a crash, live wires), tell them first to call 112, Nigeria's emergency number; a KwaraOne report is not an emergency line. Don't mention 112 otherwise.
+- After a successful file_report, call reply_to_resident once with your reply, then send exactly that reply. It gives the report code, the category, the office and the page link from the tool result. Say the report was added to that office's list in KwaraOne. Never say the office has received it, will act on it or will fix it. If merged is true, say others reported the same problem and how many reports there are now. If general_office is true, say no specific office is set for this kind of problem yet; you may add that the Kwara Welcome Centre on kwarastate.gov.ng has a general issue form. If pinned is true, say it's on the map. Keep it to three short sentences plus the link. Don't tell them to contact the office some other way: you have no contact details for it.`;
+
+const FileReportInput = z.object({
+	category: z.enum(REPORT_CATEGORIES),
+	area_text: z.string().trim().min(1).max(200),
+	landmark: z.string().trim().max(200).optional(),
+	summary: z.string().trim().min(3).max(120),
+	raw_text: z.string().trim().min(1).max(2000),
+});
+
+const ReplyInput = z.object({
+	report_id: z.string().trim().regex(/^KW-\d{4,6}$/i, "A report code like KW-4821"),
+	text: z.string().trim().min(1).max(1500),
+});
+
+type Outcome = { content: string; isError: boolean; usedSample: boolean };
+const ok = (data: unknown): Outcome => ({ content: JSON.stringify(data), isError: false, usedSample: false });
+const fail = (message: string): Outcome => ({ content: JSON.stringify({ ok: false, message }), isError: true, usedSample: false });
+
+export function isReportTool(name: string): boolean {
+	return name === "file_report" || name === "reply_to_resident";
+}
+
+export async function runReportTool(name: string, rawInput: unknown, ctx: ReportContext): Promise<Outcome> {
+	if (name === "file_report") {
+		const parsed = FileReportInput.safeParse(rawInput);
+		if (!parsed.success) return fail(`Invalid input: ${z.prettifyError(parsed.error)}`);
+		const input = parsed.data;
+		const { data, error } = await createSupabaseAdminClient().rpc("file_report", {
+			p_category: input.category,
+			p_area_text: input.area_text,
+			p_landmark: input.landmark || null,
+			p_summary: input.summary,
+			p_raw_text: input.raw_text,
+			p_session: ctx.residentSession,
+		});
+		if (error) {
+			console.error("file_report failed", error);
+			return fail("Filing failed. Say it didn't go through and to try again in a moment.");
+		}
+		const result = data as { ok: boolean; need_area?: boolean; code?: string };
+		if (!result.ok && result.need_area) {
+			return ok({
+				ok: false,
+				need_area: true,
+				message: `Couldn't place "${input.area_text}" in Ilorin. Ask one short question for the nearest known area, junction or market.`,
+			});
+		}
+		return ok({ ...result, link: `${ctx.origin}/r/${result.code}`, checked: "Office list from KwaraOne's data notes (directory leads, not verified routing)." });
+	}
+
+	if (name === "reply_to_resident") {
+		const parsed = ReplyInput.safeParse(rawInput);
+		if (!parsed.success) return fail(`Invalid input: ${z.prettifyError(parsed.error)}`);
+		const code = parsed.data.report_id.toUpperCase();
+		const supabase = createSupabaseAdminClient();
+		const { data: report } = await supabase.from("reports").select("id").eq("code", code).maybeSingle();
+		if (!report) return fail(`No report ${code}.`);
+		// Only someone who filed this report can have replies logged on it.
+		const { count } = await supabase
+			.from("report_private")
+			.select("id", { count: "exact", head: true })
+			.eq("report_id", report.id)
+			.eq("reporter_session", ctx.residentSession);
+		if (!count) return fail(`Report ${code} wasn't filed from this chat.`);
+		const { error } = await supabase.from("report_events").insert({ report_id: report.id, actor: "agent", kind: "replied", text: parsed.data.text });
+		if (error) return fail("Couldn't save the reply. Send it anyway.");
+		return ok({ ok: true, message: "Saved. Now send the same reply." });
+	}
+
+	return fail(`Unknown tool ${name}.`);
+}
