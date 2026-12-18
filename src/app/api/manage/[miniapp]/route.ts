@@ -73,7 +73,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ min
 		if (!t) return Response.json({ error: `Can't ${input.action} while ${row.status}.` }, { status: 409 });
 		if (t.needs === "amount" && !input.amount) return Response.json({ error: "Enter an amount." }, { status: 400 });
 		if (t.needs === "scheduled_at" && !input.scheduled_at) return Response.json({ error: "Pick a time." }, { status: 400 });
-		const moved = await moveRequest({ code: row.code, to: t.to, actor: "provider", as: "provider", note: input.note, amount: input.amount, scheduledAt: input.scheduled_at });
+		const moved = await moveRequest({ code: row.code, to: t.to, action: t.action, actor: "provider", as: "provider", note: input.note, amount: input.amount, scheduledAt: input.scheduled_at });
 		return Response.json({ ok: true, request: moved });
 	} catch (err) {
 		if (err instanceof MiniAppError) return Response.json({ error: err.message }, { status: 409 });

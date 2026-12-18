@@ -39,7 +39,13 @@ export type MiniApp = {
 		columns: string[];
 		/** Provider actions shown as buttons. */
 		actions: string[];
+		/** "lessons": the teacher console (Today, This week, Students) instead of columns. */
+		view?: "board" | "lessons";
 	};
+	/** Long-running states that are not stuck (e.g. lessons in progress): follow-ups skip them. */
+	quietStates?: string[];
+	/** Extra system-prompt lines for this mini app, per side. */
+	prompt?: { resident?: string; provider?: string };
 	/** Fields a posted offering uses besides title and price. */
 	offeringFields?: { key: string; label: string }[];
 	/** For tests only: hidden from residents' chat. */
@@ -135,6 +141,47 @@ export const MINIAPPS: MiniApp[] = [
 		},
 		offeringFields: [{ key: "trade", label: "Trade" }],
 	}),
+
+	// Lesson teachers: a parent books weekly lessons for one student; the teacher accepts (scheduled),
+	// marks each lesson held or missed with a note and homework (record_lesson), and ends the
+	// lessons; the parent reviews. A booking's attributes hold the student's first name only,
+	// subject, level and weekly day and time; scheduled_at holds the next lesson.
+	{
+		id: "tutor",
+		title: "Lesson teachers",
+		providerNoun: "teacher",
+		requestNoun: "lesson booking",
+		states: ["requested", "scheduled", "active", "ended", "reviewed", "declined"],
+		finalStates: ["ended", "reviewed", "declined"],
+		quietStates: ["scheduled", "active"],
+		transitions: [
+			{ action: "accept", from: "requested", to: "scheduled", by: "provider", label: "Lessons scheduled" },
+			{ action: "decline", from: "requested", to: "declined", by: "provider", label: "Declined" },
+			{ action: "cancel", from: "requested", to: "declined", by: "resident", label: "Cancelled by parent", commits: true },
+			{ action: "lesson_held", from: "scheduled", to: "active", by: "provider", label: "Lesson held" },
+			{ action: "lesson_held", from: "active", to: "active", by: "provider", label: "Lesson held" },
+			{ action: "lesson_missed", from: "scheduled", to: "scheduled", by: "provider", label: "Lesson missed" },
+			{ action: "lesson_missed", from: "active", to: "active", by: "provider", label: "Lesson missed" },
+			{ action: "reschedule", from: "scheduled", to: "scheduled", by: "provider", label: "Next lesson moved", needs: "scheduled_at" },
+			{ action: "reschedule", from: "active", to: "active", by: "provider", label: "Next lesson moved", needs: "scheduled_at" },
+			{ action: "reschedule", from: "scheduled", to: "scheduled", by: "resident", label: "Next lesson moved", needs: "scheduled_at", commits: true },
+			{ action: "reschedule", from: "active", to: "active", by: "resident", label: "Next lesson moved", needs: "scheduled_at", commits: true },
+			{ action: "end", from: "scheduled", to: "ended", by: "provider", label: "Lessons ended" },
+			{ action: "end", from: "active", to: "ended", by: "provider", label: "Lessons ended" },
+			{ action: "end", from: "scheduled", to: "ended", by: "resident", label: "Lessons ended by parent", commits: true },
+			{ action: "end", from: "active", to: "ended", by: "resident", label: "Lessons ended by parent", commits: true },
+			{ action: "review", from: "ended", to: "reviewed", by: "resident", label: "Reviewed" },
+		],
+		residentTools: ["find_teacher", "book_lesson", "review", "my_requests", "act_on_request"],
+		providerTools: ["list_my_lessons", "mark_held", "mark_missed", "set_availability", "act"],
+		console: { columns: ["requested", "scheduled", "active"], actions: ["accept", "decline", "end"], view: "lessons" },
+		prompt: {
+			resident:
+				"Lesson teachers (tutor): find_teacher needs subject and level; ask for the area if missing. Show up to three teachers with subject, levels, area, distance, monthly price and when they're free, and say which fit the parent's days and times. book_lesson takes the student's first name only: never ask for a surname, and if the parent gives a full name use only the first name. Put the weekly days and times in day_time like 'Tue 17:00, Thu 17:00', using a time inside the teacher's availability. Always confirm in one line ending 'Shall I go ahead?' before booking, even if they already said 'book', and call book_lesson with confirmed: true only after they answer yes. The teacher accepts the booking; the parent follows lessons, notes and homework at /req/<code>. Say the source and the listed_on date; never call a sample listing checked. Write plain text: no asterisks or other markdown. Earlier turns show only your replies, not the tools you called, so never apologise for not having checked.",
+			provider:
+				"Lesson teachers (tutor): for 'Who I teach this week?' or 'Which lesson I get tomorrow?' call list_my_lessons (range 'week' covers today and the next six days; pick out the day they asked about) and answer by day: time, student, subject, level, and the code. New bookings waiting for them are listed separately; accept or decline them with act. To mark a lesson, find the student's code with list_my_lessons, then call mark_held (with any note and homework they gave) or mark_missed. When they say a lesson was held, mark it straight away, even if no weekly lesson is due today: mark_held records it as an extra lesson today. Students are named by first name only. Write plain text: no asterisks or other markdown. Earlier turns show only your replies, not the tools you called, so never apologise for not having checked.",
+		},
+	},
 ];
 
 export function getMiniApp(id: string): MiniApp | undefined {

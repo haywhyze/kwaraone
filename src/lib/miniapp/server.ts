@@ -44,7 +44,7 @@ export type RequestRow = {
 	updated_at: string;
 };
 
-export type RequestEvent = { created_at: string; actor: Role; kind: string; text: string | null };
+export type RequestEvent = { created_at: string; actor: Role; kind: string; text: string | null; data?: Record<string, unknown> | null };
 
 /** Request columns that are safe to return to any caller. */
 const REQUEST_COLUMNS = "code, miniapp, provider_id, offering_id, status, quote_amount, scheduled_at, attributes, rating, review, created_at, updated_at";
@@ -147,8 +147,8 @@ export async function createRequest(args: {
 	details: string;
 	offeringId?: string;
 	scheduledAt?: string;
-	/** Extra fields stored on the request, e.g. { area: "Tanke" }. */
-	attributes?: Record<string, string>;
+	/** Extra fields kept on the request (details is added from `details`). */
+	attributes?: Record<string, unknown>;
 }): Promise<RequestRow> {
 	const { data, error } = await db().rpc("create_request", {
 		p_miniapp: args.miniapp,
@@ -185,6 +185,8 @@ export async function moveRequest(args: {
 	note?: string;
 	amount?: number;
 	scheduledAt?: string;
+	/** The transition's action. Needed when two moves join the same states (e.g. reschedule and lesson_held). */
+	action?: string;
 }): Promise<RequestRow> {
 	const { data, error } = await db().rpc("move_request", {
 		p_code: args.code,
@@ -194,6 +196,7 @@ export async function moveRequest(args: {
 		p_as: args.as,
 		p_amount: args.amount ?? null,
 		p_scheduled_at: args.scheduledAt ?? null,
+		...(args.action ? { p_action: args.action } : {}),
 	});
 	if (error) throw new MiniAppError(error.code === "P0001" || error.code === "P0002" ? error.message : "Could not update the request.");
 	const { resident_session: _hidden, ...row } = data as RequestRow & { resident_session?: string };
@@ -236,7 +239,7 @@ export async function listRequestsForResident(residentSession: string): Promise<
 export async function getRequestPage(code: string) {
 	const { data, error } = await db()
 		.from("requests")
-		.select(`${REQUEST_COLUMNS}, providers(name, area, contact_label, is_sample), offerings(title), request_events(created_at, actor, kind, text)`)
+		.select(`${REQUEST_COLUMNS}, providers(name, area, contact_label, is_sample), offerings(title), request_events(created_at, actor, kind, text, data)`)
 		.eq("code", code.toUpperCase())
 		.order("created_at", { referencedTable: "request_events", ascending: true })
 		.maybeSingle();
@@ -273,7 +276,7 @@ export async function nudgeStuckRequests(minutes: number, apps: MiniApp[]): Prom
 	const nudged: string[] = [];
 	for (const r of (data ?? []) as { id: string; code: string; miniapp: string; status: string; updated_at: string; request_events: { kind: string; created_at: string }[] }[]) {
 		const app = getMiniApp(r.miniapp);
-		if (!app || app.finalStates.includes(r.status)) continue;
+		if (!app || app.finalStates.includes(r.status) || app.quietStates?.includes(r.status)) continue;
 		if (r.request_events.some((e) => e.kind === "nudge" && e.created_at >= r.updated_at)) continue;
 		const waitingOn = app.transitions.some((t) => t.from === r.status && t.by === "provider") ? `the ${app.providerNoun}` : "the resident";
 		const { error: insertError } = await db()

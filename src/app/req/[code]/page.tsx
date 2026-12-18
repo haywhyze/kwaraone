@@ -11,7 +11,7 @@ type Page = {
 		status: string;
 		quote_amount: number | null;
 		scheduled_at: string | null;
-		attributes: { details?: string };
+		attributes: { details?: string; student_first_name?: string; subject?: string; level?: string; day_time?: string };
 		rating?: number | null;
 		review?: string | null;
 		created_at: string;
@@ -19,7 +19,7 @@ type Page = {
 	};
 	provider: { name: string; area: string | null; contact_label: string | null; is_sample: boolean; rating?: { average: number | null; count: number } } | null;
 	offering: string | null;
-	events: { created_at: string; actor: "agent" | "provider" | "resident"; kind: string; text: string | null }[];
+	events: { created_at: string; actor: "agent" | "provider" | "resident"; kind: string; text: string | null; data?: { lesson_date?: string; note?: string; homework?: string } | null }[];
 	miniapp: { title: string; requestNoun: string; providerNoun: string } | null;
 };
 
@@ -94,6 +94,8 @@ export default function RequestPage() {
 				)}
 				<p className="mt-1 text-xs text-neutral-500">Payment goes directly to the {page.miniapp?.providerNoun ?? "provider"} for now. KwaraOne records the agreed price.</p>
 
+				{r.attributes.student_first_name && <Lessons page={page} />}
+
 				<h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-neutral-500">Timeline</h2>
 				<ol className="mt-2 border-l-2 border-green-700/20 pl-4">
 					{page.events.map((e, i) => (
@@ -109,5 +111,50 @@ export default function RequestPage() {
 				<Link href="/" className="mt-2 inline-block text-sm text-green-800 underline">Ask KwaraOne to change it</Link>
 			</main>
 		</div>
+	);
+}
+
+/** Lesson teachers: the booking and every lesson's note and homework, newest first. */
+function Lessons({ page }: { page: Page }) {
+	const a = page.request.attributes;
+	const lessons = page.events.filter((e) => e.kind === "lesson_held" || e.kind === "lesson_missed").reverse();
+	const homework = lessons.find((e) => e.data?.homework)?.data?.homework;
+	const day = (d: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(`${d}T00:00:00Z`));
+	return (
+		<section className="mt-5 rounded-xl border border-neutral-200 bg-white p-4">
+			<h2 className="text-base font-semibold text-neutral-900">
+				{a.student_first_name}&apos;s {a.subject} lessons
+			</h2>
+			<p className="text-sm text-neutral-600">
+				{a.level} · {a.day_time}
+			</p>
+			{homework && (
+				<p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+					<span className="font-semibold">Latest homework:</span> {homework}
+				</p>
+			)}
+			{lessons.length === 0 ? (
+				<p className="mt-3 text-sm text-neutral-500">Notes and homework from each lesson will show here.</p>
+			) : (
+				<ul className="mt-3 divide-y divide-neutral-100">
+					{lessons.map((e, i) => (
+						<li key={i} className="py-2.5 text-sm">
+							<p className="flex items-center gap-2">
+								<span className="font-medium text-neutral-900">{e.data?.lesson_date ? day(e.data.lesson_date) : when(e.created_at)}</span>
+								<span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${e.kind === "lesson_held" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+									{e.kind === "lesson_held" ? "Held" : "Missed"}
+								</span>
+							</p>
+							{e.data?.note && <p className="mt-0.5 text-neutral-700">{e.data.note}</p>}
+							{e.data?.homework && (
+								<p className="mt-0.5 text-neutral-700">
+									<span className="font-semibold">Homework:</span> {e.data.homework}
+								</p>
+							)}
+						</li>
+					))}
+				</ul>
+			)}
+		</section>
 	);
 }

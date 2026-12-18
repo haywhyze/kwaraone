@@ -34,15 +34,27 @@ import {
 	isArtisanTool,
 	runArtisanTool,
 } from "@/lib/miniapp/artisan-tools";
+import { TUTOR_TOOL_NAMES, runTutorTool, tutorToolDefinitions } from "@/lib/miniapp/tutor";
 
 // Generic mini-app tools (system design §18). Each reads the mini app's states and actions
 // from lib/miniapps.ts, so a basic mini app needs no new code. Every action the agent takes
 // is logged in request_events with actor 'agent' by create_request / move_request.
 
 export type ChatRole = "resident" | "provider";
-export type MiniAppContext = { role: ChatRole; residentSession: string; providerId?: string | null };
+export type MiniAppContext = {
+	role: ChatRole;
+	residentSession: string;
+	providerId?: string | null;
+	/** The agent's previous reply in this conversation, so a tool can check it asked for confirmation. */
+	lastAssistant?: string;
+};
 
-const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS, ...ARTISAN_RESIDENT_TOOLS, ...ARTISAN_PROVIDER_TOOLS]);
+const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS, ...ARTISAN_RESIDENT_TOOLS, ...ARTISAN_PROVIDER_TOOLS, ...TUTOR_TOOL_NAMES]);
+
+/** Tool names a role gets from the mini apps it can use. */
+function toolNamesFor(role: ChatRole): Set<string> {
+	return new Set(miniAppsFor(role).flatMap((m) => (role === "resident" ? m.residentTools : m.providerTools)));
+}
 
 export function isMiniAppTool(name: string): boolean {
 	return ALL_TOOL_NAMES.has(name);
@@ -184,7 +196,7 @@ export function getMiniAppTools(role: ChatRole, providerMiniapp?: string): Anthr
 	const apps = chatApps(role, providerMiniapp);
 	if (!apps.length) return [];
 	const names = new Set(apps.flatMap((m) => (role === "resident" ? m.residentTools : m.providerTools)));
-	const defs = { ...definitions(role), ...artisanToolDefinitions() };
+	const defs = { ...definitions(role), ...artisanToolDefinitions(), ...tutorToolDefinitions() };
 	return [...names].filter((n) => defs[n]).map((n) => defs[n]!);
 }
 
@@ -199,13 +211,14 @@ export function miniAppPrompt(role: ChatRole, providerName?: string, providerMin
 			return `- ${m.id}: ${m.title}. A ${m.providerNoun} handles ${m.requestNoun}s. States: ${m.states.join(", ")}. Actions: ${[...new Set(actions)].join("; ")}.`;
 		})
 		.join("\n");
+	const extra = apps.map((m) => m.prompt?.[role]).filter(Boolean).map((line) => `- ${line}`).join("\n");
 	const common = `## Mini apps: doing the job inside KwaraOne
 You don't just answer about these jobs; you carry them out through the tools. Every action you take is logged for both sides.
 - Before anything that commits the person (a booking, accepting a quote, cancelling, rescheduling for a resident) say in one line exactly what you'll do and ask "Shall I go ahead?". Call the tool with confirmed: true only after they say yes.
 - Only state prices, names and codes that a tool returned. Say "sample" for providers or offerings marked is_sample.
 - Payment happens directly between the resident and the provider; KwaraOne only records the agreed price.
 - After a booking, give the request code and say they can follow it at /req/<code>.
-${list || "- None live yet."}${hasArtisan ? `\n\n${ARTISAN_PROMPT}` : ""}`;
+${list || "- None live yet."}${extra ? `\n${extra}` : ""}${hasArtisan ? `\n\n${ARTISAN_PROMPT}` : ""}`;
 	if (role === "provider" && providerMiniapp === "artisan") {
 		return `${common}\n\n${ARTISAN_PROVIDER_PROMPT}${providerName ? `\nThe artisan's name: ${providerName}.` : ""}`;
 	}
@@ -362,7 +375,7 @@ async function actOnRequestTool(input: z.infer<typeof ActOnRequestInput>, ctx: M
 		const what = t.action === "accept_quote" && row.quote_amount ? `accept the quote of ${money(row.quote_amount)} for ${row.code}` : `${t.label.toLowerCase()} ${row.code}`;
 		return needConfirm(`I'll ${what}.`);
 	}
-	const moved = await moveRequest({ code: row.code, to: t.to, actor: "agent", as: "resident", note: input.note, scheduledAt: input.scheduled_at });
+	const moved = await moveRequest({ code: row.code, to: t.to, action: t.action, actor: "agent", as: "resident", note: input.note, scheduledAt: input.scheduled_at });
 	return ok({ code: moved.code, status: moved.status, message: `${t.label}.` });
 }
 
@@ -411,7 +424,7 @@ async function actTool(input: z.infer<typeof ActInput>, ctx: MiniAppContext): Pr
 	if (t.needs === "amount" && !input.amount) return refuse("Ask how much to quote, in naira.");
 	if (t.needs === "scheduled_at" && !input.scheduled_at) return refuse("Ask for the new day and time.");
 	if (t.commits && !input.confirmed) return needConfirm(`I'll ${t.label.toLowerCase()} for ${row.code}.`);
-	const moved = await moveRequest({ code: row.code, to: t.to, actor: "agent", as: "provider", note: input.note, amount: input.amount, scheduledAt: input.scheduled_at });
+	const moved = await moveRequest({ code: row.code, to: t.to, action: t.action, actor: "agent", as: "provider", note: input.note, amount: input.amount, scheduledAt: input.scheduled_at });
 	return ok({ code: moved.code, status: moved.status, quote: money(moved.quote_amount), message: `${t.label}. The resident sees it on /req/${moved.code}.` });
 }
 
@@ -435,8 +448,13 @@ async function updateOfferingTool(input: z.infer<typeof UpdateOfferingInput>, ct
 // ---- Dispatcher ----
 
 export async function runMiniAppTool(name: string, rawInput: unknown, ctx: MiniAppContext): Promise<ToolOutcome> {
+	// One review tool for every mini app: it routes artisan jobs to the artisan handler.
+	if (name === "review") {
+		if (ctx.role !== "resident") return refuse("review isn't available here.");
+		return (await runTutorTool(name, rawInput, ctx))!;
+	}
 	if (isArtisanTool(name)) return runArtisanTool(name, rawInput, ctx);
-	const allowed = ctx.role === "resident" ? RESIDENT_TOOLS : PROVIDER_TOOLS;
+	const allowed = ctx.role === "resident" ? [...RESIDENT_TOOLS, ...toolNamesFor("resident")] : [...PROVIDER_TOOLS, ...toolNamesFor("provider")];
 	if (!allowed.includes(name)) return refuse(`${name} isn't available here.`);
 	const parse = <T,>(schema: z.ZodType<T>) => {
 		const r = schema.safeParse(rawInput ?? {});
@@ -444,6 +462,8 @@ export async function runMiniAppTool(name: string, rawInput: unknown, ctx: MiniA
 		return r.data;
 	};
 	try {
+		const tutor = await runTutorTool(name, rawInput, ctx);
+		if (tutor) return tutor;
 		switch (name) {
 			case "find_providers":
 				return await findProvidersTool(parse(FindProvidersInput), ctx);
