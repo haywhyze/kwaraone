@@ -1,0 +1,54 @@
+name,lga,lat,lng,kind,aliases,osm_ref
+Tanke,Ilorin South,8.48586,4.59042,area,Tanke Junction|Tanke Road,node/13078776981
+Fate,Ilorin South,8.49429,4.59402,area,Fate Road|Fate Roundabout,node/13078772825
+Unity,,8.48048,4.55973,area,Unity Road|Unity Rd|Unity Junction,node/13082226835
+Post Office,,8.48722,4.5644,area,Post-Office|Postoffice|General Post Office|GPO,node/13048283391
+Challenge,,8.48237,4.56229,area,Challenge Roundabout|Challenge Junction|Challenge Bus Stop,node/13047975257
+Offa Garage,Ilorin South,8.4533,4.58118,area,Offa garage|Offa Garage Road|Offa Garage Roundabout|Offagarage,node/13048286616
+Gaa Akanbi,Ilorin South,8.46907,4.56841,area,Gaa-Akanbi|Gaa Kanbi|Gaa-Kanbi|Ga Akanbi|Gaakanbi|Gaa Akanbi Junction,node/13087573084
+Oja Oba,Ilorin West,8.49599,4.546,market,Oja-Oba|Ojaoba|Oja Oba Market,node/13047974785
+Ipata,Ilorin East,8.4993,4.56161,market,Ipata Market|Oja Ipata,node/13047974859
+Sango,Ilorin East,8.50963,4.58596,area,Sango Road|Sango Junction,node/13048283381
+Okelele,,8.51347,4.5299,area,Oke Lele|Oke-Lele,node/13047974778
+Okekura,Ilorin West,8.49686,4.54263,area,Oke Kura|Oke-Kura,node/13047974779
+Sobi,,8.52836,4.5532,area,Sobi Road,way/580530429
+Adeta,Ilorin West,8.48548,4.51268,area,Adeta Road,way/220526155
+Ago,Ilorin West,8.49269,4.54993,market,Ago Market|Oja Ago,node/13047975297
+Taiwo,,8.48662,4.55984,area,Taiwo Road|Ibrahim Taiwo Road|Taiwo Isale|Taiwo Oke,node/13047975044
+Basin,,8.50404,4.59686,area,Basin Road,node/13048286751
+Maraba,,8.49449,4.56988,area,Maraba Motor Park,node/13047974822
+Adewole,Ilorin West,8.47784,4.51406,ward,,node/13048286773
+Ajikobi,Ilorin West,,,ward,,
+Baboko,Ilorin West,,,ward,,
+Badari,Ilorin West,,,ward,,
+Balogun Alanamu Central,Ilorin West,,,ward,Alanamu|Balogun Alanamu,
+Magaji Ngeri,Ilorin West,,,ward,,
+Oloje,Ilorin West,,,ward,,
+Ogidi,Ilorin West,,,ward,,
+Ojuekun/Zarumi,Ilorin West,,,ward,Ojuekun|Zarumi,
+Oko-Erin,Ilorin West,,,ward,Oko Erin|Okoerin,
+Ubandawaki,Ilorin West,,,ward,,
+Warrah/Egbe Jila/Oshin,Ilorin West,,,ward,Warrah|Egbe Jila,
+Agbeyangi/Gbadamu/Osin,Ilorin East,,,ward,Agbeyangi|Gbadamu,
+Gambari I,Ilorin East,,,ward,Gambari 1,
+Balogun Gambari II,Ilorin East,,,ward,Gambari II|Gambari 2|Balogun Gambari 2,
+Ibagun,Ilorin East,,,ward,,
+Apado,Ilorin East,,,ward,,
+Iponrin,Ilorin East,,,ward,,
+Magaji Are I,Ilorin East,,,ward,Magaji Are 1,
+Magaji Are II,Ilorin East,,,ward,Magaji Are 2,
+Marafa/Pepele,Ilorin East,,,ward,Marafa|Pepele,
+Maya/Ile-Apa,Ilorin East,,,ward,Maya|Ile-Apa|Ile Apa,
+Oke Oyi/Oke Ose/Alalubosa,Ilorin East,,,ward,Oke Oyi|Oke-Oyi|Oke Ose|Alalubosa,
+Zango,Ilorin East,,,ward,,
+Akanbi I,Ilorin South,,,ward,Akanbi 1,
+Akanbi II,Ilorin South,,,ward,Akanbi 2,
+Akanbi III,Ilorin South,,,ward,Akanbi 3,
+Akanbi IV,Ilorin South,,,ward,Akanbi 4,
+Akanbi V,Ilorin South,,,ward,Akanbi 5,
+Balogun-Fulani I,Ilorin South,,,ward,Balogun Fulani 1,
+Balogun-Fulani II,Ilorin South,,,ward,Balogun Fulani 2,
+Balogun-Fulani III,Ilorin South,,,ward,Balogun Fulani 3,
+Okaka I,Ilorin South,,,ward,Okaka 1,
+Okaka II,Ilorin South,,,ward,Okaka 2,
+Oke-Ogun,Ilorin South,,,ward,Oke Ogun,

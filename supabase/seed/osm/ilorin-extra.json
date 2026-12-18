@@ -1,0 +1,2237 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-18T15:49:38Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 501289935,
+  "lat": 8.5500000,
+  "lon": 4.5500000,
+  "tags": {
+    "GNS:dsg_code": "HLL",
+    "GNS:dsg_string": "hill",
+    "GNS:id": "-2026873",
+    "is_in:country": "Nigeria",
+    "name": "Sobi Rock",
+    "natural": "peak",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2296229026,
+  "lat": 8.5099846,
+  "lon": 4.5865905,
+  "tags": {
+    "name": "1 Kulende, Sango Rd, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 6556626778,
+  "lat": 8.4975001,
+  "lon": 4.5158797,
+  "tags": {
+    "junction": "yes",
+    "name": "Ita-Amon Junction, A7, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974712,
+  "lat": 8.5029022,
+  "lon": 4.5943911,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Taoheed Mosque, Basin Road, Oko Erin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974718,
+  "lat": 8.4813272,
+  "lon": 4.5413316,
+  "tags": {
+    "highway": "milestone",
+    "name": "Taiwo oke, Taiwo isale, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974720,
+  "lat": 8.4770813,
+  "lon": 4.5397282,
+  "tags": {
+    "name": "Sultan royal hotel & resort Ltd, Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974735,
+  "lat": 8.5040570,
+  "lon": 4.5967720,
+  "tags": {
+    "amenity": "school",
+    "name": "Sango Junior Secondary School, Kulende, Ilorin, Kulende, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974744,
+  "lat": 8.4764434,
+  "lon": 4.5333186,
+  "tags": {
+    "amenity": "school",
+    "name": "Queen Elizabeth Secondary School, Ibrahim Taiwo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974751,
+  "lat": 8.4631433,
+  "lon": 4.5545448,
+  "tags": {
+    "highway": "milestone",
+    "name": "Plot 6 Exodus Street, opp. NSPRI, off Asa-Dam Road, Ilorin, 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974768,
+  "lat": 8.4683050,
+  "lon": 4.5123488,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "olorunsogo central mosque, geri-alimi, Ilorin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974769,
+  "lat": 8.5089691,
+  "lon": 4.5218922,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Oloje Central Mosque, Alimi Rd, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974772,
+  "lat": 8.5372591,
+  "lon": 4.5444313,
+  "tags": {
+    "amenity": "parking",
+    "name": "Old shao garage area along malete pack, Sobi Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974778,
+  "lat": 8.5134704,
+  "lon": 4.5298973,
+  "tags": {
+    "amenity": "school",
+    "building": "school",
+    "name": "Okelele Secondary School, Okelele, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974779,
+  "lat": 8.4968571,
+  "lon": 4.5426325,
+  "tags": {
+    "amenity": "prison",
+    "name": "Oke Kura Prison, Pakata Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974781,
+  "lat": 8.4984707,
+  "lon": 4.5977488,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Ojomu building, Basin Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974795,
+  "lat": 8.4593995,
+  "lon": 4.5264456,
+  "tags": {
+    "name": "NUT OFFICE, Asa-Dam Road, Ilorin, Nigeria",
+    "office": "ngo"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974808,
+  "lat": 8.5225641,
+  "lon": 4.5539609,
+  "tags": {
+    "amenity": "parking",
+    "name": "New Shao Garage, Besides, Harmony Estate Road, Sobi Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974809,
+  "lat": 8.5137076,
+  "lon": 4.5894130,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "New Kulende Market, Jebba Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974814,
+  "lat": 8.4898496,
+  "lon": 4.5588849,
+  "tags": {
+    "name": "Monday Monday Enterprises, Emirs Road, Ilorin, Nigeria",
+    "shop": "books"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974822,
+  "lat": 8.4944893,
+  "lon": 4.5698803,
+  "tags": {
+    "name": "Maraba motor park, Maraba Motor Park, Oko Erin, Nigeria",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974823,
+  "lat": 8.4944893,
+  "lon": 4.5698803,
+  "tags": {
+    "amenity": "motorcycle_parking",
+    "name": "Maraba motor park, Maraba Motor Park, Oko Erin Ilorin East, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974826,
+  "lat": 8.4593567,
+  "lon": 4.5511844,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Living Faith Church Irewolede, Irewolede Road, Oko Erin, Nigeria",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974828,
+  "lat": 8.4859531,
+  "lon": 4.5665168,
+  "tags": {
+    "man_made": "watermill",
+    "name": "Kwara State Water Corporation, Sulu Gambari Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974830,
+  "lat": 8.4824065,
+  "lon": 4.5498122,
+  "tags": {
+    "leisure": "stadium",
+    "name": "Kwara State Stadium, Ibrahim Taiwo Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974842,
+  "lat": 8.5063938,
+  "lon": 4.5464478,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Kankatu Market, Okelele Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974843,
+  "lat": 8.4807161,
+  "lon": 4.5419569,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Kankatu central mosque, Kankatu okelele, Ilorin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974846,
+  "lat": 8.4829524,
+  "lon": 4.5511543,
+  "tags": {
+    "amenity": "school",
+    "name": "Balogun Nursery & Primary School Ibrahim Taiwo Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974847,
+  "lat": 8.4872567,
+  "lon": 4.5650233,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "J135 Sulu Gambari Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974848,
+  "lat": 8.4905922,
+  "lon": 4.5584893,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Iyana Opomalu Bus Stop, Emirs Road, Ilorin, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974854,
+  "lat": 8.4972858,
+  "lon": 4.5387307,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ita Amodu Road, Oko Erin, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974855,
+  "lat": 8.4893655,
+  "lon": 4.5493287,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Ita Amodu Rd, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974856,
+  "lat": 8.4850113,
+  "lon": 4.5516829,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Ita Amodu General Mosque, Old Yidi Road, Oko Erin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974857,
+  "lat": 8.4850113,
+  "lon": 4.5516829,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Ita Amodu General Mosque, Old Yidi Rd, Oko Erin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974858,
+  "lat": 8.4723504,
+  "lon": 4.5537941,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "irewolede, New Yidi Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974859,
+  "lat": 8.4993041,
+  "lon": 4.5616065,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ipata Market., Amilegbe Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974862,
+  "lat": 8.4645712,
+  "lon": 4.5403005,
+  "tags": {
+    "marker": "yes",
+    "name": "Iluteju Community Irewolede Ilorin, Cemetery, Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974864,
+  "lat": 8.4984548,
+  "lon": 4.5627794,
+  "tags": {
+    "name": "Ilorin South Local Gorvernment, Gambari Road, Oko Erin, Nigeria",
+    "office": "government"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974866,
+  "lat": 8.4824276,
+  "lon": 4.5494462,
+  "tags": {
+    "highway": "milestone",
+    "name": "Ibrahim Taiwo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974867,
+  "lat": 8.4824821,
+  "lon": 4.5498379,
+  "tags": {
+    "highway": "milestone",
+    "name": "Ibrahim Taiwo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974877,
+  "lat": 8.4816866,
+  "lon": 4.5487261,
+  "tags": {
+    "amenity": "bank",
+    "name": "GT Bank, Ibrahim Taiwo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974885,
+  "lat": 8.5141972,
+  "lon": 4.5895767,
+  "tags": {
+    "highway": "milestone",
+    "name": "GH7Q+JJ4, Sango Rd, adjacent Kulende Estate Junction, area, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974961,
+  "lat": 8.5265036,
+  "lon": 4.5249759,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Gbagba Alagbado Behind Sobi Specialist Hospital, Illorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974964,
+  "lat": 8.5009283,
+  "lon": 4.5555386,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Gambari Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974965,
+  "lat": 8.5010739,
+  "lon": 4.5558044,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Gambari Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974966,
+  "lat": 8.5030369,
+  "lon": 4.5508381,
+  "tags": {
+    "highway": "milestone",
+    "name": "Gambari 1, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974973,
+  "lat": 8.5005404,
+  "lon": 4.5525584,
+  "tags": {
+    "highway": "milestone",
+    "name": "G14 Gambari Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974974,
+  "lat": 8.5007500,
+  "lon": 4.5524117,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "G14 Gambari Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974975,
+  "lat": 8.5005657,
+  "lon": 4.5527103,
+  "tags": {
+    "highway": "milestone",
+    "name": "G14 Gambari Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974996,
+  "lat": 8.4847099,
+  "lon": 4.5586707,
+  "tags": {
+    "amenity": "bank",
+    "name": "First Bank - Taiwo Branch, Ibrahim Taiwo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974997,
+  "lat": 8.5005888,
+  "lon": 4.5550872,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "Fiolu Pharmacy Ltd, Gambari Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974998,
+  "lat": 8.5003917,
+  "lon": 4.5550417,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "FIOLU PHARMACY LTD Pharm Awotuyi G127, Isale, Gambari Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974999,
+  "lat": 8.4993300,
+  "lon": 4.5973533,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "FHXX+93Q, Basin Rd, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975008,
+  "lat": 8.4974465,
+  "lon": 4.5496303,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "FHW2+V3J, Gambari Rd, Oko Erin 240212, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975013,
+  "lat": 8.4924817,
+  "lon": 4.5562000,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "FHV4+2GM, Emir's Road, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975036,
+  "lat": 8.4880440,
+  "lon": 4.5603471,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "FHQ6+46M, Emirs Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975037,
+  "lat": 8.4904533,
+  "lon": 4.5590683,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "FHQ5+WHJ, Emirs Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975044,
+  "lat": 8.4866157,
+  "lon": 4.5598443,
+  "tags": {
+    "highway": "milestone",
+    "name": "Taiwo Isale, Ibrahim Taiwo Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975054,
+  "lat": 8.4825519,
+  "lon": 4.5510972,
+  "tags": {
+    "amenity": "bank",
+    "branch": "Ibrahim Taiwo Rd  Ilorin  Kwara  Nigeria",
+    "name": "Societe Generale Bank Taiwo Raod Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975090,
+  "lat": 8.4824550,
+  "lon": 4.5512706,
+  "tags": {
+    "name": "Golad MTN Office Ibrahim Taiwo Rd, Ilorin Kwara, Nigeria",
+    "office": "telecommunication"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975121,
+  "lat": 8.4596923,
+  "lon": 4.5508945,
+  "tags": {
+    "highway": "milestone",
+    "name": "irewolede Road, Ilorin Rd, Oko Erin 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975177,
+  "lat": 8.4876238,
+  "lon": 4.5363431,
+  "tags": {
+    "building": "commercial",
+    "name": "FGQP+9FH beside ibedc, Asa-Dam Rd, beside ibedc, Oja Oba, Ilorin 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975186,
+  "lat": 8.4811503,
+  "lon": 4.5423423,
+  "tags": {
+    "amenity": "bank",
+    "name": "Harmony Holdings,  Ibrahim Taiwo Rd, beside Harmony Holdings, Stadium, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975187,
+  "lat": 8.4801273,
+  "lon": 4.5390359,
+  "tags": {
+    "name": "FGJQ+3M8, Ibrahim Taiwo Rd, Ilorin 240281, Kwara, Nigeria",
+    "shop": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975189,
+  "lat": 8.4785450,
+  "lon": 4.5353201,
+  "tags": {
+    "highway": "milestone",
+    "name": "General Roundabout, Taiwo Oke, Ilorin 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975204,
+  "lat": 8.4520175,
+  "lon": 4.5377624,
+  "tags": {
+    "highway": "milestone",
+    "name": "Federal Mortgage Bank Of Nigeria, Asa-Dam Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975212,
+  "lat": 8.4992722,
+  "lon": 4.5952925,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Energy filling station, Basin Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975214,
+  "lat": 8.4931223,
+  "lon": 4.5554303,
+  "tags": {
+    "marker": "yes",
+    "name": "Emirs Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975215,
+  "lat": 8.4720523,
+  "lon": 4.5291619,
+  "tags": {
+    "highway": "services",
+    "name": "Emirate plaza, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975216,
+  "lat": 8.4962609,
+  "lon": 4.5464174,
+  "tags": {
+    "highway": "milestone",
+    "name": "Emir's Palace Roundabout, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975217,
+  "lat": 8.4962796,
+  "lon": 4.5464318,
+  "tags": {
+    "junction": "roundabout",
+    "name": "Emir's Palace Roundabout, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975247,
+  "lat": 8.4797230,
+  "lon": 4.5386520,
+  "tags": {
+    "name": "Chupet Stores, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "shop": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975266,
+  "lat": 8.4824065,
+  "lon": 4.5498122,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "CAC CHURCH TAIWO ISALE, ILORIN, Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975270,
+  "lat": 8.4457316,
+  "lon": 4.5785334,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Budo Iya Central Mosque, Asa-Dam Road, Ilorin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975272,
+  "lat": 8.4820954,
+  "lon": 4.5479714,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Bovas, Ibrahim Taiwo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975273,
+  "lat": 8.4816361,
+  "lon": 4.5428742,
+  "tags": {
+    "name": "Block 158 Ibrahim Taiwo Rd, opposite Guaranty Trust Bank, Oko Erin 240101, Kwara, Nigeria",
+    "shop": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975280,
+  "lat": 8.5082833,
+  "lon": 4.5473583,
+  "tags": {
+    "leisure": "outdoor_seating",
+    "name": "Atere compound kankatu okelele, GG5W+9QQ, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975281,
+  "lat": 8.4507624,
+  "lon": 4.5490148,
+  "tags": {
+    "highway": "milestone",
+    "name": "Asa-Dam Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975286,
+  "lat": 8.4812753,
+  "lon": 4.5624323,
+  "tags": {
+    "building": "yes",
+    "highway": "milestone",
+    "name": "Ankara Palace, Ibrahim Taiwo Road, local, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975287,
+  "lat": 8.4947502,
+  "lon": 4.5651226,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Amilegbe Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975299,
+  "lat": 8.4859962,
+  "lon": 4.5271388,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Agbo-oba Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975302,
+  "lat": 8.4592088,
+  "lon": 4.5320712,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Agaka Petroleum Asa Dam, Asa-Dam Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975312,
+  "lat": 8.4918652,
+  "lon": 4.5564050,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "98 Emirs Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975327,
+  "lat": 8.4830871,
+  "lon": 4.5487044,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "85 Ibrahim Taiwo Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975333,
+  "lat": 8.4843149,
+  "lon": 4.5574459,
+  "tags": {
+    "highway": "milestone",
+    "name": "54 Ibrahim Taiwo Rd, Oko Erin 240241, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975344,
+  "lat": 8.4801352,
+  "lon": 4.5386434,
+  "tags": {
+    "highway": "milestone",
+    "name": "Agbooba taiwo junction, 407 Ibrahim Taiwo Rd, Ilorin West 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975346,
+  "lat": 8.4893898,
+  "lon": 4.5622814,
+  "tags": {
+    "amenity": "fuel",
+    "name": "38 Emirs Rd, adjacent Total Filling Station, Post Office, Oko Erin 240103, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975392,
+  "lat": 8.4600662,
+  "lon": 4.5248982,
+  "tags": {
+    "name": "24 Asa-Dam Rd, Geri Alimi Area, Ilorin 240281, Kwara, Nigeria",
+    "office": "ngo"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975393,
+  "lat": 8.4803183,
+  "lon": 4.5390933,
+  "tags": {
+    "highway": "milestone",
+    "name": "233 Ibrahim Taiwo Rd,Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975403,
+  "lat": 8.5052553,
+  "lon": 4.5513215,
+  "tags": {
+    "marker": "yes",
+    "name": "2 BABA ABUBAKAR street, Sobi Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975419,
+  "lat": 8.4823257,
+  "lon": 4.5476440,
+  "tags": {
+    "man_made": "fuel_pump",
+    "name": "Orange, Taiwo oke, 153 Ibrahim Taiwo Rd, inside bovas petrol station, Ilorin 240242, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975421,
+  "lat": 8.4823919,
+  "lon": 4.5491175,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "150 Ibrahim Taiwo Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975424,
+  "lat": 8.4879423,
+  "lon": 4.5626736,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "142 Emirs Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975425,
+  "lat": 8.4880406,
+  "lon": 4.5626422,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "142 Emirs Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975433,
+  "lat": 8.4814327,
+  "lon": 4.5433920,
+  "tags": {
+    "highway": "milestone",
+    "name": "119 Ibrahim Taiwo Rd, Ilorin, Kwara 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975434,
+  "lat": 8.4873292,
+  "lon": 4.5594941,
+  "tags": {
+    "name": "10 Ibrahim Taiwo Rd, Ilorin 240101, Kwara, Nigeria",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975435,
+  "lat": 8.4872050,
+  "lon": 4.5596317,
+  "tags": {
+    "highway": "street_lamp",
+    "name": "10 Ibrahim Taiwo Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975445,
+  "lat": 8.5099796,
+  "lon": 4.5865849,
+  "tags": {
+    "marker": "yes",
+    "name": "1 Kulende, Sango Rd, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283343,
+  "lat": 8.4839951,
+  "lon": 4.5647195,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Yoruba Road Market Ilorin, Sulu Gambari Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283375,
+  "lat": 8.4623171,
+  "lon": 4.5211682,
+  "tags": {
+    "name": "Sevenup Bottling Company Plc 7Up Botting Company Plc, Asa-Dam Road, Oko Erin, Nigeria",
+    "shop": "country_store",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283394,
+  "lat": 8.4976839,
+  "lon": 4.5359299,
+  "tags": {
+    "name": "Pakata Road, Oko Erin, Nigeria",
+    "source": "csv_import",
+    "traffic_sign": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283399,
+  "lat": 8.4554964,
+  "lon": 4.5322136,
+  "tags": {
+    "highway": "milestone",
+    "name": "Osere, Osere Road, Asa-Dam Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286601,
+  "lat": 8.5107852,
+  "lon": 4.5947387,
+  "tags": {
+    "name": "Ori Oke Basin, Basin Road, Ilorin, Nigeria",
+    "natural": "peak",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286604,
+  "lat": 8.4778158,
+  "lon": 4.5370913,
+  "tags": {
+    "highway": "milestone",
+    "name": "Olorunsogo, Taiwo Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286608,
+  "lat": 8.5791285,
+  "lon": 4.7148199,
+  "tags": {
+    "highway": "milestone",
+    "name": "Oke Oyi, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286611,
+  "lat": 8.5004812,
+  "lon": 4.5602851,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ojagboro, Gambari Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286613,
+  "lat": 8.4820292,
+  "lon": 4.5480984,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Oja Iya, Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286624,
+  "lat": 8.4821152,
+  "lon": 4.5448057,
+  "tags": {
+    "name": "Nigeria, Oko Erin, Ibrahim Taiwo Road, Ostrich Bakery Building, Carlcare Service",
+    "shop": "yes",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286629,
+  "lat": 8.5625301,
+  "lon": 4.5584338,
+  "tags": {
+    "amenity": "school",
+    "name": "National Open University Sobi Study Center, Sobi Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286635,
+  "lat": 8.5067301,
+  "lon": 4.5970693,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Mosque, Basin Road, Oko Erin, Nigeria",
+    "religion": "muslim",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286644,
+  "lat": 8.4788414,
+  "lon": 4.5365649,
+  "tags": {
+    "name": "Mama Ifeoma Textile Hub, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "shop": "yes",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286648,
+  "lat": 8.4557817,
+  "lon": 4.5311571,
+  "tags": {
+    "leisure": "park",
+    "name": "Lanre Shittu Motors, Asa-Dam Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286660,
+  "lat": 8.5169566,
+  "lon": 4.5912832,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Kulende Old, Jebba Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286669,
+  "lat": 8.4819778,
+  "lon": 4.5442159,
+  "tags": {
+    "name": "JMK Plaza, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "shop": "yes",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286671,
+  "lat": 8.4574553,
+  "lon": 4.5292223,
+  "tags": {
+    "name": "ITF, Asa-Dam Road, Ilorin, Nigeria",
+    "office": "ngo",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286676,
+  "lat": 8.5035861,
+  "lon": 4.5153837,
+  "tags": {
+    "access": "yes",
+    "alt_name": "Ipata Oloje Spare Parts Market",
+    "amenity": "marketplace",
+    "name": "Ipata Oloje Old Spare Part Market, Anifowoshe Street, Ilorin, Nigeria",
+    "opening_hours": "Mo-Su 06:00-18:00",
+    "second_hand": "yes",
+    "shop": "car_parts",
+    "source": "csv_import",
+    "trade": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286679,
+  "lat": 8.4966648,
+  "lon": 4.5629837,
+  "tags": {
+    "name": "Ilorin South LGEA Pake, Gambari Road, Oko Erin, Nigeria",
+    "office": "government",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286704,
+  "lat": 8.4834773,
+  "lon": 4.5584216,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "First ECWA Church, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "religion": "christian",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286707,
+  "lat": 8.4820835,
+  "lon": 4.5445525,
+  "tags": {
+    "amenity": "bank",
+    "name": "Fidelity Bank Plc - Ilorin Branch, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286708,
+  "lat": 8.4813678,
+  "lon": 4.5415877,
+  "tags": {
+    "name": "Femtech Information Technology, Ibrahim Taiwo Road, opposite Ilorin Stadium Complex, Oko Erin, Nigeria",
+    "office": "it",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286713,
+  "lat": 8.4478302,
+  "lon": 4.5085593,
+  "tags": {
+    "name": "Emirate Mall Ilorin, Airforce base street, off Lagos-Ogbomosho road, Ilorin, Nigeria",
+    "shop": "mall",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286714,
+  "lat": 8.4958215,
+  "lon": 4.5498702,
+  "tags": {
+    "castle_type": "palace",
+    "historic": "castle",
+    "name": "Emir of Ilorinâ€™s Palace, Surulere Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286718,
+  "lat": 8.4823765,
+  "lon": 4.5465243,
+  "tags": {
+    "amenity": "bank",
+    "name": "Ecobank - Upper Taiwo Branch, Ilorin, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286722,
+  "lat": 8.4545491,
+  "lon": 4.5414969,
+  "tags": {
+    "leisure": "park",
+    "name": "Diamond Park, Irewolede road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286732,
+  "lat": 8.4803984,
+  "lon": 4.5383754,
+  "tags": {
+    "name": "Chupet Stores, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "shop": "yes",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286741,
+  "lat": 8.4871700,
+  "lon": 4.5658687,
+  "tags": {
+    "amenity": "bank",
+    "name": "CBN, Sulu Gambari Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286745,
+  "lat": 8.4826393,
+  "lon": 4.5554102,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "C.A.C., Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "religion": "christian",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286748,
+  "lat": 8.5006622,
+  "lon": 4.6107325,
+  "tags": {
+    "name": "Big Stuff Guest House, oloje street, Basin Area, off Taoheed road, Oko Erin, Nigeria",
+    "source": "csv_import",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286749,
+  "lat": 8.4356582,
+  "lon": 4.5719595,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Best life fuelling station, Osin olatunji, Asa-Dam Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286751,
+  "lat": 8.5040364,
+  "lon": 4.5968610,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Basin Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286752,
+  "lat": 8.4813862,
+  "lon": 4.5758912,
+  "tags": {
+    "name": "Basin Road Hotel, Ahmadu Bello Way, Oko Erin, Nigeria",
+    "source": "csv_import",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286760,
+  "lat": 8.4858215,
+  "lon": 4.5286942,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Apostolic Faith Church, Agbo-oba Road, Oko Erin, Nigeria",
+    "religion": "christian",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286768,
+  "lat": 8.4361686,
+  "lon": 4.5228521,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Ajegunle mosque, asa dam, Ilorin, Nigeria",
+    "religion": "muslim",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286770,
+  "lat": 8.4805131,
+  "lon": 4.5386390,
+  "tags": {
+    "highway": "milestone",
+    "name": "Agbo oba, Agbo Oba Street, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286773,
+  "lat": 8.4778383,
+  "lon": 4.5140586,
+  "tags": {
+    "highway": "milestone",
+    "name": "Adewole, Lagos Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286778,
+  "lat": 8.4808966,
+  "lon": 4.5422648,
+  "tags": {
+    "amenity": "bank",
+    "name": "Access Bank Plc Ilorin Branch, Ibrahim Taiwo Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286785,
+  "lat": 8.4836816,
+  "lon": 4.5585943,
+  "tags": {
+    "highway": "milestone",
+    "name": "66 Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286787,
+  "lat": 8.4826110,
+  "lon": 4.5489450,
+  "tags": {
+    "highway": "milestone",
+    "name": "157 Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13062016795,
+  "lat": 8.4786061,
+  "lon": 4.5204543,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "DEEPER LIFE CAMPUS FELLOWSHIP (IOT) Adewole, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13062019411,
+  "lat": 8.4778461,
+  "lon": 4.5200050,
+  "tags": {
+    "name": "Agbonna Logde & Suit. Adewole, Ilorin Kwara State. Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13062029361,
+  "lat": 8.4788011,
+  "lon": 4.5194418,
+  "tags": {
+    "amenity": "fuel",
+    "name": "OANDO Filling Station. Adewole, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13062032297,
+  "lat": 8.4785676,
+  "lon": 4.5188946,
+  "tags": {
+    "name": "DE-CALMCITY Adewole, Ilorin",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13062038464,
+  "lat": 8.4783926,
+  "lon": 4.5193613,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Winners Chapel Adewole, Ilorin, Nigeria",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 13062038853,
+  "lat": 8.4786244,
+  "lon": 4.5211081,
+  "tags": {
+    "name": "Henry George Hotels Ltd. Adewole, Ilorin Kwara State Nigeria.",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13062064338,
+  "lat": 8.4785133,
+  "lon": 4.5208928,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Crown cakes and Parties. Adewole, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13062065151,
+  "lat": 8.4786897,
+  "lon": 4.5207037,
+  "tags": {
+    "name": "Nd Super-Market. Adewole, Ilorin",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13078728198,
+  "lat": 8.4941661,
+  "lon": 4.5693226,
+  "tags": {
+    "addr:street": "Maraba Pack",
+    "leisure": "park",
+    "name": "Maraba First Gate, Motor Park"
+  }
+},
+{
+  "type": "node",
+  "id": 13078737093,
+  "lat": 8.4931335,
+  "lon": 4.5683532,
+  "tags": {
+    "addr:city": "Ilorin, Kwara State, Nigeria",
+    "addr:place": "Maraba",
+    "addr:street": "Murtala Muhammad Road",
+    "leisure": "park",
+    "name": "Maraba, Muritala Muhammed road"
+  }
+},
+{
+  "type": "node",
+  "id": 13078750184,
+  "lat": 8.4955286,
+  "lon": 4.5704491,
+  "tags": {
+    "addr:street": "Maraba Ilorin",
+    "amenity": "restaurant",
+    "name": "Abila Suit, Maraba, Muritala Mohammed Road"
+  }
+},
+{
+  "type": "way",
+  "id": 170728968,
+  "center": {
+    "lat": 8.5033315,
+    "lon": 4.5966774
+  },
+  "tags": {
+    "highway": "tertiary",
+    "name": "Basin Road"
+  }
+},
+{
+  "type": "way",
+  "id": 203901919,
+  "center": {
+    "lat": 8.4560808,
+    "lon": 4.5312001
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Asa Dam Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203901945,
+  "center": {
+    "lat": 8.4559235,
+    "lon": 4.5321844
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Asa Dam Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930105,
+  "center": {
+    "lat": 8.4842436,
+    "lon": 4.5502149
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 203930113,
+  "center": {
+    "lat": 8.4794531,
+    "lon": 4.5374277
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930116,
+  "center": {
+    "lat": 8.4854387,
+    "lon": 4.5653618
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Sulu Gambari road",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 203930117,
+  "center": {
+    "lat": 8.4879743,
+    "lon": 4.5611584
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930126,
+  "center": {
+    "lat": 8.4968301,
+    "lon": 4.5479180
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930133,
+  "center": {
+    "lat": 8.4969127,
+    "lon": 4.5478768
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930147,
+  "center": {
+    "lat": 8.4877905,
+    "lon": 4.5626598
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930171,
+  "center": {
+    "lat": 8.4880325,
+    "lon": 4.5604220
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930193,
+  "center": {
+    "lat": 8.4900419,
+    "lon": 4.5586735
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930196,
+  "center": {
+    "lat": 8.4935509,
+    "lon": 4.5540329
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930198,
+  "center": {
+    "lat": 8.4880246,
+    "lon": 4.5603357
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930203,
+  "center": {
+    "lat": 8.4891027,
+    "lon": 4.5596118
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930205,
+  "center": {
+    "lat": 8.4842942,
+    "lon": 4.5501668
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 203930210,
+  "center": {
+    "lat": 8.4890508,
+    "lon": 4.5595529
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930212,
+  "center": {
+    "lat": 8.4900763,
+    "lon": 4.5587489
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930227,
+  "center": {
+    "lat": 8.4879163,
+    "lon": 4.5626887
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930230,
+  "center": {
+    "lat": 8.4935058,
+    "lon": 4.5539785
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Emir Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930245,
+  "center": {
+    "lat": 8.4796893,
+    "lon": 4.5374702
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930251,
+  "center": {
+    "lat": 8.4853585,
+    "lon": 4.5653070
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Sulu Gambari",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 203930252,
+  "center": {
+    "lat": 8.4806129,
+    "lon": 4.5398869
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930257,
+  "center": {
+    "lat": 8.4805357,
+    "lon": 4.5399097
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930262,
+  "center": {
+    "lat": 8.4880436,
+    "lon": 4.5611655
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 230619729,
+  "center": {
+    "lat": 8.5783541,
+    "lon": 4.5578450
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 230619730,
+  "center": {
+    "lat": 8.5913861,
+    "lon": 4.5535847
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 230619741,
+  "center": {
+    "lat": 8.5533399,
+    "lon": 4.5550983
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 379888708,
+  "center": {
+    "lat": 8.5098212,
+    "lon": 4.5991494
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Basin Road",
+    "oneway": "yes",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 578170648,
+  "center": {
+    "lat": 8.5059497,
+    "lon": 4.5523605
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "2 BABA ABUBAKAR street, Sobi Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "way",
+  "id": 578871443,
+  "center": {
+    "lat": 8.5144369,
+    "lon": 4.5537220
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 578871444,
+  "center": {
+    "lat": 8.5073481,
+    "lon": 4.5531893
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 580530429,
+  "center": {
+    "lat": 8.5283578,
+    "lon": 4.5532001
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 580530431,
+  "center": {
+    "lat": 8.5213758,
+    "lon": 4.5536480
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 581438228,
+  "center": {
+    "lat": 8.5136425,
+    "lon": 4.6009739
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Basin Road",
+    "oneway": "yes",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 581438230,
+  "center": {
+    "lat": 8.5136760,
+    "lon": 4.6008724
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Basin Road",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 965004276,
+  "center": {
+    "lat": 8.4490472,
+    "lon": 4.5423213
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Asa Dam Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1097896155,
+  "center": {
+    "lat": 8.4880601,
+    "lon": 4.5606786
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1097896156,
+  "center": {
+    "lat": 8.4881686,
+    "lon": 4.5604160
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1097896157,
+  "center": {
+    "lat": 8.4881304,
+    "lon": 4.5607040
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Ibrahim Taiwo Road",
+    "oneway": "yes",
+    "ref": "A1",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1100583637,
+  "center": {
+    "lat": 8.4994235,
+    "lon": 4.5955468
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Basin Road"
+  }
+},
+{
+  "type": "way",
+  "id": 1252224090,
+  "center": {
+    "lat": 8.5098067,
+    "lon": 4.5991925
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Basin Road",
+    "oneway": "yes",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 1502195803,
+  "center": {
+    "lat": 8.5275866,
+    "lon": 4.5534572
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Living Faith Church International, Akerebiata, Sobi Road, Ilorin, Nigeria"
+  }
+}
+
+  ]
+}

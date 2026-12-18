@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
@@ -52,6 +53,16 @@ export default function Home() {
 					K
 				</div>
 				<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
+				<Link
+					href="/map"
+					className="ml-auto flex items-center gap-1.5 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 active:bg-neutral-100"
+				>
+					<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+						<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+						<circle cx="12" cy="11" r="2.2" />
+					</svg>
+					Map
+				</Link>
 			</header>
 
 			<main className="mx-auto w-full max-w-md flex-1 px-4 pt-5 pb-28">
