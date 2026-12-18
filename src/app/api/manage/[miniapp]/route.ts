@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { allowedActions, findTransition, getMiniApp } from "@/lib/miniapps";
-import { MiniAppError, getOwnedRequest, getProvider, listOfferings, listRequestsForProvider, moveRequest, saveOffering } from "@/lib/miniapp/server";
+import { MiniAppError, getOwnedRequest, getProvider, listOfferings, listRequestsForProvider, moveRequest, providerRatings, saveOffering } from "@/lib/miniapp/server";
 import { getProviderId } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +20,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ min
 	const s = await signedIn((await params).miniapp);
 	if ("error" in s) return s.error;
 	const { app, provider } = s;
-	const [requests, offerings] = await Promise.all([listRequestsForProvider(provider.id), listOfferings({ providerId: provider.id })]);
+	const [requests, offerings, ratings] = await Promise.all([listRequestsForProvider(provider.id), listOfferings({ providerId: provider.id }), providerRatings([provider.id])]);
 	return Response.json({
-		provider: { id: provider.id, name: provider.name, area: provider.area, is_sample: provider.is_sample },
+		provider: { id: provider.id, name: provider.name, area: provider.area, is_sample: provider.is_sample, rating: ratings.get(provider.id) },
 		app: { id: app.id, title: app.title, providerNoun: app.providerNoun, requestNoun: app.requestNoun, states: app.states, finalStates: app.finalStates, console: app.console, offeringFields: app.offeringFields ?? [] },
 		requests: requests.map((r) => ({
 			...r,

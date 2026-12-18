@@ -37,6 +37,9 @@ export type RequestRow = {
 	quote_amount: number | null;
 	scheduled_at: string | null;
 	attributes: Record<string, unknown>;
+	/** Stars (1 to 5) and one line, once the resident has reviewed the request. */
+	rating?: number | null;
+	review?: string | null;
 	created_at: string;
 	updated_at: string;
 };
@@ -44,7 +47,7 @@ export type RequestRow = {
 export type RequestEvent = { created_at: string; actor: Role; kind: string; text: string | null };
 
 /** Request columns that are safe to return to any caller. */
-const REQUEST_COLUMNS = "code, miniapp, provider_id, offering_id, status, quote_amount, scheduled_at, attributes, created_at, updated_at";
+const REQUEST_COLUMNS = "code, miniapp, provider_id, offering_id, status, quote_amount, scheduled_at, attributes, rating, review, created_at, updated_at";
 const PROVIDER_COLUMNS = "id, miniapp, name, area, contact_label, verified, is_sample";
 const OFFERING_COLUMNS = "id, provider_id, miniapp, title, price_min, price_max, unit, attributes, is_sample";
 
@@ -144,6 +147,8 @@ export async function createRequest(args: {
 	details: string;
 	offeringId?: string;
 	scheduledAt?: string;
+	/** Extra fields stored on the request, e.g. { area: "Tanke" }. */
+	attributes?: Record<string, string>;
 }): Promise<RequestRow> {
 	const { data, error } = await db().rpc("create_request", {
 		p_miniapp: args.miniapp,
@@ -153,6 +158,7 @@ export async function createRequest(args: {
 		p_details: args.details,
 		p_offering_id: args.offeringId ?? null,
 		p_scheduled_at: args.scheduledAt ?? null,
+		...(args.attributes ? { p_attributes: args.attributes } : {}),
 	});
 	if (error) throw new MiniAppError(error.code === "P0001" ? error.message : "Could not create the request.");
 	const { resident_session: _hidden, ...row } = data as RequestRow & { resident_session?: string };
@@ -242,9 +248,10 @@ export async function getRequestPage(code: string) {
 		request_events: RequestEvent[];
 	};
 	const app = getMiniApp(row.miniapp);
+	const rating = (await providerRatings([row.provider_id])).get(row.provider_id) ?? { average: null, count: 0 };
 	return {
 		request: row,
-		provider: providers,
+		provider: providers ? { ...providers, rating } : null,
 		offering: offerings?.title ?? null,
 		events: request_events,
 		miniapp: app ? { id: app.id, title: app.title, requestNoun: app.requestNoun, providerNoun: app.providerNoun } : null,
@@ -275,4 +282,39 @@ export async function nudgeStuckRequests(minutes: number, apps: MiniApp[]): Prom
 		if (!insertError) nudged.push(r.code);
 	}
 	return nudged;
+}
+
+// ---- Ratings and reviews (artisans first; any mini app with a 'review' step can use them) ----
+
+export type Rating = { average: number | null; count: number };
+
+/** Average stars per provider, from reviewed requests. Providers with no reviews get { average: null, count: 0 }. */
+export async function providerRatings(providerIds: string[]): Promise<Map<string, Rating>> {
+	const out = new Map<string, Rating>(providerIds.map((id) => [id, { average: null, count: 0 }]));
+	if (!providerIds.length) return out;
+	const { data, error } = await db().from("requests").select("provider_id, rating").in("provider_id", providerIds).not("rating", "is", null);
+	if (error) throw error;
+	const sums = new Map<string, { total: number; count: number }>();
+	for (const r of (data ?? []) as { provider_id: string; rating: number }[]) {
+		const s = sums.get(r.provider_id) ?? { total: 0, count: 0 };
+		s.total += r.rating;
+		s.count += 1;
+		sums.set(r.provider_id, s);
+	}
+	for (const [id, s] of sums) out.set(id, { average: Math.round((s.total / s.count) * 10) / 10, count: s.count });
+	return out;
+}
+
+/** Moves a request to 'reviewed' and saves the stars and line, in one transaction (review_request). */
+export async function reviewRequest(args: { code: string; actor: Role; stars: number; text?: string }): Promise<RequestRow & { rating: number; review: string | null }> {
+	const { data, error } = await db().rpc("review_request", {
+		p_code: args.code,
+		p_actor: args.actor,
+		p_stars: args.stars,
+		p_text: args.text ?? null,
+	});
+	if (error) throw new MiniAppError(error.code === "P0001" || error.code === "P0002" ? error.message : "Could not save the review.");
+	const { resident_session: _hidden, ...row } = data as RequestRow & { rating: number; review: string | null; resident_session?: string };
+	void _hidden;
+	return row;
 }

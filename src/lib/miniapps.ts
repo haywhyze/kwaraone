@@ -100,6 +100,41 @@ export const MINIAPPS: MiniApp[] = [
 		},
 		offeringFields: [{ key: "note", label: "Note" }],
 	}),
+
+	// Artisans: plumbers, electricians, mechanics and more. The artisan quotes or declines, the
+	// resident accepts the quote or cancels, the artisan starts and finishes the job, and the
+	// resident reviews it with 1 to 5 stars. The agreed price is the quote on the request.
+	basicMiniApp({
+		id: "artisan",
+		title: "Find an artisan",
+		providerNoun: "artisan",
+		requestNoun: "job",
+		states: ["requested", "quoted", "accepted", "in_progress", "done", "reviewed", "declined", "cancelled"],
+		finalStates: ["reviewed", "declined", "cancelled"],
+		transitions: [
+			{ action: "quote", from: "requested", to: "quoted", by: "provider", label: "Quote sent", needs: "amount" },
+			{ action: "quote", from: "quoted", to: "quoted", by: "provider", label: "Quote changed", needs: "amount" },
+			{ action: "decline", from: "requested", to: "declined", by: "provider", label: "Declined" },
+			{ action: "accept_quote", from: "quoted", to: "accepted", by: "resident", label: "Quote accepted", commits: true },
+			{ action: "decline_quote", from: "quoted", to: "declined", by: "resident", label: "Quote declined", commits: true },
+			{ action: "cancel", from: "requested", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "cancel", from: "quoted", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "cancel", from: "accepted", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "reschedule", from: "accepted", to: "accepted", by: "provider", label: "Rescheduled", needs: "scheduled_at" },
+			{ action: "reschedule", from: "accepted", to: "accepted", by: "resident", label: "Rescheduled", needs: "scheduled_at", commits: true },
+			{ action: "start", from: "accepted", to: "in_progress", by: "provider", label: "Job started" },
+			{ action: "mark_done", from: "in_progress", to: "done", by: "provider", label: "Marked done" },
+			{ action: "mark_done", from: "accepted", to: "done", by: "provider", label: "Marked done" },
+			{ action: "review", from: "done", to: "reviewed", by: "resident", label: "Reviewed" },
+		],
+		residentTools: ["find_artisan", "request_job", "accept_quote", "review", "my_requests", "act_on_request"],
+		providerTools: ["list_my_jobs", "send_quote", "update_job", "post_offering", "update_offering"],
+		console: {
+			columns: ["requested", "quoted", "accepted", "in_progress", "done"],
+			actions: ["quote", "decline", "start", "mark_done", "reschedule"],
+		},
+		offeringFields: [{ key: "trade", label: "Trade" }],
+	}),
 ];
 
 export function getMiniApp(id: string): MiniApp | undefined {

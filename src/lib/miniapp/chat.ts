@@ -30,8 +30,8 @@ export async function getMiniAppChat(requested: ChatRole | undefined): Promise<
 		return {
 			ok: true,
 			ctx: { role: "provider", residentSession, providerId: provider.id },
-			tools: getMiniAppTools("provider"),
-			prompt: miniAppPrompt("provider", provider.name),
+			tools: getMiniAppTools("provider", provider.miniapp),
+			prompt: miniAppPrompt("provider", provider.name, provider.miniapp),
 			setCookie,
 		};
 	}

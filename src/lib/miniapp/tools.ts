@@ -25,6 +25,15 @@ import {
 	moveRequest,
 	saveOffering,
 } from "@/lib/miniapp/server";
+import {
+	ARTISAN_PROMPT,
+	ARTISAN_PROVIDER_PROMPT,
+	ARTISAN_PROVIDER_TOOLS,
+	ARTISAN_RESIDENT_TOOLS,
+	artisanToolDefinitions,
+	isArtisanTool,
+	runArtisanTool,
+} from "@/lib/miniapp/artisan-tools";
 
 // Generic mini-app tools (system design §18). Each reads the mini app's states and actions
 // from lib/miniapps.ts, so a basic mini app needs no new code. Every action the agent takes
@@ -33,7 +42,7 @@ import {
 export type ChatRole = "resident" | "provider";
 export type MiniAppContext = { role: ChatRole; residentSession: string; providerId?: string | null };
 
-const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS]);
+const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS, ...ARTISAN_RESIDENT_TOOLS, ...ARTISAN_PROVIDER_TOOLS]);
 
 export function isMiniAppTool(name: string): boolean {
 	return ALL_TOOL_NAMES.has(name);
@@ -164,18 +173,25 @@ function definitions(role: ChatRole): Record<string, Anthropic.Tool> {
 	};
 }
 
-/** Every registered mini app's tools for a role, added to the chat in one call. */
-export function getMiniAppTools(role: ChatRole): Anthropic.Tool[] {
+/** The mini apps a chat covers: every resident-facing one, or only the signed-in provider's own. */
+function chatApps(role: ChatRole, providerMiniapp?: string): MiniApp[] {
 	const apps = miniAppsFor(role);
+	return role === "provider" && providerMiniapp ? apps.filter((m) => m.id === providerMiniapp) : apps;
+}
+
+/** Every registered mini app's tools for a role, added to the chat in one call. */
+export function getMiniAppTools(role: ChatRole, providerMiniapp?: string): Anthropic.Tool[] {
+	const apps = chatApps(role, providerMiniapp);
 	if (!apps.length) return [];
 	const names = new Set(apps.flatMap((m) => (role === "resident" ? m.residentTools : m.providerTools)));
-	const defs = definitions(role);
+	const defs = { ...definitions(role), ...artisanToolDefinitions() };
 	return [...names].filter((n) => defs[n]).map((n) => defs[n]!);
 }
 
 /** The system-prompt section for mini apps. */
-export function miniAppPrompt(role: ChatRole, providerName?: string): string {
-	const apps = miniAppsFor(role);
+export function miniAppPrompt(role: ChatRole, providerName?: string, providerMiniapp?: string): string {
+	const apps = chatApps(role, providerMiniapp);
+	const hasArtisan = apps.some((m) => m.id === "artisan");
 	if (!apps.length) return "";
 	const list = apps
 		.map((m) => {
@@ -189,7 +205,10 @@ You don't just answer about these jobs; you carry them out through the tools. Ev
 - Only state prices, names and codes that a tool returned. Say "sample" for providers or offerings marked is_sample.
 - Payment happens directly between the resident and the provider; KwaraOne only records the agreed price.
 - After a booking, give the request code and say they can follow it at /req/<code>.
-${list || "- None live yet."}`;
+${list || "- None live yet."}${hasArtisan ? `\n\n${ARTISAN_PROMPT}` : ""}`;
+	if (role === "provider" && providerMiniapp === "artisan") {
+		return `${common}\n\n${ARTISAN_PROVIDER_PROMPT}${providerName ? `\nThe artisan's name: ${providerName}.` : ""}`;
+	}
 	if (role === "provider") {
 		return `${common}
 
@@ -416,6 +435,7 @@ async function updateOfferingTool(input: z.infer<typeof UpdateOfferingInput>, ct
 // ---- Dispatcher ----
 
 export async function runMiniAppTool(name: string, rawInput: unknown, ctx: MiniAppContext): Promise<ToolOutcome> {
+	if (isArtisanTool(name)) return runArtisanTool(name, rawInput, ctx);
 	const allowed = ctx.role === "resident" ? RESIDENT_TOOLS : PROVIDER_TOOLS;
 	if (!allowed.includes(name)) return refuse(`${name} isn't available here.`);
 	const parse = <T,>(schema: z.ZodType<T>) => {

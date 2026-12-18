@@ -2,7 +2,8 @@
 // shape: how the job works once live. 'soon' = recognised, replies "coming soon" and logs demand.
 // plannedShape: the shape it will take when built (from the build plan).
 
-export type JobShape = "lookup" | "post" | "ask" | "soon";
+// "miniapp": a live job done inside KwaraOne through its mini app (lib/miniapps.ts) and its own tools.
+export type JobShape = "lookup" | "post" | "ask" | "miniapp" | "soon";
 
 export type JobGroup = "civic" | "health" | "money" | "work" | "around" | "home" | "farming" | "education";
 
@@ -148,12 +149,12 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "artisan",
-		shape: "soon",
+		shape: "miniapp",
 		plannedShape: "lookup",
 		group: "work",
 		planned: "stretch",
 		title: "Find an artisan",
-		description: "Find a plumber, electrician, mechanic, tailor or other artisan near you.",
+		description: "Find a plumber, electrician, mechanic, tailor, carpenter, AC repairer or vulcaniser near you, request a job, get a quote, accept it and review the work.",
 		examples: [
 			"I need a plumber in Adewole",
 			"Where I fit see better mechanic for Gambari?",
