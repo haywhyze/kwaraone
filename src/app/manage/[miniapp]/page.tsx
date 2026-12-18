@@ -12,7 +12,9 @@ type Req = {
 	status: string;
 	quote_amount: number | null;
 	scheduled_at: string | null;
-	attributes: { details?: string };
+	attributes: { details?: string; area?: string };
+	rating?: number | null;
+	review?: string | null;
 	created_at: string;
 	updated_at: string;
 	nudged_at: string | null;
@@ -20,7 +22,7 @@ type Req = {
 };
 type Offering = { id: string; title: string; price_min: number | null; price_max: number | null; unit: string | null; is_sample: boolean };
 type Console = {
-	provider: { id: string; name: string; area: string | null; is_sample: boolean };
+	provider: { id: string; name: string; area: string | null; is_sample: boolean; rating?: { average: number | null; count: number } };
 	app: { id: string; title: string; providerNoun: string; requestNoun: string; console: { columns: string[] } };
 	requests: Req[];
 	offerings: Offering[];
@@ -33,7 +35,7 @@ const ago = (iso: string) => {
 	const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
 	return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`;
 };
-const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
 export default function ProviderConsole() {
 	const router = useRouter();
@@ -120,7 +122,10 @@ export default function ProviderConsole() {
 						{provider.name}
 						{provider.is_sample && <SampleTag />}
 					</p>
-					<p className="truncate text-xs text-neutral-500">{app.title} · console</p>
+					<p className="truncate text-xs text-neutral-500">
+						{app.title} · console
+						{provider.rating && ` · ${provider.rating.count ? `★ ${provider.rating.average} (${provider.rating.count})` : "no reviews yet"}`}
+					</p>
 				</div>
 				<button onClick={signOut} className="text-sm text-neutral-500 underline">
 					Sign out
@@ -163,7 +168,10 @@ export default function ProviderConsole() {
 							{closed.map((r) => (
 								<li key={r.code} className="flex justify-between py-2">
 									<Link href={`/req/${r.code}`} className="font-mono text-green-800 underline">{r.code}</Link>
-									<span className="text-neutral-500">{r.status}</span>
+									<span className="text-neutral-500">
+										{r.rating != null ? `${"★".repeat(r.rating)} · ` : ""}
+										{r.status}
+									</span>
 								</li>
 							))}
 						</ul>
@@ -241,7 +249,7 @@ function RequestCard({ r, flash, onAct }: { r: Req; flash: boolean; onAct: (acti
 								onClick={() => (a.needs ? setPending(a) : void run(a))}
 								className={`h-9 rounded-full px-3 text-xs font-medium disabled:opacity-40 ${a.action === "decline" ? "border border-neutral-300 text-neutral-700" : "bg-green-700 text-white"}`}
 							>
-								{a.label.replace(/^Quote sent$/, "Send quote").replace(/^Accepted$/, "Accept").replace(/^Declined$/, "Decline").replace(/^Rescheduled$/, "Reschedule").replace(/^Marked done$/, "Mark done")}
+								{a.label.replace(/^Quote sent$/, "Send quote").replace(/^Accepted$/, "Accept").replace(/^Declined$/, "Decline").replace(/^Rescheduled$/, "Reschedule").replace(/^Marked done$/, "Mark done").replace(/^Job started$/, "Start job").replace(/^Quote changed$/, "Change quote")}
 							</button>
 						))}
 					</div>
