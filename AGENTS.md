@@ -6,8 +6,6 @@ KwaraOne: one chat app for everyday life in Kwara State, Nigeria. People type in
 
 Next.js App Router, TypeScript (strict), Tailwind, Supabase Postgres + Realtime, Leaflet with OpenStreetMap tiles, Anthropic SDK with tool use and streaming. Deployed to Cloudflare Workers through the OpenNext adapter (@opennextjs/cloudflare) with Wrangler; code lives on GitHub main. The Workers free plan allows 10 ms of CPU per request, so keep server rendering light: pages are client components that fetch data, and route handlers mostly read and write.
 
-App code lives under `src/`, so paths below such as `lib/jobs.ts` mean `src/lib/jobs.ts`.
-
 ## Rules for the product
 
 - The agent never states a price, fare, name, address or phone number that didn't come from a tool result.
@@ -19,6 +17,7 @@ App code lives under `src/`, so paths below such as `lib/jobs.ts` mean `src/lib/
 
 ## Rules for building
 
+- Source lives under src/: a path in a brief such as lib/jobs.ts or app/api/chat/route.ts means src/lib/jobs.ts or src/app/api/chat/route.ts. The Cloudflare Worker is named app.
 - A job is a config entry in lib/jobs.ts plus seed data. Do not build a new screen for a job unless the brief says so.
 - Keep changes inside the files the brief names where possible.
 - After each task: run typecheck and lint, commit with a clear message, and add one line to BUILD_LOG.md (time, brief name, what changed, which agent, which test phrases passed or failed).
@@ -29,6 +28,26 @@ App code lives under `src/`, so paths below such as `lib/jobs.ts` mean `src/lib/
 - `pnpm dev` local dev · `pnpm typecheck` · `pnpm lint` · `pnpm build` (Next build).
 - `pnpm run preview` builds with OpenNext and runs it in the Workers runtime locally.
 - `pnpm run deploy` builds and deploys to Cloudflare. Use `pnpm run deploy`, not `pnpm deploy` (that is a different pnpm command).
-- Env: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY` (see `.env.example`). Put local values in `.env.local` (for `next dev` and builds) and `.dev.vars` (for `wrangler dev` / preview); both are git-ignored. In production, set the server secrets with `npx wrangler secret put <NAME>`.
-- `SUPABASE_URL` and `SUPABASE_ANON_KEY` are inlined into the browser bundle at build time (next.config.ts `env`), so they must be in `.env.local` on the machine that runs `pnpm run deploy`. Never expose `SUPABASE_SERVICE_ROLE_KEY` or `ANTHROPIC_API_KEY` to the browser; only import `lib/supabase/admin.ts` and `lib/anthropic.ts` from server code.
+- Env: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, plus optional `MODEL` (default claude-sonnet-5-5), `LLM_BASE_URL` and `OPENROUTER_API_KEY` (see `.env.example`). Setting `LLM_BASE_URL` switches the agent to that Anthropic-compatible endpoint (e.g. https://openrouter.ai/api) with `OPENROUTER_API_KEY`; switching provider is an env change only (`src/lib/llm.ts`). Never put a key in code, README or git.
+- Put local values in `.env.local` (for `next dev` and builds) and `.dev.vars` (for `wrangler dev` / preview); both are git-ignored. In production, set the server secrets with `npx wrangler secret put <NAME>`.
+- `SUPABASE_URL` and `SUPABASE_ANON_KEY` are inlined into the browser bundle at build time (next.config.ts `env`), so they must be in `.env.local` on the machine that runs `pnpm run deploy`. Never expose `SUPABASE_SERVICE_ROLE_KEY` or `ANTHROPIC_API_KEY` to the browser; only import `lib/supabase/admin.ts` and `lib/llm.ts` from server code.
+- Schema changes go in `supabase/migrations/` and are applied to the Supabase project.
 - No Workers KV: no KV binding in wrangler.jsonc and no KV cache in open-next.config.ts. Data lives in Supabase.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
