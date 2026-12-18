@@ -14,3 +14,56 @@ export function sayLine(kind: "fare" | "price" | "listing", row: Sourced): strin
 		? `This is a sample ${kind}, not a checked ${kind} (source: ${row.source ?? "sample"}, written ${row.observed_on ?? "undated"}).`
 		: `Source: ${row.source ?? "unknown"}, checked on ${row.observed_on ?? "an unknown date"}.`;
 }
+
+/**
+ * One line for a whole result, so a reply never carries two label lines. Harvest searches can mix
+ * sample listings and farmers' own posts; those get a single combined line.
+ */
+export function sayAll(kind: "fare" | "price" | "listing", rows: Sourced[]): string {
+	const lines = [...new Set(rows.map((r) => sayLine(kind, r)))];
+	if (lines.length <= 1) return lines[0] ?? "";
+	const latest = (rs: Sourced[]) => rs.map((r) => r.observed_on ?? "").sort().at(-1) || "undated";
+	const samples = rows.filter((r) => r.is_sample);
+	const others = rows.filter((r) => !r.is_sample);
+	if (kind === "listing") {
+		return `Listings marked (sample) are sample data, not real farmers' (source: sample, written ${latest(samples)}); the others were posted by farmers on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
+	}
+	return `Figures marked sample are samples, not checked ${kind}s (written ${latest(samples)}); the others were checked, latest on ${latest(others)}.`;
+}
+
+const DATE = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b/i;
+const LABEL_WORDS = /\b(sample|source|checked|written|posted by the farmers?)\b/i;
+const LABEL_PHRASES = /\b(sample (data|price|prices|fare|fares|listing|listings)|not (a |been )?checked|has not checked|hasn't checked|not a real farmer|unchecked)\b/i;
+
+/** A sentence that only labels where figures came from (sample, source, date), with no figure of its own. */
+function isLabelSentence(s: string): boolean {
+	if (/₦|\bper\b/i.test(s)) return false;
+	if (!LABEL_WORDS.test(s)) return false;
+	return DATE.test(s) || LABEL_PHRASES.test(s);
+}
+
+/**
+ * The reply with every label line the agent wrote (exact copies, rewordings, its own
+ * "checked <date>" lines) taken out, and the exact lines from the tools added once at the end.
+ */
+export function fixLabelLines(reply: string, sayLines: string[]): string {
+	if (sayLines.length === 0) return reply;
+	let text = reply;
+	for (const line of sayLines) text = text.split(line).join("");
+	// What's left of a label the agent quoted or styled: "", **, (), _ _.
+	text = text.replace(/(["“”'*_(])\s*([”"'*_)])/g, (m, a: string, b: string) => (/["“”']/.test(a) && /["“”']/.test(b)) || a === b || (a === "(" && b === ")") ? "" : m);
+	const kept = text.split("\n").map((raw) => {
+		const bullet = raw.match(/^\s*(?:[-*•]|\d+[.)])\s+/)?.[0] ?? "";
+		const body = raw.slice(bullet.length);
+		const sentences = body.split(/(?<=[.!?])\s+(?=[A-Z(])/);
+		const left = sentences.filter((s) => s.trim() && !isLabelSentence(s)).join(" ").trim();
+		if (!left || /^[.,;:()"“”'*_\s]*$/.test(left)) return raw.trim() === "" ? "" : null;
+		return bullet + left;
+	});
+	const body = kept
+		.filter((l): l is string => l !== null)
+		.join("\n")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+	return `${body}\n\n${sayLines.join("\n")}`;
+}

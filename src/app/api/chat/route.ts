@@ -1,3 +1,4 @@
+import { fixLabelLines } from "@/lib/sample-label";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { buildSystemPrompt, todayInKwara } from "@/lib/agent/prompt";
@@ -57,13 +58,12 @@ export async function POST(request: Request) {
 
 	const body = new ReadableStream<Uint8Array>({
 		async start(controller) {
-			let replyText = "";
-			const send = (event: ChatEvent) => {
-				if (event.type === "text") replyText += event.text;
-				controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
-			};
-			// The fixed label lines lookup tools hand back (sample, source, date). Any the reply
-			// left out or reworded are added after it, so a figure never goes out unlabelled.
+			const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			// The fixed label lines lookup tools hand back (sample, source, date). Once a tool has
+			// returned one, the rest of the reply is held back and cleaned before it is sent: any
+			// label line the agent wrote itself (exact, reworded, its own "checked <date>") is taken
+			// out and the exact lines are added once at the end. Lookup replies are short, so they
+			// arrive in one piece rather than streamed.
 			const sayLines = new Set<string>();
 			let wroteText = false;
 			let sentSample = false;
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
 
 			try {
 				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-					const { message, held } = await callModel(round === 0);
+					const { message, held } = await callModel(round === 0 || sayLines.size > 0);
 
 					if (message.stop_reason === "refusal") {
 						send({ type: "text", text: (wroteText ? "\n\n" : "") + "Sorry, I can't help with that one." });
@@ -124,8 +124,9 @@ export async function POST(request: Request) {
 					}
 					const toolUses = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
 					if (message.stop_reason !== "tool_use" || toolUses.length === 0) {
-						if (held) {
-							send({ type: "text", text: held });
+						const text = sayLines.size > 0 ? fixLabelLines(held, [...sayLines]) : held;
+						if (text) {
+							send({ type: "text", text: (wroteText ? "\n\n" : "") + text });
 							wroteText = true;
 						}
 						break;
@@ -147,11 +148,6 @@ export async function POST(request: Request) {
 					messages.push({ role: "user", content: results });
 				}
 				if (!wroteText) send({ type: "text", text: "Sorry, I couldn't finish that. Please try again." });
-				else {
-					const flat = (t: string) => t.replace(/\s+/g, " ").toLowerCase();
-					const missing = [...sayLines].filter((line) => !flat(replyText).includes(flat(line)));
-					if (missing.length) send({ type: "text", text: `\n\n${missing.join("\n")}` });
-				}
 			} catch (err) {
 				console.error("chat failed", err);
 				const message =
