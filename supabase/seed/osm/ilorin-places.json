@@ -1,0 +1,4044 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-18T15:48:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 27565089,
+  "lat": 8.4963657,
+  "lon": 4.5480484,
+  "tags": {
+    "admin_level": "4",
+    "capital": "4",
+    "is_in:country": "Nigeria",
+    "name": "Ìlọrin",
+    "name:ar": "إلورين",
+    "name:de": "Ilorin",
+    "name:en": "Ilorin",
+    "name:ko": "일로린",
+    "name:ru": "Илорин",
+    "name:uk": "Ілорін",
+    "name:yo": "Ìlọrin",
+    "place": "city",
+    "population": "847582",
+    "source": "GNS",
+    "source:population": "Wikipedia",
+    "wikidata": "Q587085",
+    "wikipedia": "en:Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 501264137,
+  "lat": 8.3031223,
+  "lon": 4.6709122,
+  "tags": {
+    "GNS:dsg_code": "RSTN",
+    "GNS:dsg_string": "railroad station",
+    "GNS:id": "-2012046",
+    "fixme": "may actually be a halt; not exact location",
+    "is_in:country": "Nigeria",
+    "name": "Ila Market Railway Station",
+    "railway": "station",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501289935,
+  "lat": 8.5500000,
+  "lon": 4.5500000,
+  "tags": {
+    "GNS:dsg_code": "HLL",
+    "GNS:dsg_string": "hill",
+    "GNS:id": "-2026873",
+    "is_in:country": "Nigeria",
+    "name": "Sobi Rock",
+    "natural": "peak",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501350325,
+  "lat": 8.3166670,
+  "lon": 4.7000000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2022513",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Okanle",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501366080,
+  "lat": 8.3166670,
+  "lon": 4.7000000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2007864",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ga Oja",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501391839,
+  "lat": 8.6000000,
+  "lon": 4.7333330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2001405",
+    "alt_name": "Gbadi",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Badi",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501404711,
+  "lat": 8.5000000,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2017399",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Lajiki",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501404820,
+  "lat": 8.4166670,
+  "lon": 4.7333330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2012181",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ilota",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501407604,
+  "lat": 8.4666670,
+  "lon": 4.4500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2027856",
+    "alt_name": "Tawpe",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Tope",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501408700,
+  "lat": 8.4166670,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2000135",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Apala",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501412276,
+  "lat": 8.5000000,
+  "lon": 4.4500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1996840",
+    "alt_name": "Abe-Emmi",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Abemi",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501414796,
+  "lat": 8.3833330,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2010826",
+    "alt_name": "Idofiyan",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Idofian",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501423146,
+  "lat": 8.3166670,
+  "lon": 4.4666670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2013196",
+    "alt_name": "Jaju Budo Nla;Liasu",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Liasu",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501423652,
+  "lat": 8.3833330,
+  "lon": 4.4333330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2024320",
+    "alt_name": "Awterere;Oterere;Ote Etile",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Awterere",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501424977,
+  "lat": 8.3498726,
+  "lon": 4.6829565,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2023372",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Olorunjare",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501441483,
+  "lat": 8.4500000,
+  "lon": 4.4333330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2026910",
+    "alt_name": "Shokoto",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Sokoto",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501443408,
+  "lat": 8.3333330,
+  "lon": 4.4833330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2007458",
+    "alt_name": "Ga Eleko;Elleko;Ellekaw",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ga Eleko",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501446038,
+  "lat": 8.3666670,
+  "lon": 4.4000000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2010733",
+    "alt_name": "Idi-Ibo",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Idibo",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501448400,
+  "lat": 8.4481879,
+  "lon": 4.7210782,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2007298",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Fufu",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501449459,
+  "lat": 8.3552971,
+  "lon": 4.4824856,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2023915",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Opete",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501450963,
+  "lat": 8.5000000,
+  "lon": 4.7333330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2003130",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Budo Are",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501457769,
+  "lat": 8.5166670,
+  "lon": 4.4166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2006305",
+    "alt_name": "Ellellu",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Elelu",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501458411,
+  "lat": 8.5000000,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1998462",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ajimasin",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501458987,
+  "lat": 8.4333330,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2006455",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Emere",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501470087,
+  "lat": 8.4666670,
+  "lon": 4.7500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2019808",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Mogaji",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501472060,
+  "lat": 8.3500000,
+  "lon": 4.4500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2005934",
+    "alt_name": "Eggon Tomori;Sumaila",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Sumaila",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501473615,
+  "lat": 8.4166670,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2001396",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Bada Ajegunle",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501480314,
+  "lat": 8.3500000,
+  "lon": 4.4166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1998944",
+    "alt_name": "Awton",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Akunwun",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501489763,
+  "lat": 8.3333330,
+  "lon": 4.7500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2015662",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Koko",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501494891,
+  "lat": 8.3830280,
+  "lon": 4.6838094,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2013747",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Jimba",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501505106,
+  "lat": 8.4000000,
+  "lon": 4.6000000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2022088",
+    "alt_name": "Ologbondoroko",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ogbondoroko",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501516485,
+  "lat": 8.3666670,
+  "lon": 4.5000000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2024764",
+    "alt_name": "Panpaw",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Panpo",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501516601,
+  "lat": 8.4500000,
+  "lon": 4.7500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2023590",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Omode",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501517104,
+  "lat": 8.3333330,
+  "lon": 4.4500000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2005933",
+    "alt_name": "Asani;Eggon Fulani",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Eggon Fulani",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501517401,
+  "lat": 8.5000000,
+  "lon": 4.7000000,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2012126",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Illeapa",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501517916,
+  "lat": 8.3166670,
+  "lon": 4.4666670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1999048",
+    "alt_name": "Seidu;Aladere Ode",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Seidu",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501517932,
+  "lat": 8.3014524,
+  "lon": 4.6047590,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2012020",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Ila",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501517973,
+  "lat": 8.5530775,
+  "lon": 4.4665310,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2018121",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Madala",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501518407,
+  "lat": 8.3333330,
+  "lon": 4.7166670,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2000485",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Arugbo",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501524855,
+  "lat": 8.4004606,
+  "lon": 4.4196582,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2023064",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Olawule",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501525695,
+  "lat": 8.5349384,
+  "lon": 4.4392373,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2009485",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Goronjo",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501525723,
+  "lat": 8.5500000,
+  "lon": 4.4333330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1997373",
+    "alt_name": "Adigbongdo",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Adigbongbo",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501525879,
+  "lat": 8.3333330,
+  "lon": 4.4833330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2006286",
+    "alt_name": "Onidoyin",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Eleko",
+    "place": "village",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501528308,
+  "lat": 8.4481879,
+  "lon": 4.7210782,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-1999306",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Alaya",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 501528584,
+  "lat": 8.3500000,
+  "lon": 4.6833330,
+  "tags": {
+    "GNS:dsg_code": "PPL",
+    "GNS:dsg_string": "populated place",
+    "GNS:id": "-2023372",
+    "fixme": "no population estimate available, defaulted to village",
+    "is_in:country": "Nigeria",
+    "name": "Elenjere",
+    "place": "hamlet",
+    "source": "GNS"
+  }
+},
+{
+  "type": "node",
+  "id": 2296229026,
+  "lat": 8.5099846,
+  "lon": 4.5865905,
+  "tags": {
+    "name": "1 Kulende, Sango Rd, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 9674227200,
+  "lat": 8.3185545,
+  "lon": 4.7352530,
+  "tags": {
+    "amenity": "school",
+    "name": "Community LGEA Pry School, Atanda",
+    "operator": "Elementary School",
+    "operator:type": "government"
+  }
+},
+{
+  "type": "node",
+  "id": 13047972496,
+  "lat": 8.4804423,
+  "lon": 4.5587831,
+  "tags": {
+    "highway": "milestone",
+    "name": "Unity road, Unity Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047972497,
+  "lat": 8.4804423,
+  "lon": 4.5587831,
+  "tags": {
+    "name": "Unity Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047972498,
+  "lat": 8.4804513,
+  "lon": 4.5588119,
+  "tags": {
+    "highway": "milestone",
+    "name": "Unity Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974702,
+  "lat": 8.4844659,
+  "lon": 4.5641773,
+  "tags": {
+    "amenity": "bank",
+    "name": "Union Bank, Challenge Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974706,
+  "lat": 8.4601341,
+  "lon": 4.5780803,
+  "tags": {
+    "amenity": "parking",
+    "name": "Tipper garage, 6 Pipe Line Road, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974707,
+  "lat": 8.4930589,
+  "lon": 4.6170943,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Tipper Garage Road, Oko Erin, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974709,
+  "lat": 8.4850455,
+  "lon": 4.5894025,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "The Place Restaurant, Tanke Junction, Ilorin, Umaru Audi Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974710,
+  "lat": 8.4678278,
+  "lon": 4.6107227,
+  "tags": {
+    "amenity": "school",
+    "name": "The Deenway Academy Early Years And Primary School, Along Alao farm, Tanke, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974714,
+  "lat": 8.4814816,
+  "lon": 4.6126722,
+  "tags": {
+    "highway": "milestone",
+    "name": "Tanke Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974715,
+  "lat": 8.4821190,
+  "lon": 4.6056501,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Tanke Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974716,
+  "lat": 8.4637569,
+  "lon": 4.6076373,
+  "tags": {
+    "marker": "yes",
+    "name": "Tanke Akata Mosque, Awolowo Road, Tanke, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974717,
+  "lat": 8.4855297,
+  "lon": 4.6067893,
+  "tags": {
+    "name": "Take Beauty Salon, Tipper Garage Road, Ilorin, Nigeria",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974721,
+  "lat": 8.4804998,
+  "lon": 4.5619590,
+  "tags": {
+    "name": "Suite 9, ikoyi plaza, Unity Rd, opp. First Bank of Nigeria, Oko Erin 240101, Kwara, Nigeria",
+    "office": "ngo"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974725,
+  "lat": 8.4988702,
+  "lon": 4.5844199,
+  "tags": {
+    "name": "SOMEWATT FRESH HOTELS LTD., Fate Road, beside Shoprite, Ilorin, Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974727,
+  "lat": 8.4810645,
+  "lon": 4.6156499,
+  "tags": {
+    "name": "Softrays Information Technology, Tanke Road, Ilorin, Nigeria",
+    "office": "it"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974729,
+  "lat": 8.4990801,
+  "lon": 4.5861224,
+  "tags": {
+    "name": "Shoprite Kwara Mall, Fate Road, Oko Erin, Nigeria",
+    "shop": "mall"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974730,
+  "lat": 8.5090244,
+  "lon": 4.5852876,
+  "tags": {
+    "name": "Shop 46 Sango Shopping Complex Kwara, Oko Erin 240102, Kwara, Nigeria",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974733,
+  "lat": 8.4704560,
+  "lon": 4.5316023,
+  "tags": {
+    "amenity": "parking_space",
+    "name": "Sawmill Garage, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974735,
+  "lat": 8.5040570,
+  "lon": 4.5967720,
+  "tags": {
+    "amenity": "school",
+    "name": "Sango Junior Secondary School, Kulende, Ilorin, Kulende, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974741,
+  "lat": 8.4978711,
+  "lon": 4.5824944,
+  "tags": {
+    "name": "Rotana Hotel, Fate Road, Fate Road, Ilorin, Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974748,
+  "lat": 8.4992341,
+  "lon": 4.5541067,
+  "tags": {
+    "marker": "yes",
+    "name": "Post Office, Balogun Fulani Rd, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974750,
+  "lat": 8.4932421,
+  "lon": 4.5814916,
+  "tags": {
+    "name": "POA Lakeside Resort and Gardens, Fate Road, behind Rotana Hotel, Ilorin, Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974761,
+  "lat": 8.4815286,
+  "lon": 4.5625878,
+  "tags": {
+    "amenity": "bank",
+    "name": "opposite unity bank, Muritala Muhamed Way, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974762,
+  "lat": 8.4815928,
+  "lon": 4.5625943,
+  "tags": {
+    "amenity": "bank",
+    "name": "opposite unity bank, Muritala Muhamed Way, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974772,
+  "lat": 8.5372591,
+  "lon": 4.5444313,
+  "tags": {
+    "amenity": "parking",
+    "name": "Old shao garage area along malete pack, Sobi Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974778,
+  "lat": 8.5134704,
+  "lon": 4.5298973,
+  "tags": {
+    "amenity": "school",
+    "building": "school",
+    "name": "Okelele Secondary School, Okelele, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974782,
+  "lat": 8.4877583,
+  "lon": 4.5379609,
+  "tags": {
+    "name": "Oja Tuntun, Oko Erin, Nigeria",
+    "place": "town"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974783,
+  "lat": 8.4872333,
+  "lon": 4.5390850,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Oja Tuntun Market Kwara Baboko Road, Oja Oba, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974784,
+  "lat": 8.4881779,
+  "lon": 4.5340805,
+  "tags": {
+    "name": "Oja Oba, Oko Erin, Nigeria",
+    "place": "town"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974785,
+  "lat": 8.4959867,
+  "lon": 4.5459987,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Oja Oba, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974788,
+  "lat": 8.4558601,
+  "lon": 4.5792694,
+  "tags": {
+    "craft": "sawmill",
+    "name": "OFFA GARAGE SAW MILL, Muritala Muhamed Way, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974789,
+  "lat": 8.4740808,
+  "lon": 4.5614398,
+  "tags": {
+    "name": "OFFA GARAGE RAILWAY LINE, Oko Erin, Nigeria",
+    "railway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974790,
+  "lat": 8.4566826,
+  "lon": 4.5781492,
+  "tags": {
+    "man_made": "watermill",
+    "name": "Offa Garage Leah Water, Unnamed Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974793,
+  "lat": 8.4812118,
+  "lon": 4.5614290,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Obbo fish and pork, Obo Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974798,
+  "lat": 8.4812176,
+  "lon": 4.5590576,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "No. 15 fas close, Unity Rd, Oko Erin 240221, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974799,
+  "lat": 8.4804423,
+  "lon": 4.5587831,
+  "tags": {
+    "highway": "milestone",
+    "name": "no 9 Unity Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974808,
+  "lat": 8.5225641,
+  "lon": 4.5539609,
+  "tags": {
+    "amenity": "parking",
+    "name": "New Shao Garage, Besides, Harmony Estate Road, Sobi Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974809,
+  "lat": 8.5137076,
+  "lon": 4.5894130,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "New Kulende Market, Jebba Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974810,
+  "lat": 8.5142002,
+  "lon": 4.5826415,
+  "tags": {
+    "amenity": "university",
+    "name": "National Open University, Ilorin Study Centre, Sango Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974819,
+  "lat": 8.4941896,
+  "lon": 4.6169692,
+  "tags": {
+    "amenity": "school",
+    "name": "messiah high school, Tipper Garage Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974824,
+  "lat": 8.4721969,
+  "lon": 4.5553507,
+  "tags": {
+    "name": "Mandate Estate, Ilorin, Nigeria",
+    "place": "town"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974825,
+  "lat": 8.4861030,
+  "lon": 4.5598914,
+  "tags": {
+    "name": "Mamtess Supermarket Baby and Wholesale Stores, Oko Erin, Nigeria",
+    "shop": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974833,
+  "lat": 8.4822067,
+  "lon": 4.5754133,
+  "tags": {
+    "name": "Kwara hotel, Challenge Road, Ilorin, Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974837,
+  "lat": 8.4783791,
+  "lon": 4.6028658,
+  "tags": {
+    "highway": "milestone",
+    "name": "Kobiowu Jumaat Mosque, Awolowo Road, Off Pipeline Road, Tanke, Ilorin, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974840,
+  "lat": 8.5107162,
+  "lon": 4.5877422,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Khadijat Memorial Hospital, Sango Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974841,
+  "lat": 8.4800962,
+  "lon": 4.5588870,
+  "tags": {
+    "leisure": "park",
+    "name": "Kasmag Bus Pack, Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974842,
+  "lat": 8.5063938,
+  "lon": 4.5464478,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Kankatu Market, Okelele Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974843,
+  "lat": 8.4807161,
+  "lon": 4.5419569,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Kankatu central mosque, Kankatu okelele, Ilorin, Nigeria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974849,
+  "lat": 8.4839388,
+  "lon": 4.6016789,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Iya Yusuf Restaurant, Tanke Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974851,
+  "lat": 8.5173409,
+  "lon": 4.5911837,
+  "tags": {
+    "amenity": "fast_food",
+    "name": "Item 7(Go), Sango, Sango Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974852,
+  "lat": 8.4623023,
+  "lon": 4.5647555,
+  "tags": {
+    "name": "ITC CLUB HOUSE, Gaa-Imam Road, Ilorin, Nigeria",
+    "shop": "tobacco"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974859,
+  "lat": 8.4993041,
+  "lon": 4.5616065,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ipata Market., Amilegbe Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974860,
+  "lat": 8.4811390,
+  "lon": 4.5556990,
+  "tags": {
+    "highway": "milestone",
+    "name": "Infinix, Unity Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974862,
+  "lat": 8.4645712,
+  "lon": 4.5403005,
+  "tags": {
+    "marker": "yes",
+    "name": "Iluteju Community Irewolede Ilorin, Cemetery, Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974873,
+  "lat": 8.5086758,
+  "lon": 4.5853760,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Habeeb Global Oil Ventures, Along Jebba Road, Sango, Ilorin, Kwara State, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974875,
+  "lat": 8.4811758,
+  "lon": 4.5551082,
+  "tags": {
+    "amenity": "bank",
+    "name": "GT Bank, Wahab Folawiyo Road, Unity Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974879,
+  "lat": 8.4909310,
+  "lon": 4.5837855,
+  "tags": {
+    "amenity": "school",
+    "name": "Grace Christian Schools, G.R.A, Fate Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974885,
+  "lat": 8.5141972,
+  "lon": 4.5895767,
+  "tags": {
+    "highway": "milestone",
+    "name": "GH7Q+JJ4, Sango Rd, adjacent Kulende Estate Junction, area, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974895,
+  "lat": 8.5076033,
+  "lon": 4.5866669,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "GH5P+3HW, Fate Rd, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974960,
+  "lat": 8.4879262,
+  "lon": 4.5644021,
+  "tags": {
+    "amenity": "post_box",
+    "name": "Post Office, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974961,
+  "lat": 8.5265036,
+  "lon": 4.5249759,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Gbagba Alagbado Behind Sobi Specialist Hospital, Illorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974963,
+  "lat": 8.4190329,
+  "lon": 4.6074199,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ganmo Market, Ilorin - Ajasse-Ipo Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974967,
+  "lat": 8.5334961,
+  "lon": 4.5144854,
+  "tags": {
+    "highway": "street_lamp",
+    "name": "Gaa-Osibi, Alowonle Bakery, Gaa-Osibi, Technical street, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974968,
+  "lat": 8.4670499,
+  "lon": 4.5780987,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Gaa-akanbi, umca gaakanbi, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974969,
+  "lat": 8.4939387,
+  "lon": 4.4896350,
+  "tags": {
+    "name": "Gaa Saka Zone G, Itamo-Madi Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974970,
+  "lat": 8.4949886,
+  "lon": 4.4973272,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Gaa saka Zone D, Unnamed Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974981,
+  "lat": 8.4833120,
+  "lon": 4.6040242,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "FJM3+9PR, Tipper Garage Road, Oko Erin 240102, Kwara, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13047974983,
+  "lat": 8.4830142,
+  "lon": 4.6042618,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Tipper Garage Road, Tanke, Ilorin 240102, Kwara, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975002,
+  "lat": 8.4976709,
+  "lon": 4.5856171,
+  "tags": {
+    "name": "FHXP+25X, Fate Rd, Oko Erin 240102, Kwara, Nigeria",
+    "shop": "mall"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975008,
+  "lat": 8.4974465,
+  "lon": 4.5496303,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "FHW2+V3J, Gambari Rd, Oko Erin 240212, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975010,
+  "lat": 8.4931578,
+  "lon": 4.5988336,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "FHVX+324, Fate Rd, behind purple hill, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975035,
+  "lat": 8.4880250,
+  "lon": 4.5620467,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "FHQ6+6RM, Omu-Aran-Oja Oba, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975113,
+  "lat": 8.4607585,
+  "lon": 4.5693170,
+  "tags": {
+    "building": "yes",
+    "name": "FH69+HM9, Gaa-Imam Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975124,
+  "lat": 8.4536122,
+  "lon": 4.5810005,
+  "tags": {
+    "name": "FH3J+98J, OFFA GARAGE RAILWAY LINE, Offa Garage, Oko Erin 240101, Kwara, Nigeria",
+    "public_transport": "station",
+    "railway": "station",
+    "train": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975174,
+  "lat": 8.4943232,
+  "lon": 4.5441999,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "FGVV+JQH, Omu-Aran-Oja Oba, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975177,
+  "lat": 8.4876238,
+  "lon": 4.5363431,
+  "tags": {
+    "building": "commercial",
+    "name": "FGQP+9FH beside ibedc, Asa-Dam Rd, beside ibedc, Oja Oba, Ilorin 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975178,
+  "lat": 8.4896300,
+  "lon": 4.5322450,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "FGQJ+WXH, Oja Tutun, Oja Oba, Oko Erin 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975180,
+  "lat": 8.4873292,
+  "lon": 4.5389375,
+  "tags": {
+    "highway": "residential",
+    "name": "Babaoko Market Rd, Oja Oba, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975181,
+  "lat": 8.4864629,
+  "lon": 4.5198284,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "FGPC+P49, Oba Mama Street, Oja Oba, Oko Erin 240281, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975205,
+  "lat": 8.4897284,
+  "lon": 4.5976128,
+  "tags": {
+    "highway": "milestone",
+    "name": "Fate Tanke Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975207,
+  "lat": 8.4899357,
+  "lon": 4.6106657,
+  "tags": {
+    "amenity": "police",
+    "name": "f division police station, F division, Tanke Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975208,
+  "lat": 8.5019206,
+  "lon": 4.6261588,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "F division area, beside Coca Cola mini depot, tanke tipper garage, ilorin., F division area, tanke, Tipper Garage Road, beside Coca Cola mini depot, Ilorin, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975222,
+  "lat": 8.4841710,
+  "lon": 4.6022637,
+  "tags": {
+    "name": "Edinwo Supermarket, Tanke Road, Oko Erin, Nigeria",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975223,
+  "lat": 8.4842486,
+  "lon": 4.6021617,
+  "tags": {
+    "name": "Edinwo Mall, Fate Tanke Road, Oko Erin, Nigeria",
+    "shop": "mall"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975224,
+  "lat": 8.4925394,
+  "lon": 4.6040386,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "ECWA Church Fate-Tanke, Fate Tanke Rd, Oko Erin, Nigeria",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975227,
+  "lat": 8.4818295,
+  "lon": 4.6057311,
+  "tags": {
+    "name": "DePeace Hotel and Suites, De peace hotel & Suites after Rhema chapel, Tanke Road, Ilorin, Nigeria",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975231,
+  "lat": 8.4825872,
+  "lon": 4.6100437,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Crescent Gc Hospital, Olufunmilayo Street, Tanke, Ilorin, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975232,
+  "lat": 8.4923273,
+  "lon": 4.5672323,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Conoil, Challenge Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975255,
+  "lat": 8.4826178,
+  "lon": 4.5629364,
+  "tags": {
+    "name": "Challenge shopping complex, Muritala Muhamed Way, Oko Erin, Nigeria",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975256,
+  "lat": 8.4812659,
+  "lon": 4.5785075,
+  "tags": {
+    "highway": "milestone",
+    "name": "Challenge Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975257,
+  "lat": 8.4823651,
+  "lon": 4.5622934,
+  "tags": {
+    "name": "Challenge Bus Stop Kwara, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975258,
+  "lat": 8.4876317,
+  "lon": 4.5625094,
+  "tags": {
+    "name": "challenge book store, Obo Road, Ilorin, Nigeria",
+    "shop": "books"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975264,
+  "lat": 8.4801013,
+  "lon": 4.5613384,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Captain Cook, Unity Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975271,
+  "lat": 8.4651267,
+  "lon": 4.5708489,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Bovas, OFFA GARAGE RAILWAY LINE, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975276,
+  "lat": 8.4842593,
+  "lon": 4.5419022,
+  "tags": {
+    "marker": "yes",
+    "name": "Baboko Market, Oja Tutun, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975280,
+  "lat": 8.5082833,
+  "lon": 4.5473583,
+  "tags": {
+    "leisure": "outdoor_seating",
+    "name": "Atere compound kankatu okelele, GG5W+9QQ, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975285,
+  "lat": 8.5032735,
+  "lon": 4.6258560,
+  "tags": {
+    "amenity": "police",
+    "name": "Aremo, After F Division Police Station, Tanke, Ilorin, aremo, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975290,
+  "lat": 8.4979301,
+  "lon": 4.5822383,
+  "tags": {
+    "name": "Alalubosa Estate, Fate Road, behind Rotana Hotel, Ilorin, Nigeria",
+    "office": "estate_agent"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975294,
+  "lat": 8.4833211,
+  "lon": 4.5056344,
+  "tags": {
+    "amenity": "school",
+    "name": "Al-Hikmah University, Ilorin, Nigeria., Al Hikmah University, Adeta Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975296,
+  "lat": 8.5089490,
+  "lon": 4.5851828,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "agric estate, Sango Road, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975297,
+  "lat": 8.4926933,
+  "lon": 4.5499277,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ago Market, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975298,
+  "lat": 8.4926896,
+  "lon": 4.5498996,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ago Market Health Centre, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975304,
+  "lat": 8.4905673,
+  "lon": 4.5223131,
+  "tags": {
+    "amenity": "school",
+    "name": "Adeta Primary School, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975315,
+  "lat": 8.4731960,
+  "lon": 4.5488640,
+  "tags": {
+    "name": "9 Unity Street, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975316,
+  "lat": 8.4807404,
+  "lon": 4.5564015,
+  "tags": {
+    "highway": "milestone",
+    "name": "9 Unity Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975317,
+  "lat": 8.4808767,
+  "lon": 4.5622350,
+  "tags": {
+    "highway": "milestone",
+    "name": "9 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975318,
+  "lat": 8.4810775,
+  "lon": 4.5622238,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "9 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975319,
+  "lat": 8.4810277,
+  "lon": 4.5622260,
+  "tags": {
+    "highway": "milestone",
+    "name": "9 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975320,
+  "lat": 8.4811801,
+  "lon": 4.5622814,
+  "tags": {
+    "highway": "milestone",
+    "name": "9 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975321,
+  "lat": 8.4810896,
+  "lon": 4.5622307,
+  "tags": {
+    "building": "yes",
+    "name": "9 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975322,
+  "lat": 8.4810848,
+  "lon": 4.5622574,
+  "tags": {
+    "highway": "milestone",
+    "name": "9 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975324,
+  "lat": 8.4813811,
+  "lon": 4.5632538,
+  "tags": {
+    "highway": "milestone",
+    "name": "9 Unity Rd, Oko Erin 240008, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975335,
+  "lat": 8.5088952,
+  "lon": 4.5851738,
+  "tags": {
+    "highway": "milestone",
+    "name": "5 old jebba road, Sango Rd, beside aa motors agric Estate, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975336,
+  "lat": 8.5088043,
+  "lon": 4.5852014,
+  "tags": {
+    "highway": "milestone",
+    "name": "5 old jebba road, Sango Rd, beside aa motors agric Estate, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975337,
+  "lat": 8.4837549,
+  "lon": 4.5621483,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "5 Obo Rd, Adeta 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975340,
+  "lat": 8.4683600,
+  "lon": 4.5700967,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "5 Gaa-Kanbi Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975346,
+  "lat": 8.4893898,
+  "lon": 4.5622814,
+  "tags": {
+    "amenity": "fuel",
+    "name": "38 Emirs Rd, adjacent Total Filling Station, Post Office, Oko Erin 240103, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975351,
+  "lat": 8.4837035,
+  "lon": 4.6019769,
+  "tags": {
+    "highway": "milestone",
+    "name": "Anchormed Hospital junction, tanke tipper garage, ilorin, 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975369,
+  "lat": 8.4781009,
+  "lon": 4.5674094,
+  "tags": {
+    "name": "26 Ipaye Road, Gra, Ilorin 240101, Kwara, Nigeria",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975379,
+  "lat": 8.4855766,
+  "lon": 4.5900455,
+  "tags": {
+    "highway": "milestone",
+    "name": "25 Umaru Audi Road, Tanke Junction, Ilorin 240222, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975380,
+  "lat": 8.5095869,
+  "lon": 4.5873493,
+  "tags": {
+    "highway": "milestone",
+    "name": "240102 Sango Rd, Ilorin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975381,
+  "lat": 8.5096991,
+  "lon": 4.5873804,
+  "tags": {
+    "highway": "milestone",
+    "name": "240102 Sango Rd, Ilorin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975383,
+  "lat": 8.5095441,
+  "lon": 4.5872166,
+  "tags": {
+    "highway": "milestone",
+    "name": "240102 Sango Rd, Ilorin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975384,
+  "lat": 8.5097541,
+  "lon": 4.5872338,
+  "tags": {
+    "highway": "milestone",
+    "name": "240102 Sango Rd, Ilorin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975398,
+  "lat": 8.4801065,
+  "lon": 4.5576371,
+  "tags": {
+    "highway": "milestone",
+    "name": "21 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975403,
+  "lat": 8.5052553,
+  "lon": 4.5513215,
+  "tags": {
+    "marker": "yes",
+    "name": "2 BABA ABUBAKAR street, Sobi Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975406,
+  "lat": 8.4804215,
+  "lon": 4.5612897,
+  "tags": {
+    "highway": "milestone",
+    "name": "1b Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975426,
+  "lat": 8.4802329,
+  "lon": 4.5594503,
+  "tags": {
+    "highway": "milestone",
+    "name": "14 Unity Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975428,
+  "lat": 8.4863416,
+  "lon": 4.5386690,
+  "tags": {
+    "name": "130 Surulere Rd, Oja Oba, Kwara, Nigeria",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975436,
+  "lat": 8.4811643,
+  "lon": 4.5623328,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity, Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975437,
+  "lat": 8.4807742,
+  "lon": 4.5625467,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975438,
+  "lat": 8.4808961,
+  "lon": 4.5624916,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975439,
+  "lat": 8.4808367,
+  "lon": 4.5625050,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975440,
+  "lat": 8.4807767,
+  "lon": 4.5627117,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975441,
+  "lat": 8.4809836,
+  "lon": 4.5625506,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975442,
+  "lat": 8.4809842,
+  "lon": 4.5625327,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975443,
+  "lat": 8.4806323,
+  "lon": 4.5626176,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Rd, Ilorin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13047975445,
+  "lat": 8.5099796,
+  "lon": 4.5865849,
+  "tags": {
+    "marker": "yes",
+    "name": "1 Kulende, Sango Rd, Oko Erin 240102, Kwara, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283339,
+  "lat": 8.4800223,
+  "lon": 4.5610650,
+  "tags": {
+    "amenity": "bank",
+    "name": "Zenith Bank, Unity Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283342,
+  "lat": 8.4834246,
+  "lon": 4.5648112,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Yoruba Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283343,
+  "lat": 8.4839951,
+  "lon": 4.5647195,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Yoruba Road Market Ilorin, Sulu Gambari Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283344,
+  "lat": 8.4648657,
+  "lon": 4.5646219,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Winners Chapel Ilorin, Gaa-Imam Road, Oko Erin, Nigeria",
+    "religion": "christian",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283349,
+  "lat": 8.4837671,
+  "lon": 4.5636395,
+  "tags": {
+    "amenity": "bank",
+    "name": "UBA, uba, Challenge Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283356,
+  "lat": 8.4832116,
+  "lon": 4.6052067,
+  "tags": {
+    "name": "Timigold photography, Tipper Garage Road, Tanke Road, Ilorin, Nigeria",
+    "shop": "photo",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283357,
+  "lat": 8.4801819,
+  "lon": 4.5591709,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "The Potter's Porch International Church, Unity Road, Oko Erin, Nigeria",
+    "religion": "christian",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283358,
+  "lat": 8.4974944,
+  "lon": 4.6206131,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "The Epoch House, The Epoch House, Tipper Garage Road, Tanke, beside Olalyeye Event Center, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283360,
+  "lat": 8.4805955,
+  "lon": 4.6298236,
+  "tags": {
+    "marker": "yes",
+    "name": "Tanke Road, Oke Odo, Oke Ogun, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283361,
+  "lat": 8.4803405,
+  "lon": 4.6095600,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Tanke Iledu Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283364,
+  "lat": 8.4631838,
+  "lon": 4.5909636,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Sunday Ademola Street, Olorunsogo Gaa-Akanbi, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283365,
+  "lat": 8.4699235,
+  "lon": 4.5670367,
+  "tags": {
+    "amenity": "community_centre",
+    "community_centre": "community_hall",
+    "name": "Stella Obasanjo Hall, Gaa-Imam Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283379,
+  "lat": 8.4704927,
+  "lon": 4.5309929,
+  "tags": {
+    "craft": "sawmill",
+    "name": "Saw-Mill Garage, Saw Mill axis, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283380,
+  "lat": 8.5256962,
+  "lon": 4.5974524,
+  "tags": {
+    "marker": "yes",
+    "name": "Sango, Ilorin Kwara state Nigeria, Police Mobile Force, Sango Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283381,
+  "lat": 8.5096347,
+  "lon": 4.5859620,
+  "tags": {
+    "marker": "yes",
+    "name": "Sango Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283382,
+  "lat": 8.4805657,
+  "lon": 4.5585217,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Sadiku Hospital, Unity Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283385,
+  "lat": 8.4838889,
+  "lon": 4.5911111,
+  "tags": {
+    "name": "Royalton Palace Hotel, Station Road, Tanke Road, Oko Erin, Nigeria",
+    "source": "csv_import",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283391,
+  "lat": 8.4872241,
+  "lon": 4.5644016,
+  "tags": {
+    "amenity": "post_office",
+    "name": "Post office terminal car park (Terminus), opposite NSCDC office post office, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283393,
+  "lat": 8.5286254,
+  "lon": 4.5929664,
+  "tags": {
+    "amenity": "school",
+    "name": "Police children school, Sango, Ilorin, Agunbiade Street, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283395,
+  "lat": 8.5281018,
+  "lon": 4.6011190,
+  "tags": {
+    "bridge": "yes",
+    "bridge:support": "pier",
+    "name": "Oyun Bridge, Share-Oja Oba Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048283398,
+  "lat": 8.4319871,
+  "lon": 4.5726192,
+  "tags": {
+    "amenity": "school",
+    "name": "Osin Aremu Community Secondary School, Ilorin, Osin Aremu, LGA, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286609,
+  "lat": 8.4802700,
+  "lon": 4.6280608,
+  "tags": {
+    "name": "Oke Odo Bus Stop, Tanke Road, Ilorin, Nigeria",
+    "public_transport": "platform",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286611,
+  "lat": 8.5004812,
+  "lon": 4.5602851,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ojagboro, Gambari Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286612,
+  "lat": 8.4898388,
+  "lon": 4.5330905,
+  "tags": {
+    "name": "Oja Tutun, Oko Erin, Nigeria",
+    "place": "town",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286613,
+  "lat": 8.4820292,
+  "lon": 4.5480984,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Oja Iya, Ibrahim Taiwo Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286615,
+  "lat": 8.4611015,
+  "lon": 4.5677685,
+  "tags": {
+    "name": "Ofm 92.5 Ilorin, Gaa-Imam Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286616,
+  "lat": 8.4533020,
+  "lon": 4.5811842,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Offas Garage Roundabout, Oko Erin, Nigeria",
+    "public_transport": "platform",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286619,
+  "lat": 8.4549270,
+  "lon": 4.5807101,
+  "tags": {
+    "name": "Offa Garage Park A, Offa local government, tinuola complex, Offa, Nigeria",
+    "office": "government",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286620,
+  "lat": 8.4814202,
+  "lon": 4.5614459,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Obo Market, south local government, Obo Road, Oko Erin Ilorin East, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286625,
+  "lat": 8.5357728,
+  "lon": 4.6148742,
+  "tags": {
+    "name": "Nigeria Immigration Service, Share-Oja Oba Road, Ilorin, Nigeria",
+    "office": "government",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286629,
+  "lat": 8.5625301,
+  "lon": 4.5584338,
+  "tags": {
+    "amenity": "school",
+    "name": "National Open University Sobi Study Center, Sobi Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286638,
+  "lat": 8.4945004,
+  "lon": 4.5958209,
+  "tags": {
+    "name": "Ministry Of Health, Fate Roundabout, Oko Erin, Nigeria",
+    "office": "government",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286639,
+  "lat": 8.4938614,
+  "lon": 4.5903868,
+  "tags": {
+    "name": "Millennium Nice Peak Hotel, Fate Road, Oko Erin, Nigeria",
+    "source": "csv_import",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286640,
+  "lat": 8.4807823,
+  "lon": 4.6208754,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "MFM Junction Bus Stop, Tanke Road, Ilorin, Nigeria",
+    "public_transport": "platform",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286643,
+  "lat": 8.4752327,
+  "lon": 4.5057837,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Mandate Market, Western Reservoir Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286646,
+  "lat": 8.4865649,
+  "lon": 4.5897944,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "LR2 GUEST House, Tanke Road, behind gt bank, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286653,
+  "lat": 8.5433439,
+  "lon": 4.6342560,
+  "tags": {
+    "amenity": "school",
+    "name": "Kwara State Polytechnic, Share-Oja Oba Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286664,
+  "lat": 8.4800220,
+  "lon": 4.5588687,
+  "tags": {
+    "highway": "milestone",
+    "name": "Kasmag Line, Unity Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286670,
+  "lat": 8.3941490,
+  "lon": 4.6818548,
+  "tags": {
+    "name": "Jimba-Oja, Nigeria",
+    "place": "village",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286676,
+  "lat": 8.5035861,
+  "lon": 4.5153837,
+  "tags": {
+    "access": "yes",
+    "alt_name": "Ipata Oloje Spare Parts Market",
+    "amenity": "marketplace",
+    "name": "Ipata Oloje Old Spare Part Market, Anifowoshe Street, Ilorin, Nigeria",
+    "opening_hours": "Mo-Su 06:00-18:00",
+    "second_hand": "yes",
+    "shop": "car_parts",
+    "source": "csv_import",
+    "trade": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286677,
+  "lat": 8.4679422,
+  "lon": 4.5641312,
+  "tags": {
+    "name": "International Tobacco Company, Gaa-Imam Road, Oko Erin, Nigeria",
+    "shop": "tobacco",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286690,
+  "lat": 8.4646886,
+  "lon": 4.5892506,
+  "tags": {
+    "amenity": "school",
+    "name": "GDJSS GAA-AKANBI, ILORIN., Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286693,
+  "lat": 8.4810139,
+  "lon": 4.6121565,
+  "tags": {
+    "amenity": "college",
+    "name": "Galad College Of Advanced Studies, Tanke Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286694,
+  "lat": 8.4644805,
+  "lon": 4.5793836,
+  "tags": {
+    "amenity": "bank",
+    "name": "Gaa-Akanbi Microfinance Bank Ltd., Gaa-Kanbi Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286695,
+  "lat": 8.4911800,
+  "lon": 4.4928310,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Gaa Saka Zone E, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286696,
+  "lat": 8.4597163,
+  "lon": 4.5087791,
+  "tags": {
+    "aeroway": "aerodrome",
+    "name": "Gaa Odota Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286709,
+  "lat": 8.4974731,
+  "lon": 4.5861419,
+  "tags": {
+    "name": "Femtech Electromall, Fate Road, Ilorin, Nigeria",
+    "shop": "mall",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286710,
+  "lat": 8.4979691,
+  "lon": 4.5850037,
+  "tags": {
+    "name": "Fate Road, Oko Erin, Nigeria",
+    "shop": "mall",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286727,
+  "lat": 8.4797135,
+  "lon": 4.5546413,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Computer Village, New Yidi Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286728,
+  "lat": 8.4729078,
+  "lon": 4.6299035,
+  "tags": {
+    "name": "Colony 2 Estate, Oke Ogun, Nigeria",
+    "place": "city_block",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286730,
+  "lat": 8.4086799,
+  "lon": 4.5624182,
+  "tags": {
+    "name": "Coca Cola Road, Ago/Oja/Oshin/Sapati/Laduba, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286735,
+  "lat": 8.4880286,
+  "lon": 4.5628804,
+  "tags": {
+    "name": "Charis Shopping Complex, Post Office, Ilorin, Nigeria",
+    "shop": "mall",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286739,
+  "lat": 8.4813517,
+  "lon": 4.5778559,
+  "tags": {
+    "highway": "milestone",
+    "name": "Challenge Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286743,
+  "lat": 8.4798017,
+  "lon": 4.5613294,
+  "tags": {
+    "highway": "milestone",
+    "name": "Captain Cook Guest House, Unity Road, Off Muritala Mohamed Way, Ilorin, Kwara, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286744,
+  "lat": 8.4627936,
+  "lon": 4.5844942,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Calvary Baptist Church, Gaa Akanbi, Ilorin, Agbabiaka Rd, Oko Erin, Nigeria",
+    "religion": "christian",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286754,
+  "lat": 8.4894418,
+  "lon": 4.5431032,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Baboko, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286755,
+  "lat": 8.4897539,
+  "lon": 4.5389628,
+  "tags": {
+    "amenity": "school",
+    "name": "Baboko Community Secondary School, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286763,
+  "lat": 8.4747100,
+  "lon": 4.5020899,
+  "tags": {
+    "amenity": "marketplace",
+    "name": "Ankara lounge & more, Mandate Square, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286767,
+  "lat": 8.4874553,
+  "lon": 4.6049265,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Akorede mosque, Tanke Primary school, Ilorin, Tanke Road, Oko Erin, Nigeria",
+    "religion": "muslim",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286774,
+  "lat": 8.4851786,
+  "lon": 4.5119923,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Adeta Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286777,
+  "lat": 8.4806197,
+  "lon": 4.5578743,
+  "tags": {
+    "name": "Ace Supermarket, Unity Road, Ilorin, Nigeria",
+    "shop": "supermarket",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286779,
+  "lat": 8.4803044,
+  "lon": 4.5571201,
+  "tags": {
+    "amenity": "bank",
+    "name": "Access Bank Plc Folawiyo Street Branch, Unity Road, Oko Erin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286784,
+  "lat": 8.4840570,
+  "lon": 4.5974974,
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "7 Christ Street, Tanke Road, off University Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13048286788,
+  "lat": 8.4808894,
+  "lon": 4.5625806,
+  "tags": {
+    "highway": "milestone",
+    "name": "1 Unity Road, Ilorin, Nigeria",
+    "source": "csv_import"
+  }
+},
+{
+  "type": "node",
+  "id": 13050990126,
+  "lat": 8.4829771,
+  "lon": 4.6017960,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Anchormed Hospital, Tanke Tipper Garage, Ilorin, Kwara State, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13050990705,
+  "lat": 8.4861818,
+  "lon": 4.5904986,
+  "tags": {
+    "club": "yes",
+    "name": "O2 Arena, Tanke Junction, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13051000070,
+  "lat": 8.4801120,
+  "lon": 4.6010665,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Awolowo Junction, Pipeline road, tipper Garage, Ilorin, Kwara State, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13051011030,
+  "lat": 8.4826694,
+  "lon": 4.6034375,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Pipeline bustop, tanke tipper garage, Ilorin, Kwara State, Nigeria",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 13055975597,
+  "lat": 8.4592031,
+  "lon": 4.5756503,
+  "tags": {
+    "amenity": "school",
+    "name": "Roemichs international school Ajase-Ipo Road, Offa Garage, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13062065151,
+  "lat": 8.4786897,
+  "lon": 4.5207037,
+  "tags": {
+    "name": "Nd Super-Market. Adewole, Ilorin",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13075429691,
+  "lat": 8.4988441,
+  "lon": 4.5863206,
+  "tags": {
+    "addr:city": "Ilorin",
+    "addr:housenumber": "6",
+    "addr:place": "Off F Divisin",
+    "addr:street": "Igbesi",
+    "description": "6, behind abdulsalam street off F five",
+    "leisure": "park",
+    "name": "Igbesi Street, Ogooluwa Area, Tanke"
+  }
+},
+{
+  "type": "node",
+  "id": 13075814795,
+  "lat": 8.4992488,
+  "lon": 4.5879521,
+  "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Heavens gate redeem, F Division Road, Tanke"
+  }
+},
+{
+  "type": "node",
+  "id": 13075821521,
+  "lat": 8.5154845,
+  "lon": 4.5891832,
+  "tags": {
+    "amenity": "fast_food",
+    "name": "Beulah Stores, f Division Road, Tanke, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13075831643,
+  "lat": 8.4978985,
+  "lon": 4.5862797,
+  "tags": {
+    "leisure": "park",
+    "name": "Ajar Street, Off f Division, Tanke"
+  }
+},
+{
+  "type": "node",
+  "id": 13075836288,
+  "lat": 8.5154845,
+  "lon": 4.5891832,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Christ apostolic Church, F Division Road, Tanke, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13075840385,
+  "lat": 8.5006098,
+  "lon": 4.5883032,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Perfect peace event Hall, f Division Road, Tanke, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13075844208,
+  "lat": 8.5154845,
+  "lon": 4.5891832,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Fasada Shopping Complex, F Division Road, Tanke"
+  }
+},
+{
+  "type": "node",
+  "id": 13077799936,
+  "lat": 8.4865875,
+  "lon": 4.6147172,
+  "tags": {
+    "addr:city": "Ilorin",
+    "addr:housenumber": "6",
+    "addr:place": "Tanke",
+    "addr:street": "Igbesi Street Off f Division",
+    "leisure": "park",
+    "name": "6, Igbesi Street,off f Division, Tanke"
+  }
+},
+{
+  "type": "node",
+  "id": 13078725484,
+  "lat": 8.4975223,
+  "lon": 4.5862082,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Femtech Electromall, Fate Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13078751820,
+  "lat": 8.4972523,
+  "lon": 4.5867933,
+  "tags": {
+    "leisure": "park",
+    "name": "NTA Ilorin, Fate Road, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078754138,
+  "lat": 8.4986807,
+  "lon": 4.5827157,
+  "tags": {
+    "amenity": "bar",
+    "name": "Rotana Hotel, Fate Road, Fate Road, Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13078754930,
+  "lat": 8.4851519,
+  "lon": 4.5965469,
+  "tags": {
+    "leisure": "park",
+    "name": "Femtech University  Road, Tanke Ilorin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13078757802,
+  "lat": 8.5004555,
+  "lon": 4.5771819,
+  "tags": {
+    "leisure": "park",
+    "name": "Bovas Fuel Station, Fate Road, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078760183,
+  "lat": 8.4873917,
+  "lon": 4.5921291,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "E Phoenix Hotel Annex 1,tanke Junction Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "node",
+  "id": 13078760889,
+  "lat": 8.4862718,
+  "lon": 4.5908896,
+  "tags": {
+    "amenity": "bank",
+    "name": "Access Bank Plz Tanke Junction Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078760890,
+  "lat": 8.4860477,
+  "lon": 4.5906267,
+  "tags": {
+    "amenity": "bar",
+    "name": "O2 Arena, Tanke Junction, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078765630,
+  "lat": 8.4976996,
+  "lon": 4.5858878,
+  "tags": {
+    "amenity": "fast_food",
+    "name": "Kwara Mall/shoprite, Fate Road, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078765754,
+  "lat": 8.4989102,
+  "lon": 4.5819372,
+  "tags": {
+    "amenity": "fast_food",
+    "name": "Amala Palace, Fate Road, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078766163,
+  "lat": 8.4982631,
+  "lon": 4.5841673,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Fresh Hotel, Fate Road, Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078767852,
+  "lat": 8.4848046,
+  "lon": 4.5933495,
+  "tags": {
+    "leisure": "park",
+    "name": "Orange Fuel Station Tanke Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078767853,
+  "lat": 8.4848560,
+  "lon": 4.5938764,
+  "tags": {
+    "leisure": "park",
+    "name": "Government Day Secondary School, Tanke Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078767854,
+  "lat": 8.4847952,
+  "lon": 4.5931414,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Treden Hotels Univeristy Road Tanke Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078772825,
+  "lat": 8.4942908,
+  "lon": 4.5940167,
+  "tags": {
+    "leisure": "park",
+    "name": "Fate Roundabout, Fate Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078776981,
+  "lat": 8.4858572,
+  "lon": 4.5904203,
+  "tags": {
+    "amenity": "bank",
+    "name": "GTB Tanke Junction Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078779019,
+  "lat": 8.4962760,
+  "lon": 4.5891558,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Convenant Hotel, Fate Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078784336,
+  "lat": 8.4865536,
+  "lon": 4.5912239,
+  "tags": {
+    "amenity": "bank",
+    "name": "Prudent Bank Plc Tanke Junction Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13078795026,
+  "lat": 8.4843561,
+  "lon": 4.6010323,
+  "tags": {
+    "amenity": "bar",
+    "name": "T And K Tanke Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13082180897,
+  "lat": 8.4804803,
+  "lon": 4.5597314,
+  "tags": {
+    "amenity": "bank",
+    "name": "UBA Unity Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13082226835,
+  "lat": 8.4804803,
+  "lon": 4.5597314,
+  "tags": {
+    "leisure": "park",
+    "name": "Coca Cola Junction Unity Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13085241077,
+  "lat": 8.4632627,
+  "lon": 4.5858775,
+  "tags": {
+    "leisure": "park",
+    "name": "Union Baptist Grammer School Agbabiaka Road Gaa Akanbi Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087535949,
+  "lat": 8.4545520,
+  "lon": 4.5804019,
+  "tags": {
+    "leisure": "park",
+    "name": "Offa Garage Latox Opp Offa Garage Motor Park Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087538582,
+  "lat": 8.4579280,
+  "lon": 4.5774873,
+  "tags": {
+    "leisure": "park",
+    "name": "Kwara Express offa Garage Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087538616,
+  "lat": 8.4536798,
+  "lon": 4.5810959,
+  "tags": {
+    "leisure": "park",
+    "name": "Ap Fuel Station Offa Garage Opp Bovas Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087541433,
+  "lat": 8.4567382,
+  "lon": 4.5790248,
+  "tags": {
+    "leisure": "park",
+    "name": "Kinlanko Junction Offa Garage Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087548538,
+  "lat": 8.4548744,
+  "lon": 4.5805420,
+  "tags": {
+    "leisure": "park",
+    "name": "Motor Park Offa Garage Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087549682,
+  "lat": 8.4675889,
+  "lon": 4.5693494,
+  "tags": {
+    "leisure": "park",
+    "name": "Orange Filling Station Gaa Akanbi Junction Ajasepo Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087551522,
+  "lat": 8.4563627,
+  "lon": 4.5791376,
+  "tags": {
+    "leisure": "park",
+    "name": "Offa Garage Eternal Fuel Station Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087554034,
+  "lat": 8.4556587,
+  "lon": 4.5798180,
+  "tags": {
+    "leisure": "park",
+    "name": "DHL Offa Garage Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087554154,
+  "lat": 8.4537604,
+  "lon": 4.5809867,
+  "tags": {
+    "leisure": "park",
+    "name": "Bovas Offa Garage Round About Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087555542,
+  "lat": 8.4684982,
+  "lon": 4.5687518,
+  "tags": {
+    "leisure": "park",
+    "name": "Opay Office Gaa Akanbi Junction Offa Garage Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087560361,
+  "lat": 8.4650994,
+  "lon": 4.5706076,
+  "tags": {
+    "leisure": "park",
+    "name": "Bovas Layo Hotel Close To Gaa Akanbi Junction Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087561866,
+  "lat": 8.4951126,
+  "lon": 4.5926453,
+  "tags": {
+    "leisure": "park",
+    "name": "Safam Hospital Fate Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087571047,
+  "lat": 8.4681680,
+  "lon": 4.5689442,
+  "tags": {
+    "leisure": "park",
+    "name": "Success Motor Park Gaa Akanbi Junction Offa Garage Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087573084,
+  "lat": 8.4690748,
+  "lon": 4.5684071,
+  "tags": {
+    "leisure": "park",
+    "name": "Gaa Akanbi Junction Offa Garage Road Beside Ola Olu Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087575426,
+  "lat": 8.4640777,
+  "lon": 4.5712218,
+  "tags": {
+    "leisure": "park",
+    "name": "Royal sekina Offa Garage Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087577205,
+  "lat": 8.4592653,
+  "lon": 4.5762907,
+  "tags": {
+    "leisure": "park",
+    "name": "Pipeline Junction Opp Friends Offa Garage Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087613549,
+  "lat": 8.4958763,
+  "lon": 4.5906031,
+  "tags": {
+    "leisure": "park",
+    "name": "Federal Secreteriat Fate Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087620334,
+  "lat": 8.4949121,
+  "lon": 4.5931536,
+  "tags": {
+    "leisure": "park",
+    "name": "Conoil Fate Roundabout Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087625265,
+  "lat": 8.4962412,
+  "lon": 4.5896629,
+  "tags": {
+    "leisure": "park",
+    "name": "Court Of Appeal Junction Fate Road Ilorin"
+  }
+},
+{
+  "type": "node",
+  "id": 13087626664,
+  "lat": 8.4968061,
+  "lon": 4.5881736,
+  "tags": {
+    "leisure": "park",
+    "name": "Federal High Court Fate Road Ilorin"
+  }
+},
+{
+  "type": "way",
+  "id": 203930109,
+  "center": {
+    "lat": 8.4805933,
+    "lon": 4.5617507
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930111,
+  "center": {
+    "lat": 8.4813870,
+    "lon": 4.5572424
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 203930121,
+  "center": {
+    "lat": 8.4803145,
+    "lon": 4.5617010
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930156,
+  "center": {
+    "lat": 8.4805773,
+    "lon": 4.5604914
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930161,
+  "center": {
+    "lat": 8.4804883,
+    "lon": 4.5604900
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 203930255,
+  "center": {
+    "lat": 8.4814037,
+    "lon": 4.5573008
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 220526155,
+  "center": {
+    "lat": 8.4854779,
+    "lon": 4.5126798
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Adeta Road",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 230619729,
+  "center": {
+    "lat": 8.5783541,
+    "lon": 4.5578450
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 230619730,
+  "center": {
+    "lat": 8.5913861,
+    "lon": 4.5535847
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 230619741,
+  "center": {
+    "lat": 8.5533399,
+    "lon": 4.5550983
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 240002055,
+  "center": {
+    "lat": 8.4978310,
+    "lon": 4.5848068
+  },
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "name": "Fate Road, Oko Erin, Nigeria",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 240002060,
+  "center": {
+    "lat": 8.4979463,
+    "lon": 4.5849719
+  },
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "name": "Fate Road, Oko Erin, Nigeria",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 578170648,
+  "center": {
+    "lat": 8.5059497,
+    "lon": 4.5523605
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "2 BABA ABUBAKAR street, Sobi Rd, Oko Erin 240101, Kwara, Nigeria"
+  }
+},
+{
+  "type": "way",
+  "id": 578828618,
+  "center": {
+    "lat": 8.4867474,
+    "lon": 4.5164357
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Adeta Road",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 578871443,
+  "center": {
+    "lat": 8.5144369,
+    "lon": 4.5537220
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 578871444,
+  "center": {
+    "lat": 8.5073481,
+    "lon": 4.5531893
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 580530429,
+  "center": {
+    "lat": 8.5283578,
+    "lon": 4.5532001
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 580530431,
+  "center": {
+    "lat": 8.5213758,
+    "lon": 4.5536480
+  },
+  "tags": {
+    "highway": "trunk",
+    "lanes": "2",
+    "name": "Sobi Road",
+    "oneway": "no",
+    "ref": "A14",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 581328742,
+  "center": {
+    "lat": 8.4234606,
+    "lon": 4.6214761
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Gaa Duroyi Street"
+  }
+},
+{
+  "type": "way",
+  "id": 583873429,
+  "center": {
+    "lat": 8.4663455,
+    "lon": 4.5757379
+  },
+  "tags": {
+    "highway": "tertiary",
+    "name": "Gaa-Kanbi Rd, Oko Erin 240101, Kwara, Nigeria",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 583982259,
+  "center": {
+    "lat": 8.4791985,
+    "lon": 4.6171479
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Tanke Ajanaku",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 583982261,
+  "center": {
+    "lat": 8.4794155,
+    "lon": 4.6153710
+  },
+  "tags": {
+    "highway": "unclassified",
+    "name": "Tanke Bubu road"
+  }
+},
+{
+  "type": "way",
+  "id": 584700026,
+  "center": {
+    "lat": 8.4825437,
+    "lon": 4.5543305
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 584700027,
+  "center": {
+    "lat": 8.4825718,
+    "lon": 4.5542273
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Unity Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 959933914,
+  "center": {
+    "lat": 8.4242843,
+    "lon": 4.6220219
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Gaa Duroyi Street"
+  }
+},
+{
+  "type": "way",
+  "id": 962749525,
+  "center": {
+    "lat": 8.4792765,
+    "lon": 4.4820763
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Raji Kehinde Alfa-Oja Street"
+  }
+},
+{
+  "type": "way",
+  "id": 963077975,
+  "center": {
+    "lat": 8.4735101,
+    "lon": 4.5489913
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Unity Street, Oko Erin, Nigeria"
+  }
+},
+{
+  "type": "way",
+  "id": 977968356,
+  "center": {
+    "lat": 8.4762068,
+    "lon": 4.4814769
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Raji Kehinde Alfa-Oja Street"
+  }
+},
+{
+  "type": "way",
+  "id": 981003966,
+  "center": {
+    "lat": 8.4768241,
+    "lon": 4.4816586
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Raji Kehinde Alfa-Oja Street"
+  }
+},
+{
+  "type": "way",
+  "id": 981003967,
+  "center": {
+    "lat": 8.4774837,
+    "lon": 4.4817717
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Raji Kehinde Alfa-Oja Street"
+  }
+},
+{
+  "type": "way",
+  "id": 1034383360,
+  "center": {
+    "lat": 8.4927310,
+    "lon": 4.5682003
+  },
+  "tags": {
+    "addr:city": "Ilorin",
+    "addr:postcode": "240212",
+    "amenity": "post_office",
+    "building": "yes",
+    "name": "General Post Office",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1035076216,
+  "center": {
+    "lat": 8.4944522,
+    "lon": 4.5937460
+  },
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "name": "Fate Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1035076217,
+  "center": {
+    "lat": 8.4946105,
+    "lon": 4.5938405
+  },
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "name": "Fate Road",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1052676119,
+  "center": {
+    "lat": 8.3189632,
+    "lon": 4.7351403
+  },
+  "tags": {
+    "name": "Atanda",
+    "place": "town",
+    "population": "500"
+  }
+},
+{
+  "type": "way",
+  "id": 1060068819,
+  "center": {
+    "lat": 8.4781094,
+    "lon": 4.6163452
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Tanke Iledu Road",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1150932911,
+  "center": {
+    "lat": 8.4811321,
+    "lon": 4.6678568
+  },
+  "tags": {
+    "building": "retail",
+    "building:levels": "1",
+    "name": "Market"
+  }
+},
+{
+  "type": "way",
+  "id": 1196698822,
+  "center": {
+    "lat": 8.4779189,
+    "lon": 4.4818369
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Raji Kehinde Alfa-Oja Street"
+  }
+},
+{
+  "type": "way",
+  "id": 1369657151,
+  "center": {
+    "lat": 8.4861856,
+    "lon": 4.5130983
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Adeta Road",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1370868458,
+  "center": {
+    "lat": 8.4827353,
+    "lon": 4.5044449
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Adeta Road",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1370868459,
+  "center": {
+    "lat": 8.4826719,
+    "lon": 4.5044747
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Adeta Road",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1502195803,
+  "center": {
+    "lat": 8.5275866,
+    "lon": 4.5534572
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Living Faith Church International, Akerebiata, Sobi Road, Ilorin, Nigeria"
+  }
+}
+
+  ]
+}
