@@ -11,13 +11,18 @@ type Handlers = {
 	onError: (message: string) => void;
 };
 
-export async function sendChat(history: ChatMessage[], handlers: Handlers, signal?: AbortSignal): Promise<void> {
+export async function sendChat(
+	history: ChatMessage[],
+	handlers: Handlers,
+	signal?: AbortSignal,
+	role: "resident" | "provider" = "resident",
+): Promise<void> {
 	const messages = history.filter((m) => !m.error && m.content.trim()).map(({ role, content }) => ({ role, content }));
 
 	const res = await fetch("/api/chat", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ messages }),
+		body: JSON.stringify({ messages, role }),
 		signal,
 	});
 	if (!res.ok || !res.body) {
