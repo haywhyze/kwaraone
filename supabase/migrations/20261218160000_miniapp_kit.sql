@@ -242,7 +242,7 @@ begin
 	insert into public.request_events (request_id, actor, kind, text)
 	values (r.id, p_actor, t.action,
 		concat_ws(' · ', t.label,
-			case when p_amount is not null then 'amount ' || p_amount::text end,
+			case when p_amount is not null then '₦' || to_char(p_amount, 'FM999,999,999,990') end,
 			case when p_scheduled_at is not null then 'for ' || to_char(p_scheduled_at at time zone 'Africa/Lagos', 'Dy DD Mon HH24:MI') end,
 			nullif(trim(p_note), '')));
 	return r;
