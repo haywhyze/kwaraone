@@ -46,6 +46,7 @@ export async function POST(request: Request) {
 	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
 	const system = [buildSystemPrompt(todayInKwara()), mini.prompt].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
+	const reportCtx = { residentSession: mini.ctx.residentSession, origin: new URL(request.url).origin };
 	const encoder = new TextEncoder();
 
 	const body = new ReadableStream<Uint8Array>({
@@ -121,7 +122,7 @@ export async function POST(request: Request) {
 					messages.push({ role: "assistant", content: message.content });
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
-							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, mini.ctx) : await runTool(tool.name, tool.input);
+							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, mini.ctx) : await runTool(tool.name, tool.input, reportCtx);
 							if (outcome.usedSample && !sentSample) {
 								sentSample = true;
 								send({ type: "sample" });

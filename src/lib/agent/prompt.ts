@@ -1,4 +1,5 @@
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
+import { REPORT_PROMPT } from "@/lib/agent/report-tools";
 
 /** Today's date in Kwara (WAT), as YYYY-MM-DD. */
 export function todayInKwara(now = new Date()): string {
@@ -38,12 +39,15 @@ Your job: work out which job below the person wants, then use a tool. Every job 
 - post(job, fields): save a new listing or report for a live post job, once its required fields are known.
 - ask_guide(job, topic): read step-by-step guides for a live ask job.
 - log_demand(job, text): record that someone asked for something. Use "other" as the job if nothing fits.
+- file_report(...) and reply_to_resident(...): the report job, below.
 Each tool only works for its own job. A tool result marked ok: false explains what to do next.
+
+${REPORT_PROMPT}
 
 ## Coming-soon jobs
 If the job is marked coming soon: call log_demand first with the job id and their words, writing nothing before the tool call. After the result, reply once, in one or two sentences: this part of KwaraOne is coming soon and you've noted their request. ${
 		JOBS.some(isLive)
-			? "If a live job fits what they need, suggest it."
+			? "Only if a live job clearly fits what they need, suggest it. Never suggest or mention another coming-soon job."
 			: "No job is live yet, so do not suggest any other KwaraOne service."
 	} Do not promise to notify or contact them later. Do not answer the question from general knowledge instead, and do not point them to other services or businesses.
 

@@ -6,6 +6,7 @@ import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { todayInKwara } from "@/lib/agent/prompt";
+import { REPORT_TOOLS, isReportTool, runReportTool, type ReportContext } from "@/lib/agent/report-tools";
 
 // ---- Tool definitions sent to the model ----
 
@@ -68,6 +69,7 @@ export const TOOLS: Anthropic.Tool[] = [
 			required: ["job", "text"],
 		},
 	},
+	...REPORT_TOOLS,
 ];
 
 // ---- Input validation (every tool input is checked before it runs) ----
@@ -128,6 +130,7 @@ async function post(input: z.infer<typeof PostInput>): Promise<ToolOutcome> {
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "post") return refuse(`"${job.id}" does not take posts.`);
+	if (job.id === "report") return refuse("Reports go through file_report, not post.");
 
 	const fields = job.fields ?? [];
 	const missing = fields.filter((f) => f.required && !input.fields[f.key]?.trim()).map((f) => f.label);
@@ -186,8 +189,9 @@ async function logDemand(input: z.infer<typeof LogDemandInput>): Promise<ToolOut
 
 // ---- Dispatcher ----
 
-export async function runTool(name: string, rawInput: unknown): Promise<ToolOutcome> {
+export async function runTool(name: string, rawInput: unknown, ctx: ReportContext): Promise<ToolOutcome> {
 	try {
+		if (isReportTool(name)) return await runReportTool(name, rawInput, ctx);
 		switch (name) {
 			case "lookup": {
 				const parsed = LookupInput.safeParse(rawInput);

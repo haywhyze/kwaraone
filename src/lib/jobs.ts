@@ -36,7 +36,7 @@ export const JOBS: Job[] = [
 	// ---- The 18 from the build plan ----
 	{
 		id: "report",
-		shape: "soon",
+		shape: "post",
 		plannedShape: "post",
 		group: "civic",
 		planned: "must",
@@ -49,7 +49,7 @@ export const JOBS: Job[] = [
 			"Streetlight no dey work for Fate road for one week",
 		],
 		fields: [
-			{ key: "problem", label: "What's wrong", required: true },
+			{ key: "description", label: "What's wrong", required: true },
 			{ key: "area", label: "Area", required: true },
 			{ key: "landmark", label: "Nearest landmark", required: false },
 		],
