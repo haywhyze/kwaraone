@@ -3,6 +3,7 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
+import { lookupPrice } from "@/lib/prices";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export const TOOLS: Anthropic.Tool[] = [
 				from: { type: "string", description: "Fares only: where the trip starts, e.g. 'Post Office'." },
 				to: { type: "string", description: "Fares only: where the trip ends, e.g. 'Unity'." },
 				mode: { type: "string", enum: ["keke", "okada", "bus"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
+				unit: { type: "string", description: "Prices only: the unit they asked for as they said it (derica, mudu, paint bucket, 50kg bag, crate). Leave out if they didn't say." },
 			},
 			required: ["job", "query"],
 		},
@@ -88,6 +90,7 @@ const LookupInput = z.object({
 	from: z.string().trim().max(100).optional(),
 	to: z.string().trim().max(100).optional(),
 	mode: z.string().trim().max(20).optional(),
+	unit: z.string().trim().max(40).optional(),
 });
 const PostInput = z.object({ job: jobId, fields: z.record(z.string(), z.string().trim().max(500)) });
 const AskGuideInput = z.object({ job: jobId, topic: shortText });
@@ -118,6 +121,10 @@ async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> 
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "lookup" && job.shape !== "post") return refuse(`"${job.id}" is not a lookup job. Use ask_guide.`);
+	if (job.id === "prices") {
+		const price = await lookupPrice(input);
+		return result(price.data, price.usedSample);
+	}
 	if (job.id === "fares") {
 		const fare = await lookupFare(input);
 		return result(fare.data, fare.usedSample);
