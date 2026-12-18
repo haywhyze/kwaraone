@@ -51,10 +51,15 @@ export async function POST(request: Request) {
 
 			// One model call. If it fails before any text streamed and the error is one where
 			// another provider can help (out of credit, bad key, rate limit), move to the next provider.
-			async function callModel(): Promise<Anthropic.Message> {
+			//
+			// With hold = true, text is kept back and returned instead of streamed: the first round's
+			// text is shown only if that round doesn't end in a tool call, so a reply never says the
+			// same thing before and after a tool.
+			async function callModel(hold: boolean): Promise<{ message: Anthropic.Message; held: string }> {
 				for (;;) {
 					const provider = providers[providerIndex]!;
 					let startedThisRound = false;
+					let held = "";
 					try {
 						const stream = provider.client.messages.stream(
 							{
@@ -69,12 +74,16 @@ export async function POST(request: Request) {
 							{ signal: request.signal },
 						);
 						stream.on("text", (delta) => {
+							if (hold) {
+								held += delta;
+								return;
+							}
 							if (!startedThisRound && wroteText) send({ type: "text", text: "\n\n" });
 							startedThisRound = true;
 							wroteText = true;
 							send({ type: "text", text: delta });
 						});
-						return await stream.finalMessage();
+						return { message: await stream.finalMessage(), held };
 					} catch (err) {
 						const canFallBack = !startedThisRound && providerIndex < providers.length - 1 && shouldFallBack(err);
 						if (!canFallBack) throw err;
@@ -87,14 +96,20 @@ export async function POST(request: Request) {
 
 			try {
 				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-					const message = await callModel();
+					const { message, held } = await callModel(round === 0);
 
 					if (message.stop_reason === "refusal") {
 						send({ type: "text", text: (wroteText ? "\n\n" : "") + "Sorry, I can't help with that one." });
 						break;
 					}
 					const toolUses = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
-					if (message.stop_reason !== "tool_use" || toolUses.length === 0) break;
+					if (message.stop_reason !== "tool_use" || toolUses.length === 0) {
+						if (held) {
+							send({ type: "text", text: held });
+							wroteText = true;
+						}
+						break;
+					}
 
 					// Append the whole assistant turn (thinking blocks included) unchanged.
 					messages.push({ role: "assistant", content: message.content });
