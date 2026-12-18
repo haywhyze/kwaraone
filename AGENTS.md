@@ -32,6 +32,8 @@ Next.js App Router, TypeScript (strict), Tailwind, Supabase Postgres + Realtime,
 - Put local values in `.env.local` (for `next dev` and builds) and `.dev.vars` (for `wrangler dev` / preview); both are git-ignored. In production, set the server secrets with `npx wrangler secret put <NAME>`.
 - `SUPABASE_URL` and `SUPABASE_ANON_KEY` are inlined into the browser bundle at build time (next.config.ts `env`), so they must be in `.env.local` on the machine that runs `pnpm run deploy`. Never expose `SUPABASE_SERVICE_ROLE_KEY` or `ANTHROPIC_API_KEY` to the browser; only import `lib/supabase/admin.ts` and `lib/llm.ts` from server code.
 - Schema changes go in `supabase/migrations/` and are applied to the Supabase project.
+- Mini apps (system design §18): a mini app is an entry in `src/lib/miniapps.ts` plus seed providers. After adding one or changing its workflow, run `pnpm miniapps:sql` and apply `supabase/miniapps.sql` to Supabase: `move_request()` only allows moves in `miniapp_transitions`. `supabase/tests/miniapp_demo_test.sql` checks the workflow end to end (run it in the SQL editor).
+- Provider sign-in uses the Wrangler secret `PROVIDER_DEMO_PASSCODE` (also the key that signs the provider cookie). `/api/followups/run` takes `Authorization: Bearer $CRON_SECRET` or a provider cookie; `FOLLOWUP_MINUTES` defaults to 2.
 - No Workers KV: no KV binding in wrangler.jsonc and no KV cache in open-next.config.ts. Data lives in Supabase.
 
 <!-- BEGIN:nextjs-agent-rules -->

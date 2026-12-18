@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
+import { ManageLink } from "@/components/manage-link";
 
 const SUGGESTIONS = [
 	"There's a big pothole on Tanke road",
@@ -63,6 +64,7 @@ export default function Home() {
 					</svg>
 					Map
 				</Link>
+				<ManageLink />
 			</header>
 
 			<main className="mx-auto w-full max-w-md flex-1 px-4 pt-5 pb-28">

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { buildSystemPrompt, todayInKwara } from "@/lib/agent/prompt";
 import { TOOLS, runTool } from "@/lib/agent/tools";
 import { getProviders, markUnavailable, shouldFallBack } from "@/lib/llm";
+import { getMiniAppChat, isMiniAppTool, runMiniAppTool } from "@/lib/miniapp/chat";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ const ChatRequest = z.object({
 		.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }))
 		.min(1)
 		.max(40),
+	role: z.enum(["resident", "provider"]).optional(),
 });
 
 const MAX_TOOL_ROUNDS = 6;
@@ -38,8 +40,12 @@ export async function POST(request: Request) {
 		return Response.json({ error: "The assistant isn't set up yet." }, { status: 503 });
 	}
 
+	const mini = await getMiniAppChat(parsed.data.role);
+	if (!mini.ok) return Response.json({ error: mini.error }, { status: mini.status });
+
 	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
-	const system = buildSystemPrompt(todayInKwara());
+	const system = [buildSystemPrompt(todayInKwara()), mini.prompt].filter(Boolean).join("\n\n");
+	const tools = [...TOOLS, ...mini.tools];
 	const encoder = new TextEncoder();
 
 	const body = new ReadableStream<Uint8Array>({
@@ -67,7 +73,7 @@ export async function POST(request: Request) {
 								max_tokens: 8000,
 								cache_control: { type: "ephemeral" },
 								system,
-								tools: TOOLS,
+								tools,
 								output_config: { effort: "low" },
 								messages,
 							},
@@ -115,7 +121,7 @@ export async function POST(request: Request) {
 					messages.push({ role: "assistant", content: message.content });
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
-							const outcome = await runTool(tool.name, tool.input);
+							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, mini.ctx) : await runTool(tool.name, tool.input);
 							if (outcome.usedSample && !sentSample) {
 								sentSample = true;
 								send({ type: "sample" });
@@ -142,6 +148,6 @@ export async function POST(request: Request) {
 	});
 
 	return new Response(body, {
-		headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+		headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", ...(mini.setCookie ? { "Set-Cookie": mini.setCookie } : {}) },
 	});
 }
