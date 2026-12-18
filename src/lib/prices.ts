@@ -1,7 +1,7 @@
 import "server-only";
 
 import { matchArea, normalise } from "@/lib/areas";
-import { sayLine } from "@/lib/sample-label";
+import { sayAll } from "@/lib/sample-label";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -76,14 +76,9 @@ async function logDemand(text: string) {
  * reply with); otherwise each row carries its own.
  */
 function present(rows: PriceRow[]) {
-	const lines = [...new Set(rows.map((r) => sayLine("price", r)))];
-	const one = lines.length === 1;
 	return {
-		prices: rows.map((r) => {
-			const { say, ...rest } = shape(r);
-			return one ? rest : { ...rest, say };
-		}),
-		...(one ? { say: lines[0] } : {}),
+		prices: rows.map(shape),
+		say: sayAll("price", rows),
 	};
 }
 
@@ -95,7 +90,6 @@ function shape(r: PriceRow) {
 		unit: r.unit,
 		date: r.observed_on,
 		is_sample: r.is_sample,
-		say: sayLine("price", r),
 	};
 }
 

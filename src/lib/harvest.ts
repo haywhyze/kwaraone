@@ -1,7 +1,7 @@
 import "server-only";
 
 import { loadAreas, matchArea, normalise, type Area } from "@/lib/areas";
-import { sayLine } from "@/lib/sample-label";
+import { sayAll } from "@/lib/sample-label";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // Job 4: farmers list a harvest, buyers find it. A listing is a row in listings (job 'harvest',
@@ -210,8 +210,6 @@ export async function findHarvest(input: { query: string; area?: string }): Prom
 	const { data: priv } = await db.from("listing_private").select("listing_id, phone").in("listing_id", shown.map((r) => r.id)).not("phone", "is", null);
 	const phones = new Map((priv ?? []).map((p) => [p.listing_id as string, p.phone as string]));
 
-	const lines = [...new Set(shown.map((r) => sayLine("listing", r)))];
-	const one = lines.length === 1;
 	return {
 		data: {
 			ok: true,
@@ -230,9 +228,8 @@ export async function findHarvest(input: { query: string; area?: string }): Prom
 				phone: phones.get(r.id) ?? null,
 				posted: r.observed_on,
 				is_sample: r.is_sample,
-				...(one ? {} : { say: sayLine("listing", r) }),
 			})),
-			...(one ? { say: lines[0] } : {}),
+			say: sayAll("listing", shown),
 			message:
 				"Newest first. For each: crop, quantity as listed, area, price if given, contact name, and phone only if given. Don't convert quantities (bags, tonnes, tubers). End with the say line word for word. KwaraOne doesn't handle payment or delivery.",
 		},
