@@ -166,7 +166,8 @@ async function post(input: z.infer<typeof PostInput>, ctx: ReportContext): Promi
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "post") return refuse(`"${job.id}" does not take posts.`);
 	if (job.id === "harvest") {
-		const posted = await postHarvest(input.fields, Boolean(input.confirmed), { residentSession: ctx.residentSession, userText: ctx.userText ?? "" });
+		const confirmed = Boolean(input.confirmed) || saidYesToPost(ctx.lastAssistant ?? "", ctx.lastUser ?? "");
+		const posted = await postHarvest(input.fields, confirmed, { residentSession: ctx.residentSession, userText: ctx.userText ?? "" });
 		return result(posted.data, posted.usedSample);
 	}
 	if (job.id === "report") return refuse("Reports go through file_report, not post.");
@@ -260,3 +261,16 @@ export async function runTool(name: string, rawInput: unknown, ctx: ReportContex
 function invalid(error: z.ZodError): ToolOutcome {
 	return { content: JSON.stringify({ ok: false, message: `Invalid input: ${z.prettifyError(error)}` }), isError: true, usedSample: false };
 }
+
+/**
+ * True when the previous reply asked to confirm a post and the person answered yes. Chat history
+ * comes back as text only, so the model sometimes forgets confirmed: true on the turn after its own
+ * confirmation question; the person's yes is what counts.
+ */
+function saidYesToPost(lastAssistant: string, lastUser: string): boolean {
+	const asked = /\b(post|list)\b/i.test(lastAssistant) && /\?\s*$/.test(lastAssistant.trim());
+	const yes = /^\s*(yes|yeah|yep|yea|ok|okay|sure|go ahead|do am|post am|post it|abeg post|na so|correct|confirm(ed)?)\b/i.test(lastUser);
+	const no = /\b(no|don't|dont|wait|change|not|abeg no)\b/i.test(lastUser);
+	return asked && yes && !no;
+}
+

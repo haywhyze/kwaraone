@@ -15,6 +15,9 @@ export type ReportContext = {
 	origin: string;
 	/** Everything the person typed in this chat, so tools can keep only details they gave themselves (a phone number). */
 	userText?: string;
+	/** The message being answered, and the reply before it: lets a post tool see a plain "yes" to its own confirmation. */
+	lastUser?: string;
+	lastAssistant?: string;
 };
 
 export const REPORT_TOOLS: Anthropic.Tool[] = [
