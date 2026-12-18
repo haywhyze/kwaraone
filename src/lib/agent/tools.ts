@@ -5,6 +5,7 @@ import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
+import { askGuide as askHowtoGuide } from "@/lib/guides";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -206,6 +207,10 @@ async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutco
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "ask") return refuse(`"${job.id}" is not a guide job. Use lookup.`);
+	if (job.id === "howto") {
+		const found = await askHowtoGuide(input.topic);
+		return result(found.data, found.usedSample);
+	}
 
 	const supabase = await createSupabaseServerClient();
 	const term = likeTerm(input.topic);

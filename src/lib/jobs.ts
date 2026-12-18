@@ -108,13 +108,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "howto",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "ask",
 		group: "civic",
 		planned: "must",
 		title: "Government how-tos",
 		description:
-			"Step-by-step guides for government services: NIN, driver's licence, business name registration, birth certificate, tax ID. Each answer cites the official page.",
+			"Step-by-step guides for government services: NIN, driver's licence, business name registration, birth registration, passport, voter card (PVC) portal, Kwara State tax and tax ID. Each answer cites the official page.",
 		examples: [
 			"How do I get my NIN?",
 			"Wetin I need to renew my driver's licence?",
