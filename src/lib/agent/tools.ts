@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
 import { lookupPrice } from "@/lib/prices";
+import { findHarvest, postHarvest } from "@/lib/harvest";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -45,6 +46,10 @@ export const TOOLS: Anthropic.Tool[] = [
 					type: "object",
 					description: "Field values keyed by the job's field keys.",
 					additionalProperties: { type: "string" },
+				},
+				confirmed: {
+					type: "boolean",
+					description: "Harvest: true only after the person said yes to your one-line confirmation. Leave false the first time.",
 				},
 			},
 			required: ["job", "fields"],
@@ -92,7 +97,11 @@ const LookupInput = z.object({
 	mode: z.string().trim().max(20).optional(),
 	unit: z.string().trim().max(40).optional(),
 });
-const PostInput = z.object({ job: jobId, fields: z.record(z.string(), z.string().trim().max(500)) });
+const PostInput = z.object({
+	job: jobId,
+	fields: z.record(z.string(), z.union([z.string(), z.number()]).transform((v) => String(v).trim().slice(0, 500))),
+	confirmed: z.boolean().optional(),
+});
 const AskGuideInput = z.object({ job: jobId, topic: shortText });
 const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
 
@@ -121,6 +130,10 @@ async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> 
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "lookup" && job.shape !== "post") return refuse(`"${job.id}" is not a lookup job. Use ask_guide.`);
+	if (job.id === "harvest") {
+		const found = await findHarvest(input);
+		return result(found.data, found.usedSample);
+	}
 	if (job.id === "prices") {
 		const price = await lookupPrice(input);
 		return result(price.data, price.usedSample);
@@ -148,10 +161,14 @@ async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> 
 	return result({ ok: true, rows: data }, data.some((r) => r.is_sample));
 }
 
-async function post(input: z.infer<typeof PostInput>): Promise<ToolOutcome> {
+async function post(input: z.infer<typeof PostInput>, ctx: ReportContext): Promise<ToolOutcome> {
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "post") return refuse(`"${job.id}" does not take posts.`);
+	if (job.id === "harvest") {
+		const posted = await postHarvest(input.fields, Boolean(input.confirmed), { residentSession: ctx.residentSession, userText: ctx.userText ?? "" });
+		return result(posted.data, posted.usedSample);
+	}
 	if (job.id === "report") return refuse("Reports go through file_report, not post.");
 
 	const fields = job.fields ?? [];
@@ -221,7 +238,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ReportContex
 			}
 			case "post": {
 				const parsed = PostInput.safeParse(rawInput);
-				return parsed.success ? await post(parsed.data) : invalid(parsed.error);
+				return parsed.success ? await post(parsed.data, ctx) : invalid(parsed.error);
 			}
 			case "ask_guide": {
 				const parsed = AskGuideInput.safeParse(rawInput);

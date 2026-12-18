@@ -1,0 +1,7 @@
+crop,quantity,quantity_unit,area,price,price_unit,contact_name,observed_on,source,is_sample
+maize,30,bags,Share,45000,bag,Musa (sample),2026-12-18,sample,true
+maize,2,tonnes,Omu Aran,600000,tonne,Bisi (sample),2026-12-18,sample,true
+yam,500,tubers,Igbaja,2500,tuber,Tunde (sample),2026-12-18,sample,true
+yam,300,tubers,Kaiama,,,Halima (sample),2026-12-18,sample,true
+cassava,3,tonnes,Oro,150000,tonne,Kemi (sample),2026-12-18,sample,true
+soybeans,15,bags,Lafiagi,70000,bag,Usman (sample),2026-12-18,sample,true

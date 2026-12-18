@@ -1,9 +1,9 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip } from "react-leaflet";
+import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import { JOBS, getJob } from "@/lib/jobs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -164,6 +164,7 @@ export default function MapView() {
 						url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 						maxZoom={19}
 					/>
+					<FitToFilter filter={activeFilter} pins={shown} />
 					{shown.map((pin) => (
 						<CircleMarker
 							key={pin.id}
@@ -236,4 +237,26 @@ function Chip({ label, count, active, colour, onClick }: { label: string; count:
 			<span className={active ? "text-white/80" : "text-neutral-400"}>{count}</span>
 		</button>
 	);
+}
+
+/**
+ * When a job chip is picked, fit the map to that job's pins once, so pins outside Ilorin (harvests
+ * in Share or Lafiagi) come into view. New pins arriving later don't move the map.
+ */
+function FitToFilter({ filter, pins }: { filter: string | null; pins: Pin[] }) {
+	const map = useMap();
+	const fitted = useRef<string | null>(null);
+	useEffect(() => {
+		if (!filter) {
+			fitted.current = null;
+			return;
+		}
+		if (fitted.current === filter || pins.length === 0) return;
+		fitted.current = filter;
+		map.fitBounds(
+			pins.map((p) => [p.lat, p.lng] as [number, number]),
+			{ padding: [40, 40], maxZoom: 14 },
+		);
+	}, [filter, pins, map]);
+	return null;
 }

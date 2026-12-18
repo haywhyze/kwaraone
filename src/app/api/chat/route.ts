@@ -46,7 +46,11 @@ export async function POST(request: Request) {
 	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
 	const system = [buildSystemPrompt(todayInKwara()), mini.prompt].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
-	const reportCtx = { residentSession: mini.ctx.residentSession, origin: new URL(request.url).origin };
+	const reportCtx = {
+		residentSession: mini.ctx.residentSession,
+		origin: new URL(request.url).origin,
+		userText: history.filter((m) => m.role === "user").map((m) => m.content).join("\n"),
+	};
 	const encoder = new TextEncoder();
 
 	const body = new ReadableStream<Uint8Array>({

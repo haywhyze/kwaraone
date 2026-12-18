@@ -85,7 +85,7 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "harvest",
-		shape: "soon",
+		shape: "post",
 		plannedShape: "post",
 		group: "farming",
 		planned: "must",
@@ -98,10 +98,12 @@ export const JOBS: Job[] = [
 		],
 		fields: [
 			{ key: "crop", label: "Crop", required: true },
-			{ key: "quantity", label: "Quantity", required: true },
-			{ key: "area", label: "Area", required: true },
-			{ key: "price", label: "Asking price", required: false },
-			{ key: "contact", label: "Phone number", required: false },
+			{ key: "quantity", label: "Quantity (a number)", required: true },
+			{ key: "unit", label: "Unit (bags, tonnes, tubers...)", required: true },
+			{ key: "area", label: "Area or town", required: true },
+			{ key: "price", label: "Price per unit in naira", required: false },
+			{ key: "contact_name", label: "Contact name", required: true },
+			{ key: "phone", label: "Phone number, only if they typed it", required: false },
 		],
 	},
 	{

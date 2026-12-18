@@ -10,7 +10,12 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const REPORT_CATEGORIES = ["road", "drainage", "waste", "power", "water", "security", "other"] as const;
 
-export type ReportContext = { residentSession: string; origin: string };
+export type ReportContext = {
+	residentSession: string;
+	origin: string;
+	/** Everything the person typed in this chat, so tools can keep only details they gave themselves (a phone number). */
+	userText?: string;
+};
 
 export const REPORT_TOOLS: Anthropic.Tool[] = [
 	{
