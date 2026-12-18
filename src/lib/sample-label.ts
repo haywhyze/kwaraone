@@ -4,7 +4,8 @@
 export type Sourced = { is_sample: boolean; source: string | null; observed_on: string | null };
 
 /** "This is a sample fare, not a checked fare (source: sample, written 2026-12-18)." */
-export function sayLine(kind: "fare" | "price" | "listing", row: Sourced): string {
+export function sayLine(kind: "fare" | "price" | "listing" | "guide", row: Sourced): string {
+	if (kind === "guide") return `Source: ${row.source ?? "unknown"}\nChecked on ${row.observed_on ?? "an unknown date"}.`;
 	if (kind === "listing") {
 		return row.is_sample
 			? `This is a sample listing, not a real farmer's (source: sample, written ${row.observed_on ?? "undated"}).`
@@ -50,13 +51,16 @@ export function fixLabelLines(reply: string, sayLines: string[]): string {
 	if (sayLines.length === 0) return reply;
 	let text = reply;
 	for (const line of sayLines) text = text.split(line).join("");
+	// The agent's own copy of a source link from a label line (bare, in a sentence or as a markdown link).
+	const urls = sayLines.flatMap((l) => l.match(/https?:\/\/\S+?(?=[.,;)]?(\s|$))/g) ?? []).map((u) => u.replace(/^https?:\/\//, "").replace(/\/$/, ""));
+	const hasSourceUrl = (s: string) => urls.some((u) => s.includes(u));
 	// What's left of a label the agent quoted or styled: "", **, (), _ _.
 	text = text.replace(/(["“”'*_(])\s*([”"'*_)])/g, (m, a: string, b: string) => (/["“”']/.test(a) && /["“”']/.test(b)) || a === b || (a === "(" && b === ")") ? "" : m);
 	const kept = text.split("\n").map((raw) => {
 		const bullet = raw.match(/^\s*(?:[-*•]|\d+[.)])\s+/)?.[0] ?? "";
 		const body = raw.slice(bullet.length);
 		const sentences = body.split(/(?<=[.!?])\s+(?=[A-Z(])/);
-		const left = sentences.filter((s) => s.trim() && !isLabelSentence(s)).join(" ").trim();
+		const left = sentences.filter((s) => s.trim() && !isLabelSentence(s) && !hasSourceUrl(s)).join(" ").trim();
 		if (!left || /^[.,;:()"“”'*_\s]*$/.test(left)) return raw.trim() === "" ? "" : null;
 		return bullet + left;
 	});
