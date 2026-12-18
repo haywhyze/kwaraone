@@ -22,6 +22,12 @@
 			"service": "app"
 		}
 	],
+	// Non-secret settings. Keys are Wrangler secrets (wrangler secret put), never here.
+	// OpenRouter first (cheap model); Anthropic directly once OpenRouter credit runs out.
+	"vars": {
+		"LLM_BASE_URL": "https://openrouter.ai/api",
+		"MODEL": "anthropic/claude-haiku-5.5"
+	},
 	"observability": {
 		"enabled": true
 	}

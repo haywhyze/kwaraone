@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { buildSystemPrompt, todayInKwara } from "@/lib/agent/prompt";
 import { TOOLS, runTool } from "@/lib/agent/tools";
-import { createLLMClient, getModel } from "@/lib/llm";
+import { getProviders, markUnavailable, shouldFallBack } from "@/lib/llm";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +32,9 @@ export async function POST(request: Request) {
 	while (history.length && history[0]!.role !== "user") history.shift();
 	if (history.at(-1)?.role !== "user") return Response.json({ error: "Last message must be from the user" }, { status: 400 });
 
-	let client: Anthropic;
-	try {
-		client = createLLMClient();
-	} catch (err) {
-		console.error(err);
+	const providers = getProviders();
+	if (providers.length === 0) {
+		console.error("chat: no LLM provider configured (set ANTHROPIC_API_KEY, or LLM_BASE_URL + OPENROUTER_API_KEY)");
 		return Response.json({ error: "The assistant isn't set up yet." }, { status: 503 });
 	}
 
@@ -49,31 +47,47 @@ export async function POST(request: Request) {
 			const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
 			let wroteText = false;
 			let sentSample = false;
+			let providerIndex = 0;
+
+			// One model call. If it fails before any text streamed and the error is one where
+			// another provider can help (out of credit, bad key, rate limit), move to the next provider.
+			async function callModel(): Promise<Anthropic.Message> {
+				for (;;) {
+					const provider = providers[providerIndex]!;
+					let startedThisRound = false;
+					try {
+						const stream = provider.client.messages.stream(
+							{
+								model: provider.model,
+								max_tokens: 8000,
+								cache_control: { type: "ephemeral" },
+								system,
+								tools: TOOLS,
+								output_config: { effort: "low" },
+								messages,
+							},
+							{ signal: request.signal },
+						);
+						stream.on("text", (delta) => {
+							if (!startedThisRound && wroteText) send({ type: "text", text: "\n\n" });
+							startedThisRound = true;
+							wroteText = true;
+							send({ type: "text", text: delta });
+						});
+						return await stream.finalMessage();
+					} catch (err) {
+						const canFallBack = !startedThisRound && providerIndex < providers.length - 1 && shouldFallBack(err);
+						if (!canFallBack) throw err;
+						console.warn(`chat: ${provider.name} (${provider.model}) failed, falling back`, err);
+						markUnavailable(provider);
+						providerIndex++;
+					}
+				}
+			}
 
 			try {
 				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-					const stream = client.messages.stream(
-						{
-							model: getModel(),
-							max_tokens: 8000,
-							cache_control: { type: "ephemeral" },
-							system,
-							tools: TOOLS,
-							output_config: { effort: "low" },
-							messages,
-						},
-						{ signal: request.signal },
-					);
-
-					let startedThisRound = false;
-					stream.on("text", (delta) => {
-						if (!startedThisRound && wroteText) send({ type: "text", text: "\n\n" });
-						startedThisRound = true;
-						wroteText = true;
-						send({ type: "text", text: delta });
-					});
-
-					const message = await stream.finalMessage();
+					const message = await callModel();
 
 					if (message.stop_reason === "refusal") {
 						send({ type: "text", text: (wroteText ? "\n\n" : "") + "Sorry, I can't help with that one." });
