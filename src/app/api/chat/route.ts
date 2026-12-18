@@ -51,7 +51,14 @@ export async function POST(request: Request) {
 
 	const body = new ReadableStream<Uint8Array>({
 		async start(controller) {
-			const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			let replyText = "";
+			const send = (event: ChatEvent) => {
+				if (event.type === "text") replyText += event.text;
+				controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			};
+			// The fixed label lines lookup tools hand back (sample, source, date). Any the reply
+			// left out or reworded are added after it, so a figure never goes out unlabelled.
+			const sayLines = new Set<string>();
 			let wroteText = false;
 			let sentSample = false;
 			let providerIndex = 0;
@@ -123,6 +130,7 @@ export async function POST(request: Request) {
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
 							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, mini.ctx) : await runTool(tool.name, tool.input, reportCtx);
+							for (const line of sayLinesIn(outcome.content)) sayLines.add(line);
 							if (outcome.usedSample && !sentSample) {
 								sentSample = true;
 								send({ type: "sample" });
@@ -133,6 +141,11 @@ export async function POST(request: Request) {
 					messages.push({ role: "user", content: results });
 				}
 				if (!wroteText) send({ type: "text", text: "Sorry, I couldn't finish that. Please try again." });
+				else {
+					const flat = (t: string) => t.replace(/\s+/g, " ").toLowerCase();
+					const missing = [...sayLines].filter((line) => !flat(replyText).includes(flat(line)));
+					if (missing.length) send({ type: "text", text: `\n\n${missing.join("\n")}` });
+				}
 			} catch (err) {
 				console.error("chat failed", err);
 				const message =
@@ -151,4 +164,24 @@ export async function POST(request: Request) {
 	return new Response(body, {
 		headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", ...(mini.setCookie ? { "Set-Cookie": mini.setCookie } : {}) },
 	});
+}
+
+/** Every "say" string in a tool result's JSON, at any depth. */
+function sayLinesIn(content: string): string[] {
+	const out: string[] = [];
+	const walk = (v: unknown) => {
+		if (Array.isArray(v)) v.forEach(walk);
+		else if (v && typeof v === "object") {
+			for (const [k, x] of Object.entries(v)) {
+				if (k === "say" && typeof x === "string") out.push(x);
+				else walk(x);
+			}
+		}
+	};
+	try {
+		walk(JSON.parse(content));
+	} catch {
+		// not JSON: no say lines
+	}
+	return out;
 }
