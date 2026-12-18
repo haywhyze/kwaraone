@@ -26,7 +26,9 @@
 	// OpenRouter first (cheap model); Anthropic directly once OpenRouter credit runs out.
 	"vars": {
 		"LLM_BASE_URL": "https://openrouter.ai/api",
-		"MODEL": "anthropic/claude-haiku-5.5"
+		"MODEL": "anthropic/claude-haiku-5.5",
+		// Follow-up delay in minutes: 2 for the demo. Without it the app waits 2880 (two days).
+		"FOLLOWUP_MINUTES": "2"
 	},
 	"observability": {
 		"enabled": true

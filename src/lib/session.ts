@@ -11,6 +11,7 @@ import { cookies } from "next/headers";
 export const RESIDENT_COOKIE = "k1_rs";
 export const PROVIDER_COOKIE = "k1_prov";
 export const MANAGE_FLAG_COOKIE = "k1_mgr";
+export const OFFICER_COOKIE = "k1_off";
 
 const YEAR = 60 * 60 * 24 * 365;
 const WEEK = 60 * 60 * 24 * 7;
@@ -30,12 +31,12 @@ export function newResidentSessionCookie(): { id: string; header: string } {
 	return { id, header };
 }
 
-async function hmac(value: string): Promise<string | null> {
-	const secret = process.env.PROVIDER_DEMO_PASSCODE;
+async function hmac(value: string, purpose: "provider" | "officer" = "provider"): Promise<string | null> {
+	const secret = purpose === "provider" ? process.env.PROVIDER_DEMO_PASSCODE : process.env.OFFICER_PASSCODE;
 	if (!secret) return null;
 	const key = await crypto.subtle.importKey(
 		"raw",
-		new TextEncoder().encode(`kwaraone-provider:${secret}`),
+		new TextEncoder().encode(`kwaraone-${purpose}:${secret}`),
 		{ name: "HMAC", hash: "SHA-256" },
 		false,
 		["sign"],
@@ -81,4 +82,41 @@ export async function getProviderId(): Promise<string | null> {
 	if (!/^[0-9a-f-]{36}$/.test(id)) return null;
 	const expected = await hmac(id);
 	return expected && timingSafeEqual(sig, expected) ? id : null;
+}
+
+// ---- Officer (Job 1b): the office name, signed with OFFICER_PASSCODE ----
+
+/** Checks the officer passcode. False when OFFICER_PASSCODE isn't set. */
+export function officerPasscodeMatches(passcode: string): boolean {
+	const expected = process.env.OFFICER_PASSCODE;
+	return Boolean(expected) && timingSafeEqual(passcode, expected!);
+}
+
+const b64url = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/[+/=]/g, (c) => (c === "+" ? "-" : c === "/" ? "_" : ""));
+const fromB64url = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+
+export async function setOfficerCookie(office: string): Promise<void> {
+	const value = b64url(office);
+	const sig = await hmac(value, "officer");
+	if (!sig) throw new Error("OFFICER_PASSCODE is not set");
+	(await cookies()).set(OFFICER_COOKIE, `${value}.${sig}`, { httpOnly: true, sameSite: "lax", secure, path: "/", maxAge: WEEK });
+}
+
+export async function clearOfficerCookie(): Promise<void> {
+	(await cookies()).delete(OFFICER_COOKIE);
+}
+
+/** The signed-in officer's office name, or null. */
+export async function getOfficerOffice(): Promise<string | null> {
+	const raw = (await cookies()).get(OFFICER_COOKIE)?.value;
+	if (!raw) return null;
+	const [value, sig] = raw.split(".");
+	if (!value || !sig) return null;
+	const expected = await hmac(value, "officer");
+	if (!expected || !timingSafeEqual(sig, expected)) return null;
+	try {
+		return fromB64url(value);
+	} catch {
+		return null;
+	}
 }

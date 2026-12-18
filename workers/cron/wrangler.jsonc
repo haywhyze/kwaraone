@@ -1,0 +1,13 @@
+// The follow-ups clock (Job 1b): a tiny Worker whose Cron Trigger calls the app's
+// /api/followups/run every minute. Deploy from this folder: npx wrangler deploy
+// Secret (set by hand, never here): npx wrangler secret put CRON_SECRET  (same value as on the app Worker)
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "app-cron",
+	"main": "index.ts",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": false,
+	"triggers": { "crons": ["* * * * *"] },
+	"vars": { "APP_URL": "https://app.kwaraone.workers.dev" },
+	"observability": { "enabled": true }
+}

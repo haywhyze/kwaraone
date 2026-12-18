@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLive } from "@/lib/use-live";
 
@@ -19,6 +19,7 @@ type Page = {
 		created_at: string;
 		updated_at: string;
 		fix_note: string | null;
+		fix_photo_url: string | null;
 		is_sample: boolean;
 		pinned: boolean;
 	};
@@ -36,10 +37,14 @@ export default function ReportPage() {
 	const [page, setPage] = useState<Page | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
+	// Pings and polling can overlap: only the newest request may update the page.
+	const latest = useRef(0);
 	const load = useCallback(async () => {
+		const mine = ++latest.current;
 		const res = await fetch(`/api/r/${encodeURIComponent(code)}`, { cache: "no-store" }).catch(() => null);
 		if (!res) return;
 		const body = (await res.json().catch(() => null)) as (Page & { error?: string }) | null;
+		if (mine !== latest.current) return;
 		if (!res.ok || !body) {
 			setError(body?.error ?? "Couldn't load this report.");
 			return;
@@ -93,6 +98,16 @@ export default function ReportPage() {
 				<p className="mt-1 text-xs text-neutral-500">
 					Office from KwaraOne&apos;s directory notes{r.office_source ? ` (${r.office_source})` : ""}. Not confirmed routing: the office hasn&apos;t confirmed it receives these yet.
 				</p>
+
+				{r.status === "fixed" && (r.fix_note || r.fix_photo_url) && (
+					<div className="mt-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-900">
+						{r.fix_note && <p>Office note: {r.fix_note}</p>}
+						{r.fix_photo_url && (
+							// eslint-disable-next-line @next/next/no-img-element
+							<img src={r.fix_photo_url} alt="Photo of the fix" className="mt-2 max-h-56 w-full rounded-lg object-cover" />
+						)}
+					</div>
+				)}
 
 				<h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-neutral-500">Activity</h2>
 				<ol className="mt-2 border-l-2 border-green-700/20 pl-4">
