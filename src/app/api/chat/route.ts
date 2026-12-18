@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 	if (!mini.ok) return Response.json({ error: mini.error }, { status: mini.status });
 
 	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
-	const system = `${buildSystemPrompt(todayInKwara())}\n\n${mini.prompt}`;
+	const system = [buildSystemPrompt(todayInKwara()), mini.prompt].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
 	const encoder = new TextEncoder();
 

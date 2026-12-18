@@ -176,6 +176,7 @@ export function getMiniAppTools(role: ChatRole): Anthropic.Tool[] {
 /** The system-prompt section for mini apps. */
 export function miniAppPrompt(role: ChatRole, providerName?: string): string {
 	const apps = miniAppsFor(role);
+	if (!apps.length) return "";
 	const list = apps
 		.map((m) => {
 			const actions = m.transitions.map((t) => `${t.action} (${t.from}→${t.to}, by ${t.by}${t.commits ? ", commits" : ""})`);
