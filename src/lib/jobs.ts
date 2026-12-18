@@ -309,16 +309,17 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "tutor",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "education",
 		planned: "stretch",
 		title: "Find a lesson teacher",
-		description: "Find a home lesson teacher by subject and area.",
+		description:
+			"Find a lesson teacher (Maths, English, Physics, Chemistry, Yoruba; JSS, SSS, WAEC prep) near an area and book weekly lessons; the parent follows notes and homework. Use the mini-app tools find_teacher and book_lesson, not lookup.",
 		examples: [
-			"I need a maths lesson teacher in Adewole",
+			"I need maths lesson teacher for SS2 for Adewole, Tuesday and Thursday evening",
 			"Who fit teach my pikin physics for house?",
-			"Find a JAMB tutor near Tanke",
+			"Find an English teacher for JSS2 near Tanke",
 		],
 	},
 

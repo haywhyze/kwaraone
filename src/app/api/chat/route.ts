@@ -54,6 +54,7 @@ export async function POST(request: Request) {
 		lastUser: history.at(-1)?.content ?? "",
 		lastAssistant: history.findLast((m) => m.role === "assistant")?.content ?? "",
 	};
+	const miniCtx = { ...mini.ctx, lastAssistant: reportCtx.lastAssistant };
 	const encoder = new TextEncoder();
 
 	const body = new ReadableStream<Uint8Array>({
@@ -136,7 +137,7 @@ export async function POST(request: Request) {
 					messages.push({ role: "assistant", content: message.content });
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
-							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, mini.ctx) : await runTool(tool.name, tool.input, reportCtx);
+							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, miniCtx) : await runTool(tool.name, tool.input, reportCtx);
 							for (const line of sayLinesIn(outcome.content)) sayLines.add(line);
 							if (outcome.usedSample && !sentSample) {
 								sentSample = true;
