@@ -2,7 +2,7 @@
 
 One chat app for everyday life in Kwara State, Nigeria. Next.js App Router on Cloudflare Workers (OpenNext), Supabase, Anthropic.
 
-Live: https://kwaraone.elewu-adangba.workers.dev
+Live: https://app.kwaraone.workers.dev
 
 ```bash
 pnpm install
