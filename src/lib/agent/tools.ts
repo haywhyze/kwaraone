@@ -1,0 +1,219 @@
+import "server-only";
+
+import type Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { todayInKwara } from "@/lib/agent/prompt";
+
+// ---- Tool definitions sent to the model ----
+
+const jobIdSchema = { type: "string", enum: JOB_IDS, description: "The job id from the job list." } as const;
+
+export const TOOLS: Anthropic.Tool[] = [
+	{
+		name: "lookup",
+		description:
+			"Read listings for one live lookup or post job (fares, prices, harvests, places). Returns rows with source, observed_on and is_sample.",
+		input_schema: {
+			type: "object",
+			properties: {
+				job: jobIdSchema,
+				query: { type: "string", description: "What they are looking for, e.g. 'rice', 'Tanke to Post Office'." },
+				area: { type: "string", description: "Area or market in Kwara, if they gave one." },
+			},
+			required: ["job", "query"],
+		},
+	},
+	{
+		name: "post",
+		description:
+			"Save a new listing or report for one live post job. Only call once every required field for the job is known.",
+		input_schema: {
+			type: "object",
+			properties: {
+				job: jobIdSchema,
+				fields: {
+					type: "object",
+					description: "Field values keyed by the job's field keys.",
+					additionalProperties: { type: "string" },
+				},
+			},
+			required: ["job", "fields"],
+		},
+	},
+	{
+		name: "ask_guide",
+		description: "Read step-by-step guides for one live ask job (government how-tos, farming tips). Returns steps, cost, where to go and source_url.",
+		input_schema: {
+			type: "object",
+			properties: {
+				job: jobIdSchema,
+				topic: { type: "string", description: "The guide topic, e.g. 'NIN', 'driver's licence'." },
+			},
+			required: ["job", "topic"],
+		},
+	},
+	{
+		name: "log_demand",
+		description:
+			"Record that someone asked for something: for coming-soon jobs, and whenever a tool found no data. Use job 'other' if nothing in the list fits.",
+		input_schema: {
+			type: "object",
+			properties: {
+				job: { type: "string", enum: [...JOB_IDS, "other"], description: "The job id, or 'other'." },
+				text: { type: "string", description: "What the person asked, in their words." },
+			},
+			required: ["job", "text"],
+		},
+	},
+];
+
+// ---- Input validation (every tool input is checked before it runs) ----
+
+const jobId = z.enum(JOB_IDS);
+const shortText = z.string().trim().min(1).max(500);
+
+const LookupInput = z.object({ job: jobId, query: shortText, area: z.string().trim().max(100).optional() });
+const PostInput = z.object({ job: jobId, fields: z.record(z.string(), z.string().trim().max(500)) });
+const AskGuideInput = z.object({ job: jobId, topic: shortText });
+const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
+
+export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean };
+
+function result(data: unknown, usedSample = false): ToolOutcome {
+	return { content: JSON.stringify(data), isError: false, usedSample };
+}
+
+function refuse(message: string): ToolOutcome {
+	return { content: JSON.stringify({ ok: false, message }), isError: false, usedSample: false };
+}
+
+function notLive(job: Job): ToolOutcome {
+	return refuse(
+		`The "${job.id}" job (${job.title}) is coming soon, so there is no data yet. Tell the person it is coming soon and call log_demand with job "${job.id}".`,
+	);
+}
+
+/** Keep only characters that are safe inside a PostgREST ilike pattern. */
+function likeTerm(value: string): string {
+	return value.replace(/[^\p{L}\p{N}\s'-]/gu, " ").trim().slice(0, 100);
+}
+
+async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> {
+	const job = getJob(input.job)!;
+	if (!isLive(job)) return notLive(job);
+	if (job.shape !== "lookup" && job.shape !== "post") return refuse(`"${job.id}" is not a lookup job. Use ask_guide.`);
+
+	const supabase = await createSupabaseServerClient();
+	let q = supabase
+		.from("listings")
+		.select("title, area, price_min, price_max, unit, attrs, source, observed_on, is_sample, status")
+		.eq("job", job.id)
+		.order("observed_on", { ascending: false, nullsFirst: false })
+		.limit(10);
+	const term = likeTerm(input.query);
+	if (term) q = q.or(`title.ilike.%${term}%,area.ilike.%${term}%`);
+	const area = input.area ? likeTerm(input.area) : "";
+	if (area) q = q.ilike("area", `%${area}%`);
+
+	const { data, error } = await q;
+	if (error) return { content: JSON.stringify({ ok: false, message: "Lookup failed. Say you couldn't check right now." }), isError: true, usedSample: false };
+	if (!data.length) return result({ ok: true, rows: [], message: "No data found. Say so plainly and call log_demand." });
+	return result({ ok: true, rows: data }, data.some((r) => r.is_sample));
+}
+
+async function post(input: z.infer<typeof PostInput>): Promise<ToolOutcome> {
+	const job = getJob(input.job)!;
+	if (!isLive(job)) return notLive(job);
+	if (job.shape !== "post") return refuse(`"${job.id}" does not take posts.`);
+
+	const fields = job.fields ?? [];
+	const missing = fields.filter((f) => f.required && !input.fields[f.key]?.trim()).map((f) => f.label);
+	if (missing.length) return refuse(`Missing: ${missing.join(", ")}. Ask the person one short question for it.`);
+
+	const known = Object.fromEntries(fields.filter((f) => input.fields[f.key]).map((f) => [f.key, input.fields[f.key]]));
+	const title = known[fields[0]?.key ?? ""] ?? job.title;
+	const { area, price, ...attrs } = known;
+	const priceNumber = price ? Number(price.replace(/[^\d.]/g, "")) || null : null;
+
+	const supabase = createSupabaseAdminClient();
+	const { data, error } = await supabase
+		.from("listings")
+		.insert({
+			job: job.id,
+			title,
+			area: area ?? null,
+			price_min: priceNumber,
+			price_max: priceNumber,
+			attrs,
+			source: "Posted by a resident on KwaraOne",
+			observed_on: todayInKwara(),
+			is_sample: false,
+			status: job.id === "report" ? "new" : null,
+		})
+		.select("id")
+		.single();
+	if (error) return { content: JSON.stringify({ ok: false, message: "Saving failed. Say it didn't go through and to try again." }), isError: true, usedSample: false };
+	return result({ ok: true, id: data.id, message: "Saved." });
+}
+
+async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutcome> {
+	const job = getJob(input.job)!;
+	if (!isLive(job)) return notLive(job);
+	if (job.shape !== "ask") return refuse(`"${job.id}" is not a guide job. Use lookup.`);
+
+	const supabase = await createSupabaseServerClient();
+	const term = likeTerm(input.topic);
+	const { data, error } = await supabase
+		.from("guides")
+		.select("topic, steps, cost, where_to_go, source_url, checked_on")
+		.eq("job", job.id)
+		.ilike("topic", `%${term}%`)
+		.limit(3);
+	if (error) return { content: JSON.stringify({ ok: false, message: "Lookup failed. Say you couldn't check right now." }), isError: true, usedSample: false };
+	if (!data.length) return result({ ok: true, guides: [], message: "No guide found. Say so plainly and call log_demand." });
+	return result({ ok: true, guides: data });
+}
+
+async function logDemand(input: z.infer<typeof LogDemandInput>): Promise<ToolOutcome> {
+	const supabase = createSupabaseAdminClient();
+	const { error } = await supabase.from("demand").insert({ job: input.job, text: input.text });
+	if (error) return { content: JSON.stringify({ ok: false, message: "Could not record the request." }), isError: true, usedSample: false };
+	return result({ ok: true, message: "Logged." });
+}
+
+// ---- Dispatcher ----
+
+export async function runTool(name: string, rawInput: unknown): Promise<ToolOutcome> {
+	try {
+		switch (name) {
+			case "lookup": {
+				const parsed = LookupInput.safeParse(rawInput);
+				return parsed.success ? await lookup(parsed.data) : invalid(parsed.error);
+			}
+			case "post": {
+				const parsed = PostInput.safeParse(rawInput);
+				return parsed.success ? await post(parsed.data) : invalid(parsed.error);
+			}
+			case "ask_guide": {
+				const parsed = AskGuideInput.safeParse(rawInput);
+				return parsed.success ? await askGuide(parsed.data) : invalid(parsed.error);
+			}
+			case "log_demand": {
+				const parsed = LogDemandInput.safeParse(rawInput);
+				return parsed.success ? await logDemand(parsed.data) : invalid(parsed.error);
+			}
+			default:
+				return { content: JSON.stringify({ ok: false, message: `Unknown tool ${name}.` }), isError: true, usedSample: false };
+		}
+	} catch (err) {
+		console.error(`tool ${name} failed`, err);
+		return { content: JSON.stringify({ ok: false, message: "The tool failed. Say you couldn't do it right now." }), isError: true, usedSample: false };
+	}
+}
+
+function invalid(error: z.ZodError): ToolOutcome {
+	return { content: JSON.stringify({ ok: false, message: `Invalid input: ${z.prettifyError(error)}` }), isError: true, usedSample: false };
+}

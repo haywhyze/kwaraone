@@ -1,0 +1,147 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { buildSystemPrompt, todayInKwara } from "@/lib/agent/prompt";
+import { TOOLS, runTool } from "@/lib/agent/tools";
+import { getProviders, markUnavailable, shouldFallBack } from "@/lib/llm";
+
+export const dynamic = "force-dynamic";
+
+// The reply streams as newline-delimited JSON events:
+//   {"type":"text","text":"..."}   a chunk of reply text
+//   {"type":"sample"}              the reply uses sample rows
+//   {"type":"error","message":"..."}
+//   {"type":"done"}
+export type ChatEvent = { type: "text"; text: string } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
+
+const ChatRequest = z.object({
+	messages: z
+		.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }))
+		.min(1)
+		.max(40),
+});
+
+const MAX_TOOL_ROUNDS = 6;
+const HISTORY_LIMIT = 20;
+
+export async function POST(request: Request) {
+	const parsed = ChatRequest.safeParse(await request.json().catch(() => null));
+	if (!parsed.success) return Response.json({ error: "Invalid request" }, { status: 400 });
+
+	// Earlier turns are replayed as text only (no thinking blocks), so the history is never edited mid-conversation.
+	const history = parsed.data.messages.slice(-HISTORY_LIMIT);
+	while (history.length && history[0]!.role !== "user") history.shift();
+	if (history.at(-1)?.role !== "user") return Response.json({ error: "Last message must be from the user" }, { status: 400 });
+
+	const providers = getProviders();
+	if (providers.length === 0) {
+		console.error("chat: no LLM provider configured (set ANTHROPIC_API_KEY, or LLM_BASE_URL + OPENROUTER_API_KEY)");
+		return Response.json({ error: "The assistant isn't set up yet." }, { status: 503 });
+	}
+
+	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
+	const system = buildSystemPrompt(todayInKwara());
+	const encoder = new TextEncoder();
+
+	const body = new ReadableStream<Uint8Array>({
+		async start(controller) {
+			const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			let wroteText = false;
+			let sentSample = false;
+			let providerIndex = 0;
+
+			// One model call. If it fails before any text streamed and the error is one where
+			// another provider can help (out of credit, bad key, rate limit), move to the next provider.
+			//
+			// With hold = true, text is kept back and returned instead of streamed: the first round's
+			// text is shown only if that round doesn't end in a tool call, so a reply never says the
+			// same thing before and after a tool.
+			async function callModel(hold: boolean): Promise<{ message: Anthropic.Message; held: string }> {
+				for (;;) {
+					const provider = providers[providerIndex]!;
+					let startedThisRound = false;
+					let held = "";
+					try {
+						const stream = provider.client.messages.stream(
+							{
+								model: provider.model,
+								max_tokens: 8000,
+								cache_control: { type: "ephemeral" },
+								system,
+								tools: TOOLS,
+								output_config: { effort: "low" },
+								messages,
+							},
+							{ signal: request.signal },
+						);
+						stream.on("text", (delta) => {
+							if (hold) {
+								held += delta;
+								return;
+							}
+							if (!startedThisRound && wroteText) send({ type: "text", text: "\n\n" });
+							startedThisRound = true;
+							wroteText = true;
+							send({ type: "text", text: delta });
+						});
+						return { message: await stream.finalMessage(), held };
+					} catch (err) {
+						const canFallBack = !startedThisRound && providerIndex < providers.length - 1 && shouldFallBack(err);
+						if (!canFallBack) throw err;
+						console.warn(`chat: ${provider.name} (${provider.model}) failed, falling back`, err);
+						markUnavailable(provider);
+						providerIndex++;
+					}
+				}
+			}
+
+			try {
+				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+					const { message, held } = await callModel(round === 0);
+
+					if (message.stop_reason === "refusal") {
+						send({ type: "text", text: (wroteText ? "\n\n" : "") + "Sorry, I can't help with that one." });
+						break;
+					}
+					const toolUses = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+					if (message.stop_reason !== "tool_use" || toolUses.length === 0) {
+						if (held) {
+							send({ type: "text", text: held });
+							wroteText = true;
+						}
+						break;
+					}
+
+					// Append the whole assistant turn (thinking blocks included) unchanged.
+					messages.push({ role: "assistant", content: message.content });
+					const results = await Promise.all(
+						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
+							const outcome = await runTool(tool.name, tool.input);
+							if (outcome.usedSample && !sentSample) {
+								sentSample = true;
+								send({ type: "sample" });
+							}
+							return { type: "tool_result", tool_use_id: tool.id, content: outcome.content, is_error: outcome.isError };
+						}),
+					);
+					messages.push({ role: "user", content: results });
+				}
+				if (!wroteText) send({ type: "text", text: "Sorry, I couldn't finish that. Please try again." });
+			} catch (err) {
+				console.error("chat failed", err);
+				const message =
+					err instanceof Anthropic.AuthenticationError
+						? "The assistant's key isn't working. Please tell the KwaraOne team."
+						: err instanceof Anthropic.RateLimitError
+							? "Too many people are asking right now. Please try again in a minute."
+							: "Something went wrong. Please try again.";
+				send({ type: "error", message });
+			}
+			send({ type: "done" });
+			controller.close();
+		},
+	});
+
+	return new Response(body, {
+		headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+	});
+}
