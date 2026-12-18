@@ -50,6 +50,8 @@ export async function POST(request: Request) {
 		residentSession: mini.ctx.residentSession,
 		origin: new URL(request.url).origin,
 		userText: history.filter((m) => m.role === "user").map((m) => m.content).join("\n"),
+		lastUser: history.at(-1)?.content ?? "",
+		lastAssistant: history.findLast((m) => m.role === "assistant")?.content ?? "",
 	};
 	const encoder = new TextEncoder();
 
