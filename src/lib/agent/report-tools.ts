@@ -35,6 +35,15 @@ export const REPORT_TOOLS: Anthropic.Tool[] = [
 		},
 	},
 	{
+		name: "report_status",
+		description: "Look up a report by its code (e.g. KW-4821): its status, how many reports, the office and the latest line in its activity log.",
+		input_schema: {
+			type: "object",
+			properties: { report_id: { type: "string", description: "The report code, e.g. KW-4821." } },
+			required: ["report_id"],
+		},
+	},
+	{
 		name: "reply_to_resident",
 		description:
 			"Save your reply to the person in their report's activity log, so the report page shows what they were told. Call once after a successful file_report, with the reply you are about to send.",
@@ -54,6 +63,7 @@ export const REPORT_PROMPT = `## Reporting a problem (job "report", live)
 - Then call file_report once: pick the category, keep the area as they wrote it, write a one-line summary, and pass their words as raw_text. Do not use post or lookup for reports.
 - If it returns need_area, ask one short follow-up for the nearest known area, junction or market in Ilorin.
 - Only if someone may be in danger right now (a security threat, fire, a crash, live wires), tell them first to call 112, Nigeria's emergency number; a KwaraOne report is not an emergency line. Don't mention 112 otherwise.
+- When someone asks about a report by its code ("What's happening with KW-4821?"), call report_status and tell them the status and the latest activity line with its date, plus the page link. Don't guess what the office will do next.
 - After a successful file_report, call reply_to_resident once with your reply, then send exactly that reply. It gives the report code, the category, the office and the page link from the tool result. Say the report was added to that office's list in KwaraOne. Never say the office has received it, will act on it or will fix it. If merged is true, say others reported the same problem and how many reports there are now. If general_office is true, say no specific office is set for this kind of problem yet; you may add that the Kwara Welcome Centre on kwarastate.gov.ng has a general issue form. If pinned is true, say it's on the map. Keep it to three short sentences plus the link. Don't tell them to contact the office some other way: you have no contact details for it.`;
 
 const FileReportInput = z.object({
@@ -63,6 +73,8 @@ const FileReportInput = z.object({
 	summary: z.string().trim().min(3).max(120),
 	raw_text: z.string().trim().min(1).max(2000),
 });
+
+const StatusInput = z.object({ report_id: z.string().trim().regex(/^KW-\d{4,6}$/i, "A report code like KW-4821") });
 
 const ReplyInput = z.object({
 	report_id: z.string().trim().regex(/^KW-\d{4,6}$/i, "A report code like KW-4821"),
@@ -74,7 +86,7 @@ const ok = (data: unknown): Outcome => ({ content: JSON.stringify(data), isError
 const fail = (message: string): Outcome => ({ content: JSON.stringify({ ok: false, message }), isError: true, usedSample: false });
 
 export function isReportTool(name: string): boolean {
-	return name === "file_report" || name === "reply_to_resident";
+	return name === "file_report" || name === "reply_to_resident" || name === "report_status";
 }
 
 export async function runReportTool(name: string, rawInput: unknown, ctx: ReportContext): Promise<Outcome> {
@@ -103,6 +115,31 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 			});
 		}
 		return ok({ ...result, link: `${ctx.origin}/r/${result.code}`, checked: "Office list from KwaraOne's data notes (directory leads, not verified routing)." });
+	}
+
+	if (name === "report_status") {
+		const parsed = StatusInput.safeParse(rawInput);
+		if (!parsed.success) return fail(`Invalid input: ${z.prettifyError(parsed.error)}`);
+		const code = parsed.data.report_id.toUpperCase();
+		const supabase = createSupabaseAdminClient();
+		const { data: report } = await supabase
+			.from("reports")
+			.select("id, code, category, summary, area, office, status, report_count, created_at, updated_at, fix_note, is_sample")
+			.eq("code", code)
+			.maybeSingle();
+		if (!report) return ok({ ok: false, message: `There is no report ${code}. Ask them to check the code.` });
+		const { data: last } = await supabase
+			.from("report_events")
+			.select("kind, text, created_at")
+			.eq("report_id", report.id)
+			.neq("kind", "replied")
+			.order("created_at", { ascending: false })
+			.order("id", { ascending: false })
+			.limit(1)
+			.maybeSingle();
+		const { id: _omit, ...pub } = report;
+		void _omit;
+		return { ...ok({ ok: true, ...pub, latest: last, link: `${ctx.origin}/r/${code}` }), usedSample: report.is_sample };
 	}
 
 	if (name === "reply_to_resident") {
