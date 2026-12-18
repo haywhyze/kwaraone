@@ -3,6 +3,7 @@ import "server-only";
 import { loadAreas, matchArea, normalise, type Area } from "@/lib/areas";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { sayLine } from "@/lib/sample-label";
 
 // Job 2: keke, okada and bus fares between Ilorin stops. Rows live in listings (job 'fares'),
 // loaded from supabase/seed/fares.csv; real checked notes get added later with observed_on and source.
@@ -69,9 +70,7 @@ function shape(r: FareRow) {
 		source: r.source,
 		date: r.observed_on,
 		is_sample: r.is_sample,
-		say: r.is_sample
-			? `This is a sample fare, not a checked fare (source: sample, written ${r.observed_on}).`
-			: `Source: ${r.source}, checked on ${r.observed_on}.`,
+		say: sayLine("fare", r),
 	};
 }
 

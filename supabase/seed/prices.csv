@@ -1,0 +1,19 @@
+item,market,unit,price_min,price_max,observed_on,source,is_sample
+rice,Oja Oba,50kg bag,72000,80000,2026-12-18,sample,true
+rice,Oja Oba,derica,1500,1800,2026-12-18,sample,true
+rice,Ipata,50kg bag,70000,78000,2026-12-18,sample,true
+rice,Mandate,50kg bag,74000,82000,2026-12-18,sample,true
+beans,Oja Oba,paint bucket,9000,11000,2026-12-18,sample,true
+beans,Mandate,mudu,2200,2600,2026-12-18,sample,true
+garri,Oja Oba,paint bucket,4000,5000,2026-12-18,sample,true
+garri,Ipata,paint bucket,3800,4500,2026-12-18,sample,true
+garri,Ipata,mudu,1200,1500,2026-12-18,sample,true
+yam,Ipata,tuber (medium),2500,3500,2026-12-18,sample,true
+yam,Oja Tuntun,tuber (medium),2800,3800,2026-12-18,sample,true
+maize,Ipata,mudu,1300,1600,2026-12-18,sample,true
+palm oil,Oja Oba,litre,2500,3000,2026-12-18,sample,true
+eggs,Oja Oba,crate (30 eggs),5500,6500,2026-12-18,sample,true
+eggs,Ipata,crate (30 eggs),5300,6200,2026-12-18,sample,true
+eggs,Mandate,crate (30 eggs),5800,6500,2026-12-18,sample,true
+tomatoes,Ipata,basket,25000,35000,2026-12-18,sample,true
+onions,Mandate,paint bucket,6000,8000,2026-12-18,sample,true
