@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme inline {
+	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+	background: #ffffff;
+	color: #171717;
+	font-family: var(--font-sans);
+}
