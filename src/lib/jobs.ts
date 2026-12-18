@@ -57,7 +57,7 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "fares",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "around",
 		planned: "must",

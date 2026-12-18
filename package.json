@@ -12,7 +12,8 @@
 		"preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
 		"cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
 		"typecheck": "tsc --noEmit",
-		"miniapps:sql": "node --no-warnings scripts/miniapps-sql.ts > supabase/miniapps.sql"
+		"miniapps:sql": "node --no-warnings scripts/miniapps-sql.ts > supabase/miniapps.sql",
+		"fares:sql": "node --no-warnings scripts/fares-sql.ts > supabase/seed/fares.sql"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.22.0",

@@ -1,0 +1,12 @@
+from,to,mode,basis,price_min,price_max,unit,via,observed_on,source,is_sample
+Post Office,Unity,keke,shared seat,200,300,per trip,,2026-12-18,sample,true
+Post Office,Taiwo,keke,shared seat,200,300,per trip,,2026-12-18,sample,true
+Post Office,Challenge,keke,shared seat,200,300,per trip,,2026-12-18,sample,true
+Unity,Challenge,keke,shared seat,200,300,per trip,,2026-12-18,sample,true
+Unity,Taiwo,keke,shared seat,200,300,per trip,,2026-12-18,sample,true
+Tanke,Fate,keke,shared seat,200,300,per trip,,2026-12-18,sample,true
+Tanke,Fate,okada,whole vehicle,300,500,per trip,,2026-12-18,sample,true
+Fate,Post Office,keke,shared seat,300,400,per trip,,2026-12-18,sample,true
+Offa Garage,Tanke,okada,whole vehicle,500,800,per trip,,2026-12-18,sample,true
+Post Office,GRA,keke,shared seat,200,300,per trip,Ahmadu Bello Way,2026-12-18,sample,true
+Post Office,GRA,bus,shared seat,200,300,per trip,Ahmadu Bello Way,2026-12-18,sample,true

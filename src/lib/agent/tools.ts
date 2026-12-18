@@ -2,6 +2,7 @@ import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { lookupFare } from "@/lib/fares";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -23,6 +24,9 @@ export const TOOLS: Anthropic.Tool[] = [
 				job: jobIdSchema,
 				query: { type: "string", description: "What they are looking for, e.g. 'rice', 'Tanke to Post Office'." },
 				area: { type: "string", description: "Area or market in Kwara, if they gave one." },
+				from: { type: "string", description: "Fares only: where the trip starts, e.g. 'Post Office'." },
+				to: { type: "string", description: "Fares only: where the trip ends, e.g. 'Unity'." },
+				mode: { type: "string", enum: ["keke", "okada", "bus"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
 			},
 			required: ["job", "query"],
 		},
@@ -77,7 +81,14 @@ export const TOOLS: Anthropic.Tool[] = [
 const jobId = z.enum(JOB_IDS);
 const shortText = z.string().trim().min(1).max(500);
 
-const LookupInput = z.object({ job: jobId, query: shortText, area: z.string().trim().max(100).optional() });
+const LookupInput = z.object({
+	job: jobId,
+	query: shortText,
+	area: z.string().trim().max(100).optional(),
+	from: z.string().trim().max(100).optional(),
+	to: z.string().trim().max(100).optional(),
+	mode: z.string().trim().max(20).optional(),
+});
 const PostInput = z.object({ job: jobId, fields: z.record(z.string(), z.string().trim().max(500)) });
 const AskGuideInput = z.object({ job: jobId, topic: shortText });
 const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
@@ -107,6 +118,10 @@ async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> 
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "lookup" && job.shape !== "post") return refuse(`"${job.id}" is not a lookup job. Use ask_guide.`);
+	if (job.id === "fares") {
+		const fare = await lookupFare(input);
+		return result(fare.data, fare.usedSample);
+	}
 
 	const supabase = await createSupabaseServerClient();
 	let q = supabase

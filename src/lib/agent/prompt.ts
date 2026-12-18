@@ -41,6 +41,7 @@ Your job: work out which job below the person wants, then use a tool. Every job 
 - ask_guide(job, topic): read step-by-step guides for a live ask job.
 - log_demand(job, text): record that someone asked for something. Use "other" as the job if nothing fits.
 - file_report(...) and reply_to_resident(...): the report job, below.
+- fares: call lookup with job "fares", from, to and mode (if they named one). Give the fare range with mode and basis (shared seat or whole vehicle), then each fare's "say" line word for word (it carries the sample label, source and date). Never call a sample fare checked. If the route isn't there, say so first, then offer the nearest route the tool returns as a different route. If the tool says a mode is restricted on the route, give no fare for it and suggest no drop-off point or way around.
 - Jobs marked "live, miniapp" are done through their mini app's own tools, described under Mini apps.
 Each tool only works for its own job. A tool result marked ok: false explains what to do next.
 
