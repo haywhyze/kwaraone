@@ -37,7 +37,7 @@ I used Claude Code and OpenAI Codex to implement small tasks, review failures an
 | Test the entire report loop across two phones. | I confirmed a report appeared in the officer queue, a reminder arrived and marking it fixed updated the resident's screen. See the 18 December two-phone check in the build log. |
 | Keep source labels under program control. | A yam search incorrectly suggested some sample listings came from real farmers because their dates differed. Codex reproduced it, grouped records by sample status and verified the fix on the live site. [Regression tests](scripts/harvest-label-test.ts) |
 | Let an officer describe the actual work. | A fixed sequence of stages could not represent every repair. Officers can now publish successive, editable updates. [Progress tests](scripts/report-progress-test.ts) and [database checks](supabase/tests/report_lifecycle_test.sql) cover the lifecycle. |
-| Test voice separately before enabling it. | I compared local recordings and rated generated voices blind. In one test a model heard a request for medicine as a request for a gown. Yoruba voice remains experimental and is outside the public chat flow. |
+| Test voice separately before enabling it. | I compared local recordings and rated generated voices blind. In one test a model heard a request for medicine as a request for a gown. That is why the experimental [Yoruba voice flow](#yoruba-voice) lets the resident edit every transcript before sending it. |
 
 ## Tools, APIs and data
 
@@ -56,6 +56,15 @@ Use Node.js 24, pnpm and a separate Supabase project for testing.
 2. In a fresh Supabase SQL editor, apply the [migration files](supabase/migrations) in filename order, including **both** files starting with `20261218230000`. For the reporting demo load `areas.sql`, `places.sql`, `offices.sql` and `tracker_reports.sql` from [the seed directory](supabase/seed). For provider workflows also load [mini-app transitions](supabase/miniapps.sql) and the corresponding provider seeds.
 3. Run `pnpm dev` and open [localhost:3000](http://localhost:3000). For a local Workers preview, configure the ignored `.dev.vars` file and run `pnpm run preview`. Keep secrets out of Git. Only the Supabase URL and anonymous key belong in the browser bundle.
 
+### Yoruba voice
+
+With voice enabled, tap **Speak Yorùbá** on HTTPS or localhost. Record up to 20 seconds, tap **Stop**, check names and details, then edit or discard the draft. Only **Send** passes the text to the existing chat tools. For a read-only example, try “Èló ni owó kẹ̀kẹ́ láti Tanke lọ sí Post Office?” A voice note requests automatic playback. Tap **Listen in Yorùbá** if the browser requires a tap. Select **Yorùbá** to type instead, or **Auto language** to switch back.
+
+The [voice endpoint](src/app/api/voice/route.ts) sends audio to Gemini 3.8 Flash via OpenRouter. Gemini 3.8 Flash TTS reads a short version of the reply. The app keeps recordings out of storage. A submitted report still follows the usual public reporting workflow. The full text, sources and dates stay on screen.
+
+- Set a separate server-only `OPENROUTER_VOICE_API_KEY` in the ignored local environment or as a Worker secret. Without it the microphone stays hidden and typed chat still works. Use a spending cap for a public demo. The Worker limits voice requests to 12 per minute per IP at each Cloudflare location.
+- The original blind-test voice B is **Kore**. Change `GEMINI_VOICE` in `.env.local` and restart locally, or update [the Worker configuration](wrangler.jsonc) and redeploy. No UI changes are required.
+
 ### Verify locally
 
 These checks run without model credits or production database writes.
@@ -66,7 +75,7 @@ pnpm lint
 pnpm places:test
 pnpm routes:test
 pnpm roads:test
-node --test scripts/harvest-label-test.ts scripts/report-progress-test.ts
+node --test scripts/harvest-label-test.ts scripts/report-progress-test.ts scripts/yoruba-test.ts
 ```
 
 For deployment, supply the public Supabase build values locally and configure server secrets in Wrangler. Run `pnpm run deploy` for the app. The cron Worker has a separate deployment and uses the same cron secret. See [deployment notes](AGENTS.md).

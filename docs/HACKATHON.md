@@ -4,13 +4,13 @@
 
 Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed at `a5c1fac`. [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
 
-**Next work:** Keep voice selection open. Integrate one configurable voice path and rehearse the reporting loop using fictional data. Protect time for the publication audit and submission even if voice needs more tuning.
+**Next work:** Rehearse the Yoruba report on a physical phone and repeat the reporting loop using fictional data. Protect time for the publication audit and submission even if voice needs more tuning.
 
 ## Priorities
 
 | # | Work | Judging benefit | Status | Next action |
 |---|---|---|---|---|
-| 1 | Yoruba and voice interaction | Impact, innovation, accessibility | In progress | Connect microphone, transcript review and playback to chat. Keep speaker selection configurable. |
+| 1 | Yoruba and voice interaction | Impact, innovation, accessibility | Implemented locally | Rehearse on a physical phone and verify live after enabling the voice secret. |
 | 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Local tests passed | Verify the follower migration and app rollout together, then repeat the multi-device demo on live. |
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | Evidence recorded | Prepare a short explanation of one decision, one failed test and its verified correction. |
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | Written locally | Reconcile claims with the final demo, push and check GitHub rendering. |
@@ -24,7 +24,8 @@ Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed a
 ### 1 · Yoruba and voice
 
 - [x] Compare five transcription approaches and two listening rounds. Gemini 3.8 Flash with local context scored best on five clips. It still confused medicine with a gown and missed a time constraint.
-- [ ] Demonstrate a Yoruba report and a mixed-language request on a phone. Let the resident correct what was heard before filing. Keep text usable when audio fails.
+- [x] Connect [Gemini voice](../README.md#yoruba-voice) to resident chat with provisional voice B (Kore). Verify editable transcripts, playback, cancel and denied microphone access in Chrome at 360px. The Tanke pothole rehearsal used simulated office records. The mixed clinic recording preserved tomorrow morning.
+- [ ] Demonstrate a Yoruba report and mixed-language request on a physical phone. Verify live with a budgeted voice key and fictional demo data.
 - [ ] Review the F–J listening ratings against original B before choosing a speaker. Keep test recordings and credentials private.
 
 ### 2 · Government reporting

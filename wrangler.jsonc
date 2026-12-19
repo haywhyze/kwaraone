@@ -24,7 +24,11 @@
 	],
 	// Non-secret settings. Keys are Wrangler secrets (wrangler secret put), never here.
 	// OpenRouter first (cheap model); Anthropic directly once OpenRouter credit runs out.
+	"ratelimits": [
+		{ "name": "VOICE_LIMIT", "namespace_id": "196122", "simple": { "limit": 12, "period": 60 } }
+	],
 	"vars": {
+		"GEMINI_VOICE": "Kore",
 		"LLM_BASE_URL": "https://openrouter.ai/api",
 		"MODEL": "anthropic/claude-haiku-5.5",
 		// Follow-up delay in minutes: 2 for the demo. Without it the app waits 2880 (two days).

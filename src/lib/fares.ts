@@ -30,7 +30,7 @@ export async function lookupFare(input: FareInput) {
 
 // The private demand table already accepts a job and text. Keep votes under
 // their own key so they never inflate the unanswered-request counts.
-export async function recordRouteFeedback(previous: string, answer: string) {
+export async function recordRouteFeedback(previous: string, answer: string, yoruba = false) {
 	const feedback = routeFeedback(previous, answer);
 	if (!feedback) return null;
 	const { error } = await createSupabaseAdminClient().from("demand").insert({
@@ -38,7 +38,8 @@ export async function recordRouteFeedback(previous: string, answer: string) {
 	});
 	if (error) {
 		console.error("fares: feedback failed", error.message);
-		return "I couldn't save your feedback. Please try again.";
+		return yoruba ? "Mi ò lè fi ìdáhùn yín pamọ́. Ẹ tún gbìyànjú." : "I couldn't save your feedback. Please try again.";
 	}
+	if (yoruba) return feedback.vote === "yes" ? "Ẹ ṣé fún ìmúdájú náà." : "Ẹ ṣé. Mo ti samisi ọ̀nà yìí fún àyẹ̀wò.";
 	return feedback.vote === "yes" ? "Thanks for confirming the route." : "Thanks. I've marked this route for review.";
 }

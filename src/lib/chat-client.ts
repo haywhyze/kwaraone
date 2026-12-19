@@ -1,13 +1,21 @@
-// The one way a message goes in and a reply comes out. Voice will plug in here later
-// (transcribe -> sendChat, reply text -> speak) without touching the screen.
-
+import type { SpeechTicket } from "./yoruba";
 import type { ChatEvent } from "@/app/api/chat/route";
 
-export type ChatMessage = { role: "user" | "assistant"; content: string; sample?: boolean; attachment?: { code: string; error: string | null }; error?: boolean };
+export type ChatMessage = {
+	role: "user" | "assistant";
+	content: string;
+	sample?: boolean;
+	yoruba?: boolean;
+	voiceNote?: boolean;
+	speech?: SpeechTicket;
+	attachment?: { code: string; error: string | null };
+	error?: boolean;
+};
 
 type Handlers = {
 	onText: (chunk: string) => void;
 	onSample: () => void;
+	onSpeech?: (ticket: SpeechTicket) => void;
 	onFiled?: (code: string) => Promise<void>;
 	onError: (message: string) => void;
 };
@@ -23,7 +31,7 @@ export async function sendChat(
 	const res = await fetch("/api/chat", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ messages, role }),
+		body: JSON.stringify({ messages, role, language: history.at(-1)?.yoruba ? "yo" : undefined }),
 		signal,
 	});
 	if (!res.ok || !res.body) {
@@ -45,6 +53,7 @@ export async function sendChat(
 			if (!line) continue;
 			const event = JSON.parse(line) as ChatEvent;
 			if (event.type === "text") handlers.onText(event.text);
+			else if (event.type === "speech") handlers.onSpeech?.(event.ticket);
 			else if (event.type === "filed") await handlers.onFiled?.(event.code);
 			else if (event.type === "sample") handlers.onSample();
 			else if (event.type === "error") handlers.onError(event.message);

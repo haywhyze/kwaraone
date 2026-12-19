@@ -1,3 +1,4 @@
+import { YORUBA_FEEDBACK } from "@/lib/yoruba";
 import { findArea, findPlaceMention, normalise, type Area } from "@/lib/areas";
 import { landmarksNear, type Place } from "@/lib/places";
 import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion, stopAliases } from "@/lib/roads.generated";
@@ -221,11 +222,11 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 
 /** Only a direct answer to a trip counts. Don't retain the rest of the conversation. */
 export function routeFeedback(previous: string, answer: string) {
-	if (!previous.endsWith("\n" + FEEDBACK_QUESTION) || !previous.includes("\nTotal fare ₦")) return null;
+	if (![FEEDBACK_QUESTION, YORUBA_FEEDBACK].some(q => previous.endsWith("\n" + q)) || !previous.includes("\nTotal fare ₦")) return null;
 	const route = previous.split("\n")[0]!;
 	if (!/^[\p{L}0-9 .,'’-]{1,80} → [\p{L}0-9 .,'’-]{1,80}$/u.test(route)) return null;
 	const words = normalise(answer);
-	if (/^(yes|yeah|yep|correct|na so|e correct)( o| please| thanks| thank you)?$/.test(words)) return { route, vote: "yes" };
-	if (/^(no|nope|wrong|e no correct|no be so)( o| thanks| thank you)?$/.test(words)) return { route, vote: "no" };
+	if (/^(yes|bee ni|beeni|yeah|yep|correct|na so|e correct)( o| please| thanks| thank you)?$/.test(words)) return { route, vote: "yes" };
+	if (/^(no|rara|nope|wrong|e no correct|no be so)( o| thanks| thank you)?$/.test(words)) return { route, vote: "no" };
 	return null;
 }

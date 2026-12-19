@@ -1,3 +1,5 @@
+import { YORUBA_PROMPT, yorubaFare, type SpeechTicket } from "@/lib/yoruba";
+import { issueSpeech } from "@/lib/voice-server";
 import { clarifiedTrip } from "@/lib/route-planner";
 import { lookupFare, recordRouteFeedback } from "@/lib/fares";
 import { fixLabelLines } from "@/lib/sample-label";
@@ -16,9 +18,10 @@ export const dynamic = "force-dynamic";
 //   {"type":"sample"}              the reply uses sample rows
 //   {"type":"error","message":"..."}
 //   {"type":"done"}
-export type ChatEvent = { type: "filed"; code: string } | { type: "text"; text: string } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
+export type ChatEvent = { type: "speech"; ticket: SpeechTicket } | { type: "filed"; code: string } | { type: "text"; text: string } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
 
 const ChatRequest = z.object({
+	language: z.literal("yo").optional(),
 	messages: z
 		.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }))
 		.min(1)
@@ -48,7 +51,8 @@ export async function POST(request: Request) {
 	if (!mini.ok) return Response.json({ error: mini.error }, { status: mini.status });
 
 	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
-	const system = [buildSystemPrompt(todayInKwara()), mini.prompt].filter(Boolean).join("\n\n");
+	const yoruba = mini.ctx.role === "resident" && parsed.data.language === "yo";
+	const system = [buildSystemPrompt(todayInKwara()), mini.prompt, yoruba && YORUBA_PROMPT].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
 	const reportCtx = {
 		residentSession: mini.ctx.residentSession,
@@ -62,7 +66,13 @@ export async function POST(request: Request) {
 
 	const body = new ReadableStream<Uint8Array>({
 		async start(controller) {
-			const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			let reply = "";
+			let sample = false;
+			const send = (event: ChatEvent) => {
+				if (event.type === "text" && yoruba) reply += event.text;
+				if (event.type === "sample") sample = true;
+				controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			};
 			const ctx = { ...reportCtx, onFiled: (code: string) => send({ type: "filed", code }) };
 			// The fixed label lines lookup tools hand back (sample, source, date). Once a tool has
 			// returned one, the rest of the reply is held back and cleaned before it is sent: any
@@ -71,7 +81,6 @@ export async function POST(request: Request) {
 			// arrive in one piece rather than streamed.
 			const sayLines = new Set<string>();
 			let wroteText = false;
-			let sentSample = false;
 			let providerIndex = 0;
 
 			// One model call. If it fails before any text streamed and the error is one where
@@ -123,7 +132,7 @@ export async function POST(request: Request) {
 				// A vote belongs only to the immediately preceding route, never to a post or a booking.
 				const previous = history.at(-2);
 				const feedback = mini.ctx.role === "resident" && previous?.role === "assistant"
-					? await recordRouteFeedback(previous.content, reportCtx.lastUser)
+					? await recordRouteFeedback(previous.content, reportCtx.lastUser, yoruba)
 					: null;
 				if (feedback) {
 					send({ type: "text", text: feedback });
@@ -136,7 +145,7 @@ export async function POST(request: Request) {
 				if (clarification) {
 					const fare = await lookupFare(clarification);
 					if (fare.usedSample) send({ type: "sample" });
-					send({ type: "text", text: fare.reply });
+					send({ type: "text", text: yoruba ? yorubaFare(fare.reply) : fare.reply });
 					wroteText = true;
 				}
 				for (let round = 0; !feedback && !clarification && round < MAX_TOOL_ROUNDS; round++) {
@@ -164,8 +173,7 @@ export async function POST(request: Request) {
 							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, miniCtx) : await runTool(tool.name, tool.input, ctx);
 							if (toolUses.length === 1) finalReply = outcome.finalReply;
 							for (const line of sayLinesIn(outcome.content)) sayLines.add(line);
-							if (outcome.usedSample && !sentSample) {
-								sentSample = true;
+							if (outcome.usedSample && !sample) {
 								send({ type: "sample" });
 							}
 							return { type: "tool_result", tool_use_id: tool.id, content: outcome.content, is_error: outcome.isError };
@@ -173,13 +181,17 @@ export async function POST(request: Request) {
 					);
 					// Preserve the planner's exact stops, totals, source lines and final question.
 					if (finalReply) {
-						send({ type: "text", text: finalReply });
+						send({ type: "text", text: yoruba ? yorubaFare(finalReply) : finalReply });
 						wroteText = true;
 						break;
 					}
 					messages.push({ role: "user", content: results });
 				}
 				if (!wroteText) send({ type: "text", text: "Sorry, I couldn't finish that. Please try again." });
+				if (yoruba && wroteText) {
+					const ticket = await issueSpeech(mini.ctx.residentSession, reply, sample).catch(() => null);
+					if (ticket) send({ type: "speech", ticket });
+				}
 			} catch (err) {
 				console.error("chat failed", err);
 				const message =
