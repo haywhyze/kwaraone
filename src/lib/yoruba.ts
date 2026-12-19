@@ -55,7 +55,7 @@ function spokenLines(reply: string) {
 	// The itinerary precedes the map. Keep all the steps, walking
 	// distances and the total, including any warning about partial coverage.
 	if (last === YORUBA_FEEDBACK && reply.includes(`\n${YORUBA_TOTAL} ₦`)) {
-		const map = lines.findIndex(line => line.startsWith("/map?trip="));
+		const map = lines.findIndex(line => line.startsWith("/map?trip=") || line === "/map?walk");
 		if (map > 0) return lines.slice(1, map).map(line => line.replace(/^\d+\. /, "")
 			.replace(/(\d+) m\b/g, "mítà $1").replace(/([\d.]+) km\b/g, "kìlómítà $1").replace(" · ", ". "));
 	}

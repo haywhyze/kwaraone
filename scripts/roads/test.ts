@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { checkJunctions } from "./junctions-test.ts";
+import { checkPickups } from "./pickups-test.ts";
 import { readFileSync } from "node:fs";
 import { readNetwork, restrictedRoad, speed, continuesOnMainRoad, type Vertex } from "./network.ts";
 import { junctionIds, roadIndex, roadVersion, stopAliases, accessWalks, continuations } from "../../src/lib/roads.generated.ts";
@@ -11,6 +12,7 @@ const { pins, stops, restricted } = JSON.parse(readFileSync("public/ilorin-junct
 	pins: [number, number, number, string | null, string][]; stops: [string, number, number][];
 };
 const { nodes, circles, ways } = readNetwork();
+checkPickups(nodes, stops);
 assert.equal(ways, 22374);
 assert.equal(data.version, roadVersion);
 assert.equal(Object.keys(roadIndex).length, data.paths.length);

@@ -178,11 +178,11 @@ function available(leg: Leg, departure: number | null, elapsed: number) {
 
 /** A walk costs a step but no change. For timed requests retain earlier
  * arrivals as well as cheaper ones, since a later transfer could be barred. */
-export function bestTrip(graph: Graph, from: string, to: string, mode: Preference, departure: number | null = null): Trip | null {
+export function bestTrip(graph: Graph, from: string, to: string, mode: Preference, departure: number | null = null, maxSteps = MAX_STEPS): Trip | null {
 	if (from === to) return null;
 	let frontier: Trip[] = [{ legs: [], rides: 0, min: 0, max: 0, minutes: 0, metres: 0 }];
 	let best: Trip | null = null;
-	for (let step = 1; step <= MAX_STEPS && frontier.length; step++) {
+	for (let step = 1; step <= maxSteps && frontier.length; step++) {
 		const next = new Map<string, Trip>();
 		for (const path of frontier) {
 			const previous = path.legs.at(-1);
