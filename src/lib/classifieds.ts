@@ -6,7 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 // Post-and-find jobs built on the harvest pattern (Job 4): a listing is a row in listings with a
 // map pin from its area; a phone number goes to listing_private only if the person typed it, and is
 // returned only to someone searching that job. Posting needs a one-line confirmation first.
-// Each job is a config below: the job board ('jobs') and buy and sell ('buysell').
+// Each job is a config below: the job board ('jobs'), buy and sell ('buysell') and rent ('rent').
 
 export type ClassifiedResult = { data: Record<string, unknown>; usedSample: boolean };
 export type ClassifiedContext = { residentSession: string; userText: string };
@@ -122,7 +122,43 @@ const BUYSELL: Config = {
 	resultHint: "For each: item, condition, area, price if given, contact name, and phone only if given. End with the say line word for word; don't add your own warning.",
 };
 
-const CONFIGS: Record<string, Config> = { jobs: JOBS, buysell: BUYSELL };
+// ---- Rent ----
+
+const RENT: Config = {
+	job: "rent",
+	noun: "place",
+	nouns: "places",
+	poster: "landlord or agent",
+	posters: "landlords and agents",
+	fields: [
+		{ key: "rooms", label: "Rooms", required: true, ask: "what kind of place (self-contain, room and parlour, 2-bedroom flat, shop)" },
+		{ key: "area", label: "Area", required: true, ask: "the area" },
+		{ key: "yearly_rent", label: "Yearly rent", required: true, ask: "the rent for one year" },
+		{ key: "agent_fee", label: "Agent fee", required: false, ask: "the agent fee, if any" },
+		{ key: "contact_name", label: "Contact name", required: true, ask: "a name people can ask for" },
+	],
+	titleKey: "rooms",
+	priceKey: "yearly_rent",
+	priceRequired: true,
+	priceUnit: "per year",
+	nearKm: 5,
+	synonyms: {
+		selfcontain: ["self contain", "self contained", "selfcontain", "self con", "selfcon", "studio", "bedsitter", "bed sitter"],
+		roomparlour: ["room and parlour", "room and parlor", "room parlour", "room n parlour", "room and palour", "room & parlour"],
+		miniflat: ["mini flat", "miniflat", "one bedroom flat", "1 bedroom flat", "one bedroom", "1 bedroom"],
+		twobed: ["2 bedroom flat", "two bedroom flat", "2 bedroom", "two bedroom", "2 bed", "2bedroom"],
+		threebed: ["3 bedroom flat", "three bedroom flat", "3 bedroom", "three bedroom", "3 bed", "3bedroom"],
+		singleroom: ["single room", "face me i face you", "one room"],
+		shop: ["shop", "store", "kiosk", "shop space"],
+	},
+	generic: ["rent", "renting", "rental", "let", "lease", "house", "houses", "home", "apartment", "accommodation", "place", "flat", "year", "yearly", "annum", "month", "agent", "fee", "landlord", "cheap", "available", "vacant", "naira", "under", "below", "less", "than", "budget", "max", "maximum"],
+	describe: (f, area) => `${f.rooms} in ${area}, ${f.yearly_rent} a year${f.agent_fee ? `, agent fee ${f.agent_fee}` : ""}, contact ${f.contact_name}`,
+	reminder: "Inspect the place and meet the landlord or agent in person before you pay anything.",
+	resultHint:
+		"For each: what kind of place, area, yearly rent, agent fee if given, contact name, and phone only if given. End with the say lines word for word; don't write your own reminder.",
+};
+
+const CONFIGS: Record<string, Config> = { jobs: JOBS, buysell: BUYSELL, rent: RENT };
 
 export function isClassified(job: string): boolean {
 	return job in CONFIGS;
@@ -220,10 +256,10 @@ function labelLine(cfg: Config, rows: { is_sample: boolean; observed_on: string 
 	const samples = rows.filter((r) => r.is_sample);
 	const others = rows.filter((r) => !r.is_sample);
 	let line: string;
-	if (!others.length) line = `${samples.length === 1 ? `This is a sample ${cfg.noun}` : `These are sample ${cfg.nouns}`}, not real ${cfg.posters}' (source: sample, written ${latest(samples)}).`;
+	if (!others.length) line = `${samples.length === 1 ? `This is a sample ${cfg.noun}` : `These are sample ${cfg.nouns}`}, not from real ${cfg.posters} (source: sample, written ${latest(samples)}).`;
 	else if (!samples.length) line = `Posted by the ${others.length === 1 ? cfg.poster : cfg.posters} on KwaraOne, latest on ${latest(others)}; KwaraOne has not checked ${others.length === 1 ? "it" : "them"}.`;
 	else
-		line = `${cap(cfg.nouns)} marked (sample) are sample data, not real ${cfg.posters}' (written ${latest(samples)}); the others were posted by ${cfg.posters} on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
+		line = `${cap(cfg.nouns)} marked (sample) are sample data, not from real ${cfg.posters} (written ${latest(samples)}); the others were posted by ${cfg.posters} on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
 	return [line, cfg.searchWarning, cfg.reminder].filter(Boolean).join("\n");
 }
 
