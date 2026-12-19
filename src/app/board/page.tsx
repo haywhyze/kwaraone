@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { TabBar } from "@/components/tab-bar";
 import { InboxBell } from "@/components/inbox";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -47,6 +48,7 @@ function Card({ card, ready, onChange, onNotice, onSignIn }: { card: BoardCard; 
 	const [open, setOpen] = useState(false);
 	const [text, setText] = useState("");
 	const [busy, setBusy] = useState(false);
+	const [flagging, setFlagging] = useState(false);
 	const run = async (body: Record<string, unknown>, done?: string) => {
 		setBusy(true);
 		const error = await act(body);
@@ -96,7 +98,7 @@ function Card({ card, ready, onChange, onNotice, onSignIn }: { card: BoardCard; 
 						type="button"
 						data-flag
 						disabled={busy}
-						onClick={() => window.confirm("Flag this post? It will be hidden until a ward officer reviews it.") && void run({ action: "flag", key: card.key }, "Flagged. The post is hidden until a ward officer reviews it.")}
+						onClick={() => setFlagging(true)}
 						className="ml-auto min-h-11 rounded-control px-3 text-ink-3"
 					>
 						Flag
@@ -135,6 +137,15 @@ function Card({ card, ready, onChange, onNotice, onSignIn }: { card: BoardCard; 
 					)}
 				</div>
 			)}
+			<ConfirmDialog
+				open={flagging}
+				title="Flag this post?"
+				body="It will be hidden until a ward officer reviews it."
+				confirm="Flag post"
+				tone="danger"
+				onClose={() => setFlagging(false)}
+				onConfirm={() => void run({ action: "flag", key: card.key }, "Flagged. The post is hidden until a ward officer reviews it.")}
+			/>
 		</article>
 	);
 }
