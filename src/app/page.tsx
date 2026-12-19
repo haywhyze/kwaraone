@@ -7,6 +7,7 @@ import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { shrinkPhoto } from "@/lib/photo";
 import { FollowedReports } from "@/components/followed-reports";
 import { ManageLink } from "@/components/manage-link";
+import { HeaderAccount } from "@/components/sign-in";
 import { EvidencePicker, LocalPreview, postUpdate, useEvidence } from "@/components/report-update";
 import { useSpeechPlayer, useVoiceNote } from "@/components/voice";
 import { MAX_VOICE_SECONDS } from "@/lib/yoruba";
@@ -283,6 +284,7 @@ export default function Home() {
 				<HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>
 				<InboxBell />
 				<ManageLink />
+				<HeaderAccount />
 			</AppHeader>
 			{!welcome && <ChatBar onServices={() => setSheet("services")} onChats={() => setSheet("chats")} onNew={() => newChat()} disabled={blocked} />}
 

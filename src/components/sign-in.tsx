@@ -182,3 +182,14 @@ export function AccountButton({ onSignIn }: { onSignIn: () => void }) {
 		</div>
 	);
 }
+
+/** Top-bar account control with its own sign-in sheet: "Sign in", or the signed-in initial with Sign out. */
+export function HeaderAccount() {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<AccountButton onSignIn={() => setOpen(true)} />
+			{open && <SignInSheet onClose={() => setOpen(false)} onDone={() => setOpen(false)} />}
+		</>
+	);
+}
