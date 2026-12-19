@@ -21,14 +21,22 @@ export function sayLine(kind: "fare" | "price" | "listing" | "guide", row: Sourc
  * sample listings and farmers' own posts; those get a single combined line.
  */
 export function sayAll(kind: "fare" | "price" | "listing", rows: Sourced[]): string {
-	const lines = [...new Set(rows.map((r) => sayLine(kind, r)))];
-	if (lines.length <= 1) return lines[0] ?? "";
-	const latest = (rs: Sourced[]) => rs.map((r) => r.observed_on ?? "").sort().at(-1) || "undated";
+	if (rows.length <= 1) return rows[0] ? sayLine(kind, rows[0]) : "";
+	const latestDate = (rs: Sourced[]) => rs.map((r) => r.observed_on ?? "").sort().at(-1);
 	const samples = rows.filter((r) => r.is_sample);
 	const others = rows.filter((r) => !r.is_sample);
 	if (kind === "listing") {
-		return `Listings marked (sample) are sample data, not real farmers' (source: sample, written ${latest(samples)}); the others were posted by farmers on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
+		const written = latestDate(samples);
+		const posted = latestDate(others);
+		const sampleSource = `(source: sample, ${written ? `latest sample written ${written}` : "date unknown"})`;
+		const postingDate = posted ? `latest on ${posted}` : "posting date unknown";
+		if (!others.length) return `All listings are sample data ${sampleSource}.`;
+		if (!samples.length) return `Posted by the farmers on KwaraOne, ${postingDate}. KwaraOne has not checked these listings.`;
+		return `Listings marked (sample) are sample data ${sampleSource}. The others were posted by farmers on KwaraOne, ${postingDate}. KwaraOne has not checked them.`;
 	}
+	const lines = [...new Set(rows.map((r) => sayLine(kind, r)))];
+	if (lines.length === 1) return lines[0]!;
+	const latest = (rs: Sourced[]) => latestDate(rs) || "undated";
 	const sources = [...new Set(others.map((r) => r.source ?? "source unknown"))].join("; ");
 	if (!samples.length) return `Published estimates, ${sources}, latest ${latest(others)}.`;
 	if (!others.length) return sayLine(kind, samples.reduce((x, y) => ((y.observed_on ?? "") > (x.observed_on ?? "") ? y : x)));
