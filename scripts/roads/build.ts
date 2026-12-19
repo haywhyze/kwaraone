@@ -1,10 +1,11 @@
 // Compile actual directed paths once, off the Workers request path.
 // pnpm roads:build or pnpm roads:test (recompute and compare every path).
 import { readFileSync, writeFileSync } from "node:fs";
-import { readNetwork, search, distance, speed, viaBello, type Mode, type Vertex } from "./network.ts";
+import { readNetwork, search, distance, speed, viaBello, continuesOnMainRoad, type Mode, type Vertex } from "./network.ts";
 import { createHash } from "node:crypto";
 import { sampleCorridors } from "../../src/lib/sample-corridors.ts";
 import { stops } from "./stops.ts";
+import { buildJunctions, roadNames } from "./junctions.ts";
 
 const { nodes, circles, timestamp, ways } = readNetwork();
 const { fares, points, core, landmarks } = stops();
@@ -77,7 +78,7 @@ for (const v of junctions) {
 }
 
 type Path = NonNullable<ReturnType<ReturnType<typeof search>>>;
-type Request = { from: string; to: string; mode: Mode };
+type Request = { from: string; to: string; mode: Mode; via?: string };
 const services: (Request & { path: Path })[] = [];
 const requests: Request[] = [];
 function both(from: string, to: string, mode: Mode) {
@@ -133,7 +134,7 @@ for (const [from, origin] of named) {
 	if (!served.has(from) && !accessWalks[from]) throw Error("Missing boarding connection " + from);
 }
 
-// An unnamed intersection gets walking access only. Check both directions
+// Preserve walking access for unnamed intersections. Check both directions
 // segment by segment below. Motorway-only forks remain map-only.
 const anonymous = [...anchors].filter(([name]) => !named.has(name));
 const nearest = search([...named].filter(([name]) => served.has(name)).map(([, v]) => v), "walk", new Set(anonymous.map(([, v]) => v)));
@@ -148,6 +149,9 @@ for (const [from, v] of anonymous) {
 	services.push({ from: to, to: from, mode: "walk", path },
 		{ from, to, mode: "walk", path: { ...path, path: [...path.path].reverse() } });
 }
+
+// Keep walking-only landmarks out of the motorised junction graph.
+const routing = buildJunctions(anchors, timestamp);
 
 // Append landmark walks after the existing paths so saved trip IDs stay
 // stable. Only snap to the connected pedestrian network and compute both
@@ -179,6 +183,28 @@ for (const [name, v] of candidates) {
 	services.push({ from: stop, to: name, mode: "walk", path: inbound }, { from: name, to: stop, mode: "walk", path: outbound });
 }
 
+// Consider destinations attached on foot to an existing ride's last stop.
+// One search per origin and mode keeps this offline and direction-specific.
+const walkCount = services.length;
+const continuations: Record<string, [string, Mode][]> = {};
+const walks = services.filter(s => s.mode === "walk" && accessWalks[s.to] === s.from && s.path.metres <= 1500);
+const rideGroups = Map.groupBy(services.filter(s => s.mode !== "walk" && s.mode !== "ride"), s => s.from + "|" + s.mode);
+for (const rides of rideGroups.values()) {
+	const { from, mode } = rides[0]!;
+	const byStop = new Map(rides.map(s => [s.to, s.path]));
+	const choices = walks.filter(w => byStop.has(w.from) && w.to !== from && !byStop.has(w.to));
+	if (!choices.length) continue;
+	const route = search(anchors.get(from)!, mode, new Set(choices.map(w => anchors.get(w.to)!)));
+	for (const { from: via, to } of choices) {
+		const base = byStop.get(via)!;
+		const path = route(anchors.get(to)!);
+		if (path && path.metres > base.metres && continuesOnMainRoad(base.path, path.path, mode)) {
+			services.push({ from, to, via, mode, path });
+			(continuations[to] ??= []).push([from, mode]);
+		}
+	}
+}
+
 const coords: [number, number][] = [];
 const ids = new Map<Vertex, number>();
 function position(v: Vertex) {
@@ -189,9 +215,9 @@ function position(v: Vertex) {
 	return ids.get(v)!;
 }
 const index: Record<string, [number, number, number]> = {};
-let baseVertices = 0;
-const paths = services.map(({ from, to, mode, path }, id) => {
-	if (id === baseCount) baseVertices = coords.length;
+const prefixes = new Map<number, number>();
+const paths = services.map(({ from, to, mode, via, path }, id) => {
+	if (id === baseCount || id === walkCount) prefixes.set(id, coords.length);
 	if (path.path[0] !== anchors.get(from) || path.path.at(-1) !== anchors.get(to) || !path.metres) throw Error("Bad endpoints " + from + " " + to);
 	let length = 0;
 	const kinds = new Set<string>();
@@ -204,15 +230,31 @@ const paths = services.map(({ from, to, mode, path }, id) => {
 	}
 	if (Math.round(length) !== path.metres) throw Error("Bad distance");
 	index[[from, to, mode].join("|")] = [id, path.metres, path.minutes];
-	return { from, to, mode, metres: path.metres, minutes: path.minutes, kinds: [...kinds], line: path.path.map(position) };
+	return { from, to, mode, via, metres: path.metres, minutes: path.minutes, kinds: [...kinds], line: path.path.map(position) };
 });
 // A previous link is safe only if the complete prefix still hashes to
 // its version, and every referenced path belongs to that prefix.
-const baseVersion = createHash("sha256").update(JSON.stringify({
-	timestamp, coords: coords.slice(0, baseVertices), paths: paths.slice(0, baseCount),
-})).digest("hex").slice(0, 12);
-const version = createHash("sha256").update(JSON.stringify({ timestamp, coords, paths })).digest("hex").slice(0, 12);
-const pins = [...junctions].map(v => [v.id, v.lat, v.lng, junctionIds["J" + v.id], [...new Set(v.edges.map(e => e.road.name).filter(Boolean))].join(" / ")]);
+function versionOf(pathCount: number, vertexCount: number) {
+	return createHash("sha256").update(JSON.stringify({
+		timestamp, coords: coords.slice(0, vertexCount), paths: paths.slice(0, pathCount),
+	})).digest("hex").slice(0, 12);
+}
+const previousVersions = Object.fromEntries([...prefixes].map(([n, v]) => [versionOf(n, v), n]));
+const version = versionOf(paths.length, coords.length);
+const pins = [...junctions].map(v => [v.id, v.lat, v.lng, junctionIds["J" + v.id], roadNames(v)]);
+// Describe the exact pin without moving it to a boarding stop. Use original
+// place coordinates, before the road builder snaps them to a carriageway.
+const references = [...points, ...landmarks].filter(([, p]) =>
+	p.lat >= 8.38 && p.lat <= 8.61 && p.lng >= 4.43 && p.lng <= 4.73);
+const pinNames = Object.fromEntries(Object.entries(junctionIds).map(([code, stop]) => {
+	if (code !== stop) return [code, [stop, 0, ""]];
+	const pin = anchors.get(code)!;
+	const [name, point] = references.reduce((best, item) =>
+		distance(pin, item[1]) < distance(pin, best[1]) ? item : best);
+	const north = (pin.lat - point.lat) * 111195, east = (pin.lng - point.lng) * 109970;
+	const side = Math.abs(north) > Math.abs(east) ? (north > 0 ? "north" : "south") : (east > 0 ? "east" : "west");
+	return [code, [name, Math.round(distance(pin, point)), side]];
+}));
 const restricted = vertices.flatMap(v => v.edges.filter(e => !e.reverse && e.road.blocked)
 	.map(e => [[v.lat, v.lng], [e.to.lat, e.to.lng]]));
 const stopsOnMap = [...named].map(([name, v]) => [name, v.lat, v.lng]);
@@ -220,15 +262,22 @@ function emit(file: string, body: string) {
 	if (!check) writeFileSync(file, body);
 	else if (readFileSync(file, "utf8") !== body) throw Error("Stale data: " + file);
 }
+emit("public/ilorin-routing.json", JSON.stringify(routing.map) + "\n");
+emit("src/lib/junctions.generated.ts", "// Generated by pnpm roads:build. © OpenStreetMap contributors, ODbL.\n" +
+	'import type { JunctionIndex } from "./junction-graph.ts";\n' +
+	"export const junctionIndex: JunctionIndex = " + JSON.stringify(routing.index) + ";\n");
 const generated = (name: string, type: string, obj: object) =>
 	"export const " + name + ": Record<string, " + type + "> = {\n" +
 	Object.entries(obj).map(([k,v]) => "\t" + JSON.stringify(k) + ": " + JSON.stringify(v) + ",").join("\n") + "\n};\n";
+emit("src/lib/junction-names.generated.ts", "// Generated by pnpm roads:build. KwaraOne stops and © OpenStreetMap contributors, ODbL.\n" +
+	generated("pinNames", '[landmark: string, metres: number, side: "" | "north" | "south" | "east" | "west"]', pinNames));
 emit("src/lib/roads.generated.ts", "// Generated by pnpm roads:build. © OpenStreetMap contributors, ODbL.\n" +
 	"export const roadVersion = " + JSON.stringify(version) + ";\nexport const roadDate = " + JSON.stringify(timestamp.slice(0, 10)) + ";\n" +
 	generated("roadIndex", "[number, number, number]", index) +
+	generated("continuations", '[string, "keke" | "cab" | "okada"][]', continuations) +
 	generated("accessWalks", "string", accessWalks) +
 	generated("stopAliases", "string[]", Object.fromEntries(Object.entries(aliases).filter(([k]) => !/^J\d+$/.test(k)))) +
 	generated("junctionIds", "string", junctionIds));
-emit("public/ilorin-trips.json", JSON.stringify({ version, baseVersion, baseCount, timestamp, coords, paths }) + "\n");
+emit("public/ilorin-trips.json", JSON.stringify({ version, previousVersions, timestamp, coords, paths }) + "\n");
 emit("public/ilorin-junctions.json", JSON.stringify({ timestamp, pins, stops: stopsOnMap, restricted }) + "\n");
-console.log({ timestamp, ways, nodes: nodes.size, major: major.length, circles: circles.length, junctions: pins.length, routable: Object.keys(junctionIds).length, named: named.size, landmarks: (paths.length - baseCount) / 2, paths: paths.length, vertices: coords.length });
+console.log({ timestamp, ways, nodes: nodes.size, major: major.length, circles: circles.length, junctions: pins.length, routable: Object.keys(junctionIds).length, named: named.size, landmarks: (walkCount - baseCount) / 2, paths: paths.length, vertices: coords.length });

@@ -9,6 +9,7 @@ import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap
 import { JOBS, getJob } from "@/lib/jobs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { SampleTag } from "@/components/ui";
+import { junctionLabel } from "@/lib/junction-names";
 
 const ILORIN: [number, number] = [8.488, 4.568];
 
@@ -357,6 +358,7 @@ type JunctionData = {
 
 function Junctions({ zoom }: { zoom: number }) {
 	const [data, setData] = useState<JunctionData | null>();
+	const [start, setStart] = useState<string | null>(null);
 	const map = useMap();
 	useEffect(() => {
 		map.setView(ILORIN, 13);
@@ -367,13 +369,28 @@ function Junctions({ zoom }: { zoom: number }) {
 			.catch(() => { if (!controller.signal.aborted) setData(null); });
 		return () => controller.abort();
 	}, [map]);
+	function choose(stop: string) {
+		if (start && stop !== start) return (
+			<Link href="/#directions" className="flex min-h-11 items-center font-semibold underline"
+				onNavigate={() => sessionStorage.setItem("kwaraone.trip", [start, stop].join("\n"))}>
+				Plan trip in chat
+			</Link>
+		);
+		return (
+			<button type="button" className="flex min-h-11 items-center font-semibold text-accent-strong underline"
+				onClick={() => { setStart(start ? null : stop); map.closePopup(); }}>
+				{start ? "Clear start" : "Start here"}
+			</button>
+		);
+	}
 	return (
 		<>
 			<div className="pointer-events-none absolute top-3 right-3 z-[1000] max-w-[72%] rounded-control bg-surface px-3 py-2 text-sm text-ink-2 shadow-float" role="status">
 				{data === null ? "Couldn’t load junctions. Try again." : !data ? "Loading junctions…" : (
 					<>
-						<strong>{data.pins.length} junction points · {data.stops.length} stops</strong>
-						<br />Tap a dot for its name or chat code.
+						<strong>{start ? `Start · ${junctionLabel(start)}` : `${data.pins.length} junction points · ${data.stops.length} stops`}</strong>
+						<br />{start ? "Tap your destination." : "Tap a dot to choose a starting point."}
+						{start && <button type="button" className="pointer-events-auto ml-2 min-h-11 underline" onClick={() => setStart(null)}>Clear</button>}
 						<br /><span className="font-semibold text-danger">Red line · no keke or okada</span>
 					</>
 				)}
@@ -392,9 +409,10 @@ function Junctions({ zoom }: { zoom: number }) {
 					pathOptions={{ color: "#fff", weight: 1, fillOpacity: 0.9, fillColor: label ? "#2156b0" : "#636b65" }}>
 					<Popup>
 						<div className="max-w-52 pr-4 text-sm">
-							<strong>{roads || label || "Motorway junction"}</strong>
-							<br />{label ? <>Use <b className="select-all">{label}</b> in chat.</> : "Motorway point. No boarding directions."}
-							<br />© OpenStreetMap contributors, {data.timestamp.slice(0, 10)}
+							<strong>{label ? junctionLabel(label) : "Motorway junction"}</strong>
+							{roads && <div>{roads}</div>}
+							{label ? choose(label) : <div>No boarding directions.</div>}
+							KwaraOne and © OpenStreetMap contributors, {data.timestamp.slice(0, 10)}
 						</div>
 					</Popup>
 				</CircleMarker>
@@ -406,7 +424,8 @@ function Junctions({ zoom }: { zoom: number }) {
 					<Popup>
 						<div className="max-w-52 pr-4 text-sm">
 							<strong className="select-all">{name}</strong><br />Approximate boarding point <SampleTag />
-							<br />KwaraOne and OpenStreetMap, {data.timestamp.slice(0, 10)}
+							{choose(name)}
+							KwaraOne and OpenStreetMap, {data.timestamp.slice(0, 10)}
 						</div>
 					</Popup>
 				</CircleMarker>

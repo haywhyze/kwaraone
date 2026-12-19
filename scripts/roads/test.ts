@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { checkJunctions } from "./junctions-test.ts";
 import { readFileSync } from "node:fs";
-import { readNetwork, restrictedRoad, speed, type Vertex } from "./network.ts";
-import { junctionIds, roadIndex, roadVersion, stopAliases, accessWalks } from "../../src/lib/roads.generated.ts";
+import { readNetwork, restrictedRoad, speed, continuesOnMainRoad, type Vertex } from "./network.ts";
+import { junctionIds, roadIndex, roadVersion, stopAliases, accessWalks, continuations } from "../../src/lib/roads.generated.ts";
 import { mapLegs, type NetworkData } from "../../src/lib/trip-map.ts";
 
 const data: NetworkData = JSON.parse(readFileSync("public/ilorin-trips.json", "utf8"));
@@ -58,6 +59,29 @@ for (const mode of ["keke", "okada"] as const) {
 assert(speed({ ...v, restricted: true }, e, "cab"));
 console.log("PASS one-way streets, vehicle access, walking, road classes and banned crossings");
 
+// A synthetic corridor with no transit names or known OSM IDs. Changing a
+// way ID at a junction is fine if the named road continues straight ahead.
+const start: Vertex = { ...v, edges: [] };
+const hub: Vertex = { ...v, id: 2, lng: v.lng + 0.002, edges: [] };
+const end: Vertex = { ...v, id: 3, lng: v.lng + 0.003, edges: [] };
+const approach = { ...e.road, name: "Test Road" };
+const extension = { ...approach, id: 9 };
+start.edges.push({ ...e, road: approach, to: hub });
+hub.edges.push({ ...e, road: extension, to: end });
+const continues = () => continuesOnMainRoad([start, hub], [start, hub, end], "keke");
+assert(continues());
+extension.name = "Side Road";
+assert(!continues());
+extension.name = approach.name;
+extension.blocked = true;
+assert(!continues());
+extension.blocked = false;
+end.lng = v.lng + 0.001;
+assert(!continues());
+end.lng = v.lng + 0.003;
+assert(!continuesOnMainRoad([start, hub], [start, end], "keke"));
+assert(!continuesOnMainRoad([start, hub], [start, hub, end], "walk"));
+
 // Check the exported polylines independently of the speed predicate.
 const forbidden = new Set<string>();
 for (const node of nodes.values()) {
@@ -97,11 +121,31 @@ assert.equal(mapLegs("8a2c37f2d18f-29s.8s", data)?.at(-1)?.to, "Ipata");
 const market = key("Ipata|Ojagboro Market|walk");
 assert.equal(mapLegs("8a2c37f2d18f-29s.8s." + market, data), null);
 assert.equal(mapLegs(roadVersion + "-29s.8s." + market, data)?.at(-1)?.metres, 253);
-for (const path of data.paths.slice(data.baseCount)) {
+assert.equal(mapLegs("8d28575d5ba5-29s.8s." + market, data)?.at(-1)?.metres, 253);
+for (const path of data.paths.slice(data.previousVersions!["8a2c37f2d18f"], data.previousVersions!["8d28575d5ba5"])) {
 	assert.equal(path.mode, "walk");
 	assert(path.metres <= 5000);
 	assert(roadIndex[[path.to, path.from, "walk"].join("|")]);
 }
+const onward = key("Post Office|Ojagboro Market|keke");
+assert.equal(mapLegs("8d28575d5ba5-29s." + onward + "s", data), null);
+const direct = mapLegs(roadVersion + "-29s." + onward + "s", data)!;
+assert.equal(direct.length, 2);
+const ride = direct[1]!;
+assert.deepEqual([ride.mode, ride.via, ride.to, ride.metres, ride.minutes], ["keke", "Ipata", "Ojagboro Market", 2142, 10]);
+assert.deepEqual([ride.fare?.min, ride.fare?.max], [200, 250]);
+assert.equal(ride.line.at(-1), data.paths[market]!.line.at(-1));
+assert(ride.points.some(([lat, lng]) => lat === 8.499417 && lng === 4.561797));
+assert(!ride.line.includes(data.paths[market]!.line[0]!)); // no U-turn to reach the opposite carriageway
+assert(!roadIndex["Ojagboro Market|Post Office|keke"]);
+assert(!roadIndex["Post Office|Ilorin South Local Government Secretariat|keke"]); // would double back
+for (const leg of data.paths.filter(p => p.via)) {
+	assert.equal(accessWalks[leg.to], leg.via);
+	assert(continuations[leg.to]?.some(([from, mode]) => from === leg.from && mode === leg.mode));
+	assert(roadIndex[[leg.from, leg.via, leg.mode].join("|")]);
+	assert(roadIndex[[leg.via, leg.to, "walk"].join("|")]![1] <= 1500);
+}
+console.log("PASS continuous keke past Ipata, one fare and both older map versions");
 for (const token of ["", "javascript:alert(1)", "000000000000-1", roadVersion + "-99999", good + ".0.0.0", good + "." + keke, roadVersion + "-" + keke + "." + cab]) {
 	assert.equal(mapLegs(token, data), null);
 }
@@ -128,3 +172,4 @@ assert.equal(mapLegs(roadVersion + "-" + key("Ilorin Train Station|Challenge|wal
 assert(!speed(v, segment({ taxi: "no" }), "cab"));
 assert(!speed(v, segment({ motorcar: "no" }), "cab"));
 console.log("PASS Pipeline transfer, cab access and sample map pricing");
+checkJunctions(nodes);
