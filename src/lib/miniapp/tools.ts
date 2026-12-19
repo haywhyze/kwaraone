@@ -35,6 +35,7 @@ import {
 	runArtisanTool,
 } from "@/lib/miniapp/artisan-tools";
 import { TUTOR_TOOL_NAMES, runTutorTool, tutorToolDefinitions } from "@/lib/miniapp/tutor";
+import { CLINIC_TOOL_NAMES, clinicToolDefinitions, runClinicTool } from "@/lib/miniapp/clinic-tools";
 
 // Generic mini-app tools (system design §18). Each reads the mini app's states and actions
 // from lib/miniapps.ts, so a basic mini app needs no new code. Every action the agent takes
@@ -49,7 +50,7 @@ export type MiniAppContext = {
 	lastAssistant?: string;
 };
 
-const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS, ...ARTISAN_RESIDENT_TOOLS, ...ARTISAN_PROVIDER_TOOLS, ...TUTOR_TOOL_NAMES]);
+const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS, ...ARTISAN_RESIDENT_TOOLS, ...ARTISAN_PROVIDER_TOOLS, ...TUTOR_TOOL_NAMES, ...CLINIC_TOOL_NAMES]);
 
 /** Tool names a role gets from the mini apps it can use. */
 function toolNamesFor(role: ChatRole): Set<string> {
@@ -196,7 +197,7 @@ export function getMiniAppTools(role: ChatRole, providerMiniapp?: string): Anthr
 	const apps = chatApps(role, providerMiniapp);
 	if (!apps.length) return [];
 	const names = new Set(apps.flatMap((m) => (role === "resident" ? m.residentTools : m.providerTools)));
-	const defs = { ...definitions(role), ...artisanToolDefinitions(), ...tutorToolDefinitions() };
+	const defs = { ...definitions(role), ...artisanToolDefinitions(), ...tutorToolDefinitions(), ...clinicToolDefinitions() };
 	return [...names].filter((n) => defs[n]).map((n) => defs[n]!);
 }
 
@@ -464,6 +465,8 @@ export async function runMiniAppTool(name: string, rawInput: unknown, ctx: MiniA
 	try {
 		const tutor = await runTutorTool(name, rawInput, ctx);
 		if (tutor) return tutor;
+		const clinic = await runClinicTool(name, rawInput, ctx);
+		if (clinic) return clinic;
 		switch (name) {
 			case "find_providers":
 				return await findProvidersTool(parse(FindProvidersInput), ctx);
