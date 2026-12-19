@@ -314,12 +314,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "exams",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "ask",
 		group: "education",
 		planned: "stretch",
 		title: "WAEC and JAMB practice",
-		description: "Practice questions for WAEC and JAMB.",
+		description:
+			"Practice questions written for KwaraOne in English, Mathematics, Biology, Chemistry and Economics, each with the answer and a short explanation. Not official WAEC or JAMB questions and not past papers. Call ask_guide with job exams and their words as topic.",
 		examples: [
 			"Give me JAMB maths practice questions",
 			"I wan practise WAEC English",
@@ -509,11 +510,12 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "gigs",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "work",
 		title: "Weekend gigs for students",
-		description: "Short weekend jobs for students.",
+		description:
+			"The weekend category of the job board: short daytime Saturday and Sunday work for students (tutoring, events, shop help). Call lookup with job gigs, their words as query and the area if they gave one.",
 		examples: ["Any weekend jobs for students?", "I be student, I need small work for Saturday", "Find me event usher gigs"],
 	},
 	{
@@ -647,12 +649,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "marketprices",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "farming",
 		title: "Produce prices by market",
-		description: "Farm produce prices at different markets, for sellers.",
-		examples: ["Which market pays best for yam?", "How much dem dey buy maize for Ipata?", "Compare cassava prices in Offa and Ilorin"],
+		description:
+			"The food prices data market by market: one item compared across Ilorin markets (Oja Oba, Ipata, Mandate, Oja Tuntun), or everything at one market. Call lookup with job marketprices, query = the item or their words, area = the market if they named one.",
+		examples: ["Compare yam prices across the markets", "Wetin dem dey sell for Ipata market and how much?", "Show me all the prices at Oja Oba"],
 	},
 	{
 		id: "inputs",

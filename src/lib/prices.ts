@@ -21,6 +21,8 @@ type PriceRow = {
 };
 
 export type PriceInput = { query: string; area?: string; unit?: string };
+/** job: which job is asking. 'marketprices' (produce prices by market) groups an item's prices market by market. */
+export type PriceOptions = { job?: "prices" | "marketprices" };
 export type PriceResult = { data: Record<string, unknown>; usedSample: boolean };
 
 /** Everyday names, in English, Pidgin and Yoruba, for each item as stored. */
@@ -72,8 +74,8 @@ export function toUnit(text: string | undefined): string | null {
 	return UNIT_NAMES.find(([re]) => re.test(t))?.[1] ?? null;
 }
 
-async function logDemand(text: string) {
-	const { error } = await createSupabaseAdminClient().from("demand").insert({ job: "prices", text: text.slice(0, 500) });
+async function logDemand(text: string, job = "prices") {
+	const { error } = await createSupabaseAdminClient().from("demand").insert({ job, text: text.slice(0, 500) });
 	if (error) console.error("prices: log demand failed", error.message);
 }
 
@@ -106,7 +108,37 @@ function shape(r: PriceRow) {
 	};
 }
 
-export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
+/** The same prices, one group per market (markets in name order, cheapest first inside each). */
+function byMarket(rows: PriceRow[]) {
+	const markets = [...new Set(rows.map((r) => r.area ?? "market not named"))].sort();
+	return markets.map((m) => ({
+		market: m,
+		...(rows.some((r) => (r.area ?? "market not named") === m && cityWide(r)) ? { citywide_or_state_figure: true } : {}),
+		prices: rows
+			.filter((r) => (r.area ?? "market not named") === m)
+			.sort((a, b) => a.title.localeCompare(b.title) || (a.price_min ?? 0) - (b.price_min ?? 0))
+			.map(shape),
+	}));
+}
+
+const MARKET_VIEW_WORDS = new Set(
+	`a an the all any every everything thing things item items food foods foodstuff foodstuffs produce goods price prices cost market markets oja
+how much many what which wetin be is are dey de dem them una you i we fit can do does sell selling sold buy for at in of on inside to from and
+show give me tell list today now there get see abeg please pls na o e full current`.split(/\s+/),
+);
+
+/** True when a question with no item we know still asks for some item ("indomie at Ipata"), so it is not a whole-market question. */
+function namesAnotherThing(query: string, area: { name: string; aliases?: string[] }): boolean {
+	let t = ` ${normalise(query)} `;
+	for (const label of [area.name, ...(area.aliases ?? [])]) t = t.replace(` ${normalise(label)} `, " ");
+	return t.split(" ").some((w) => w.length > 1 && !MARKET_VIEW_WORDS.has(w));
+}
+
+const BY_MARKET_RULES =
+	"Put (sample) after each sample price, and never call a sample price checked. Give no date beside a price: the say line carries the dates. End with the say line word for word, once. Never convert between units (derica, mudu, paint bucket, bag), never work out a price for another quantity, and don't say which market is cheapest or pays best unless the prices are for the same unit. These are prices at the market stalls; KwaraOne has no record of what traders pay farmers, so say that if they ask what a market pays.";
+
+export async function lookupPrice(input: PriceInput, options: PriceOptions = {}): Promise<PriceResult> {
+	const job = options.job ?? "prices";
 	const asked = [input.query, input.area].filter(Boolean).join(" at ");
 	const item = toItem(input.query) ?? toItem(`${input.query} ${input.unit ?? ""}`);
 	const unit = toUnit(input.unit) ?? toUnit(input.query);
@@ -121,8 +153,43 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 	const rows = (data ?? []) as PriceRow[];
 	const markets = [...new Set(rows.filter((r) => !cityWide(r)).map((r) => r.area).filter((m): m is string => Boolean(m)))];
 
+	// Per-market view: a market named and no item ("Wetin dem dey sell for Ipata?") gives everything at that market.
+	if (!item) {
+		const named = (await matchArea(input.area ?? "")) ?? (await matchArea(input.query));
+		const market = named ? (markets.find((m) => normalise(m) === normalise(named.name)) ?? null) : null;
+		if (market && !namesAnotherThing(input.query, named!)) {
+			const atMarket = rows.filter((r) => r.area === market);
+			return {
+				data: {
+					ok: true,
+					found: true,
+					view: "one market",
+					market,
+					by_market: byMarket(atMarket),
+					say: sayAll("price", atMarket),
+					other_markets_we_have: markets.filter((m) => m !== market),
+					message: `Everything KwaraOne has for ${market}. List each item with its price and unit as sold, one line each. ${BY_MARKET_RULES}`,
+				},
+				usedSample: atMarket.some((r) => r.is_sample),
+			};
+		}
+		// No item and no market we know, asked through produce prices by market: say which markets and items there are.
+		if (job === "marketprices" && !named && !input.area) {
+			return {
+				data: {
+					ok: true,
+					found: false,
+					markets_we_have: markets,
+					items_we_have: [...new Set(rows.map((r) => r.title))].sort(),
+					message: "No item or market named. Name the markets and a few of the items KwaraOne has, and ask which market or item they want. State no price.",
+				},
+				usedSample: false,
+			};
+		}
+	}
+
 	if (!item || !rows.some((r) => r.title === item)) {
-		await logDemand(asked);
+		await logDemand(asked, job);
 		return {
 			data: {
 				ok: true,
@@ -140,7 +207,7 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 		const area = await matchArea(input.area);
 		market = area && markets.some((m) => normalise(m) === normalise(area.name)) ? area.name : null;
 		if (!market) {
-			await logDemand(asked);
+			await logDemand(asked, job);
 			const elsewhere = rows.filter((r) => r.title === item).sort((a, b) => (a.price_min ?? 0) - (b.price_min ?? 0));
 			return {
 				data: {
@@ -161,6 +228,23 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 	const inUnit = unit ? forItem.filter((r) => r.unit === unit || (r.unit ?? "").includes(unit)) : forItem;
 	const shown = (inUnit.length ? inUnit : forItem).sort((a, b) => (a.price_min ?? 0) - (b.price_min ?? 0));
 	const unitMissing = Boolean(unit && !inUnit.length);
+
+	// Produce prices by market: the item's prices grouped market by market.
+	if (job === "marketprices" && !market) {
+		return {
+			data: {
+				ok: true,
+				found: true,
+				view: "one item, market by market",
+				item,
+				by_market: byMarket(shown),
+				say: sayAll("price", shown),
+				...(unitMissing ? { unit_note: `No ${item} price per ${unit}. The prices below are in the units they are sold in; don't convert them.` } : {}),
+				message: `${item} prices market by market. Give each market on its own line with its price and unit as sold (a market starting Ilorin or Kwara is a citywide or state figure: say so). ${BY_MARKET_RULES}`,
+			},
+			usedSample: shown.some((r) => r.is_sample),
+		};
+	}
 
 	return {
 		data: {
