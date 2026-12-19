@@ -310,10 +310,16 @@ export async function postClassified(job: string, raw: Fields, confirmed: boolea
 
 	// One post per confirmation: the model sometimes sends the same confirmed post twice in one
 	// turn (parallel tool calls), or again on the next turn.
-	const key = `${ctx.residentSession}|${job}|${summary}`;
+	return oncePerPost(`${ctx.residentSession}|${job}|${summary}`, () => insertListing(cfg, job, pub, area, price, phone, summary, where, ctx));
+}
+
+const inFlight = new Map<string, Promise<unknown>>();
+
+/** Runs `post` once for `key` at a time: a second identical call while the first is running gets its result. */
+export async function oncePerPost<T>(key: string, post: () => Promise<T>): Promise<T> {
 	const pending = inFlight.get(key);
-	if (pending) return pending;
-	const run = insertListing(cfg, job, pub, area, price, phone, summary, where, ctx);
+	if (pending) return pending as Promise<T>;
+	const run = post();
 	inFlight.set(key, run);
 	try {
 		return await run;
@@ -322,7 +328,19 @@ export async function postClassified(job: string, raw: Fields, confirmed: boolea
 	}
 }
 
-const inFlight = new Map<string, Promise<ClassifiedResult>>();
+/** True when this session posted the same listing (job, title, area and public fields) in the last 10 minutes. */
+export async function postedJustNow(job: string, title: string, area: string, attrs: object, session: string): Promise<boolean> {
+	const { data } = await createSupabaseAdminClient()
+		.from("listings")
+		.select("id, attrs, listing_private!inner(poster_session)")
+		.eq("job", job)
+		.eq("title", title)
+		.eq("area", area)
+		.eq("listing_private.poster_session", session)
+		.gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
+		.limit(5);
+	return (data ?? []).some((r) => JSON.stringify(r.attrs) === JSON.stringify(attrs));
+}
 
 async function insertListing(
 	cfg: Config,
@@ -338,16 +356,7 @@ async function insertListing(
 	const extra = cfg.reminder ? { say: cfg.reminder } : {};
 	const db = createSupabaseAdminClient();
 	const title = cap(pub[cfg.titleKey] ?? cfg.noun).slice(0, 120);
-	const { data: recent } = await db
-		.from("listings")
-		.select("id, attrs, listing_private!inner(poster_session)")
-		.eq("job", job)
-		.eq("title", title)
-		.eq("area", area.name)
-		.eq("listing_private.poster_session", ctx.residentSession)
-		.gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
-		.limit(5);
-	if ((recent ?? []).some((r) => JSON.stringify(r.attrs) === JSON.stringify(pub))) {
+	if (await postedJustNow(job, title, area.name, pub, ctx.residentSession)) {
 		return { data: { ok: true, posted: summary, already_posted: true, message: `Already posted a moment ago; don't post it again. Say it shows ${where}.`, ...extra }, usedSample: false };
 	}
 	const { data, error } = await db
