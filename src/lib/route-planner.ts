@@ -57,19 +57,20 @@ function step(leg: Leg, destination: string, mixed: boolean, yo: boolean, previo
 		: `Walk to ${destination} (${formatDistance(leg.metres)}).`;
 	const charter = leg.basis.includes("charter");
 	const price = range(leg.min, leg.max);
+	const via = leg.via ? yo ? ` kọjá ${leg.via}` : ` via ${leg.via}` : "";
 	if (yo) {
 		const vehicle = vehicles[leg.mode] + (previous?.mode === leg.mode ? " mìíràn" : "");
 		const action = charter ? `Ẹ yá ${vehicle} fúnra yín` : `Ẹ wọ ${vehicle}`;
 		const basis = leg.mode === "ride" ? ", a kò sọ irú ọkọ" : "";
 		const sample = mixed && leg.isSample ? "àpẹẹrẹ " : "";
-		return `${action} lọ sí ${destination} (${sample}${price.replace(" to ", " sí ")}${basis}).`;
+		return `${action}${via} lọ sí ${destination} (${sample}${price.replace(" to ", " sí ")}${basis}).`;
 	}
 	const verb = leg.mode === "ride" ? "Get" : charter ? "Charter" : "Take";
 	const article = previous?.mode === leg.mode ? "another" : leg.mode === "okada" ? "an" : "a";
 	const basis = leg.mode === "ride" ? "vehicle unspecified" : leg.basis;
 	const sample = mixed && leg.isSample ? "sample " : "";
 	const details = [sample + price, basis === "shared seat" ? "" : basis];
-	return `${verb} ${article} ${leg.mode} to ${destination} (${details.filter(Boolean).join(", ")}).`;
+	return `${verb} ${article} ${leg.mode} to ${destination}${via} (${details.filter(Boolean).join(", ")}).`;
 }
 
 function roads(yo: boolean) {
@@ -169,20 +170,30 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction")) ?? name;
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
 	const last = trip.legs.at(-1)!;
-	const confirm = trip.rides > 0 && last.mode === "walk" && input.confirmWalkFrom === last.from;
-	const steps = confirm
-		? [yo ? `Ẹ sọ̀ kalẹ̀ ní ${last.from}, kí ẹ sì fi ẹsẹ̀ rìn ${formatDistance(last.metres)} lọ sí ${to}.`
-			: `Get off at ${last.from} and walk ${formatDistance(last.metres)} to ${to}.`]
-		: trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]));
+	let steps = trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]));
+	if (trip.rides > 0 && last.mode === "walk" && input.confirmStop === last.from) {
+		steps = [yo ? `Ẹ sọ̀ kalẹ̀ ní ${last.from}, kí ẹ sì fi ẹsẹ̀ rìn ${formatDistance(last.metres)} lọ sí ${to}.`
+			: `Get off at ${last.from} and walk ${formatDistance(last.metres)} to ${to}.`];
+	} else if (last.via && input.confirmStop === last.via) {
+		steps = [yo ? `Ẹ bá ${vehicles[last.mode]} náà kọjá ${last.via} lọ sí ${to}.`
+			: `Stay in the same ${last.mode} past ${last.via} to ${to}.`];
+	}
 	const notes = sources(trip.legs, yo);
-	if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
+	let fallback = "";
+	if (last.via) {
+		const walk = roadIndex[[last.via, to, "walk"].join("|")]!;
+		const distance = formatDistance(walk[1]);
+		fallback = yo
+			? `Ẹ béèrè bóyá awakọ̀ yóò kọjá ${last.via} àti bóyá owó àfikún wà. Bí ọkọ bá parí ìrìn rẹ̀ ní ${last.via}, ẹ fi ẹsẹ̀ rìn ${distance}.`
+			: `Ask if the driver goes past ${last.via} and confirm any extra fare before boarding. If the ride ends at ${last.via}, walk ${distance}.`;
+	} else if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
 		notes.push(yo ? "Ẹ béèrè owó ọkọ kí ẹ tó wọ̀ ọ́." : "Confirm fares locally.");
 	}
 	if (trip.legs.some(l => l.mode === "keke" || l.mode === "okada" || l.mode === "ride")) {
 		notes.push((minutes === null ? yo ? "Fún ọ̀sán. " : "Daytime plan. " : "") + night);
 	} else if (minutes !== null && trip.rides) notes.push(yo ? "Ẹ rí i dájú pé tákísì wà kí ẹ tó gbéra." : "Check cab availability before leaving.");
 	const arrival = areas.find((a) => a.name === to);
-	if (arrival && !["Olunlade", "Geri Alimi", "Ilorin International Airport", "Kwara State Polytechnic"].includes(arrival.name) && steps.length < MAX_STEPS && trip.legs.at(-1)?.mode !== "walk") {
+	if (arrival && !last.via && !["Olunlade", "Geri Alimi", "Ilorin International Airport", "Kwara State Polytechnic"].includes(arrival.name) && steps.length < MAX_STEPS && last.mode !== "walk") {
 		const name = landmarksNear(arrival, places, 1, from)[0];
 		const place = places.find((p) => p.name === name);
 		if (place && metres(arrival, place) <= 300) {
@@ -197,6 +208,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const reply = [
 		`${from} → ${to}`, partial, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
+		fallback,
 		yo ? `${YORUBA_TOTAL} ${total.replace(" to ", " sí ")} · nǹkan bí ìṣẹ́jú ${trip.minutes}.` : `Total fare ${total} · about ${trip.minutes} min.`,
 		`/map?trip=${roadVersion}-${trip.legs.map(mapId).join(".")}`,
 		...notes,

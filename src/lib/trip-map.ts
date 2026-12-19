@@ -7,6 +7,7 @@ export type Coordinate = [number, number];
 export type RoadPath = {
 	from: string;
 	to: string;
+	via?: string;
 	mode: "cab" | "keke" | "okada" | "walk" | "ride";
 	metres: number;
 	minutes: number;
@@ -15,7 +16,7 @@ export type RoadPath = {
 };
 export type NetworkData = {
 	timestamp: string; version: string; coords: Coordinate[]; paths: RoadPath[];
-	baseVersion?: string; baseCount?: number;
+	previousVersions?: Record<string, number>;
 };
 export type MapLeg = RoadPath & { points: Coordinate[]; fare?: ReturnType<typeof sampleFare> };
 
@@ -27,7 +28,7 @@ export function mapId(leg: { id: number; mode: RoadPath["mode"]; isSample: boole
 export function mapLegs(token: string, network: NetworkData): MapLeg[] | null {
 	if (!tripToken.test(token)) return null;
 	const [version, ids] = token.split("-");
-	const limit = version === network.version ? network.paths.length : version === network.baseVersion ? network.baseCount : 0;
+	const limit = version === network.version ? network.paths.length : network.previousVersions?.[version!];
 	if (!limit) return null;
 	const legs: MapLeg[] = [];
 	for (const id of ids!.split(".")) {
