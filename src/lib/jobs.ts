@@ -195,16 +195,17 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "offices",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "civic",
 		planned: "stretch",
-		title: "Find a government office",
-		description: "Find a government office, its hours and what to bring, plus emergency numbers.",
+		title: "Government offices and emergency numbers",
+		description:
+			"Find a government office in Ilorin (land, tax, passport, road safety, police, courts, NYSC, JAMB and more) from OpenStreetMap, with the how-to guide where one exists, plus the official emergency number 112. No office phone numbers or hours.",
 		examples: [
-			"Where is the NIMC office in Ilorin?",
-			"Which number I go call for fire emergency?",
-			"What time does the FRSC office open?",
+			"Where I go do my NIN for Ilorin?",
+			"Fire service number",
+			"Which office handle land matter?",
 		],
 	},
 	{

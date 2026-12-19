@@ -25,6 +25,7 @@
 		"reps:sql": "node --no-warnings scripts/reps-sql.ts > supabase/seed/reps.sql",
 		"farmtips:sql": "node --no-warnings scripts/farmtips-sql.ts > supabase/seed/farmtips.sql",
 		"areas:sql": "node --no-warnings scripts/areas-sql.ts > supabase/seed/areas.sql",
+		"offices:sql": "node --no-warnings scripts/offices-sql.ts > supabase/seed/govoffices.sql",
 		"demo:reset": "node --no-warnings --env-file=.env.local scripts/reset-demo.ts"
 	},
 	"dependencies": {
