@@ -216,7 +216,7 @@ function UpdateRow({ event, latest, detailed }: { event: ReportEvent; latest: bo
 	const stamp = when(event.created_at);
 	return (
 		<li id={latest ? "latest-update" : undefined} className="message-in group relative scroll-mt-4 pb-4 pl-9 last:pb-0">
-			<span aria-hidden className="absolute top-5 bottom-0 left-[11px] w-0.5 bg-accent group-last:hidden" />
+			<span aria-hidden className="thread-v absolute top-6 bottom-0 left-2 group-last:hidden" />
 			<span
 				aria-hidden
 				className={`absolute top-0 left-0 grid size-6 place-items-center rounded-full text-white ${dispute ? "bg-danger" : "bg-accent"} ${latest && !dispute ? "ring-4 ring-accent-soft" : ""}`}

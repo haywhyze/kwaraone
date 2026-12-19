@@ -56,9 +56,11 @@
 	--color-surface: #ffffff;
 	--color-sunken: #EDF2EE;
 	--color-line: #D9E4DD;
-	--color-ink: #08282A;
-	--color-ink-2: #344F4B;
-	--color-ink-3: #526964;
+	--color-ink: #0F2A36;
+	--color-ink-2: #3F5660;
+	--color-ink-3: #5A6F77;
+	/* The gold strand of the thread (see .thread-v). Never used for text. */
+	--color-thread: #B8975A;
 
 	--color-accent: #08694C;
 	--color-accent-strong: #055740;
@@ -131,18 +133,19 @@
  */
 html[data-theme="dark"] {
 	color-scheme: dark;
-	--color-paper: #0B1716;
-	--color-surface: #132422;
-	--color-white: #132422;
-	--color-sunken: #1B312E;
-	--color-line: #2B4541;
-	--color-ink: #E8F0EB;
-	--color-ink-2: #BACBC4;
-	--color-ink-3: #90A49D;
+	--color-paper: #0B1A22;
+	--color-surface: #12252F;
+	--color-white: #12252F;
+	--color-sunken: #193240;
+	--color-line: #26404C;
+	--color-ink: #E8F0EE;
+	--color-ink-2: #B5C6C8;
+	--color-ink-3: #8DA2A6;
+	--color-thread: #D9BF7A;
 
 	--color-accent: #7DD9B0;
 	--color-accent-strong: #A5E9C9;
-	--color-accent-soft: #173A30;
+	--color-accent-soft: #173A36;
 	--color-accent-line: #2F6B56;
 
 	--color-sample: oklch(0.34 0.06 80);
@@ -186,18 +189,39 @@ html[data-theme="dark"] dialog::backdrop {
 /* Halima at her sewing table, from The next rain. Keep the subject in frame
    as the wide cover becomes a compact invitation on a phone. */
 .welcome-art {
-	background: linear-gradient(90deg, #08282a 0%, #08282ae6 21%, transparent 62%),
-		url("/halima.webp") right 34% / 89% auto no-repeat, #08282a;
+	background: linear-gradient(100deg, #0C7C5B 0%, #0A5A50e6 24%, transparent 64%),
+		url("/halima.webp") right 34% / 89% auto no-repeat, #0A4F4A;
 }
 @media (width < 40rem) {
 	.welcome-art {
 		background-size: cover, auto 100%;
 		background-position: center, right -1.25rem top;
-		background-image: linear-gradient(90deg, #08282a 0%, #08282ad9 32%, transparent 67%), url("/halima.webp");
+		background-image: linear-gradient(100deg, #0C7C5B 0%, #0A5A50d9 34%, transparent 68%), url("/halima.webp");
 	}
 }
 
+/*
+ * Woven. The one gradient (jade into indigo, like dusk) is for the welcome card and a report's
+ * card; on the report card narrow aso-oke bands show at the right edge. The thread joins the
+ * steps of a report: a gold strand and a jade strand twisted together.
+ */
+.dusk {
+	background: linear-gradient(100deg, #0B6B55 30%, #0B6B5500 96%),
+		repeating-linear-gradient(90deg, #D9BF7A66 0 1px, transparent 1px 9px, #9AE7C333 9px 12px, transparent 12px 23px),
+		linear-gradient(155deg, #0C7C5B 0%, #0A5A50 42%, #0F2A36 100%);
+	color: var(--color-cream);
+}
+.thread-v {
+	width: 8px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' fill='none' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 0Q7.6 4 4 8T4 16' stroke='%23B8975A'/%3E%3Cpath d='M4 0Q.4 4 4 8T4 16' stroke='%2308694C'/%3E%3C/svg%3E") center top / 8px 16px repeat-y;
+}
+html[data-theme="dark"] .thread-v {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' fill='none' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 0Q7.6 4 4 8T4 16' stroke='%23D9BF7A'/%3E%3Cpath d='M4 0Q.4 4 4 8T4 16' stroke='%237DD9B0'/%3E%3C/svg%3E");
+}
+
 @media (prefers-reduced-motion: no-preference) {
+	a, button { transition: background-color 150ms ease-out, color 150ms ease-out; }
+	button:enabled:active, a[class*="rounded"]:active { transform: scale(0.98); }
 	.message-in { animation: appear 220ms cubic-bezier(.25, 1, .5, 1); }
 	@keyframes appear {
 		from { opacity: 0; transform: translateY(6px); }
@@ -237,7 +261,7 @@ html[data-theme="dark"] .leaflet-tile-pane {
 	filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.7);
 }
 html[data-theme="dark"] .leaflet-container .leaflet-control-attribution {
-	background: #132422cc;
+	background: #12252Fcc;
 	color: var(--color-ink-3);
 }
 body .leaflet-popup-content-wrapper {

@@ -14,6 +14,7 @@ import { Answer } from "@/components/answer";
 import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 import { InboxBell } from "@/components/inbox";
+import { TabBar } from "@/components/tab-bar";
 import { ChatBar, ChatsSheet, LongChatNotice, RecentChats, ServicesSheet, useThreads } from "@/components/chat-nav";
 import { SUGGEST_NEW_AT, carryOver, codesIn, saveThread, visibleCount, type Thread } from "@/lib/chat-store";
 
@@ -277,10 +278,10 @@ export default function Home() {
 	}
 
 	return (
-		<div ref={chatRef} className={welcome ? "min-h-dvh bg-paper" : "fixed inset-x-0 top-0 flex h-dvh flex-col overflow-clip bg-paper"}>
+		<div ref={chatRef} className={welcome ? "min-h-dvh bg-paper pb-24" : "fixed inset-x-0 top-0 flex h-dvh flex-col overflow-clip bg-paper"}>
 			<AppHeader subtitle={<span className="text-xs whitespace-nowrap text-ink-3">{yoruba ? "Yorùbá" : "English or Pidgin"}</span>}>
-				<HeaderLink href="/map" icon="map">Map</HeaderLink>
-				<HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>
+				{!welcome && <HeaderLink href="/map" icon="map">Map</HeaderLink>}
+				{!welcome && <HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>}
 				<InboxBell />
 				<ManageLink />
 			</AppHeader>
@@ -325,11 +326,12 @@ export default function Home() {
 											{m.reportCode && (
 												<Link
 													href={`/r/${m.reportCode}`}
-													className="mt-3 flex min-h-16 items-center gap-3 rounded-control border-l-4 border-accent bg-accent-soft px-3 py-2 text-accent-strong hover:bg-sunken"
+													className="dusk mt-3 flex min-h-20 items-center gap-3 rounded-control px-4 py-3"
 												>
 													<span className="flex-1">
-														<strong className="block text-lg tabular-nums">{m.reportCode}</strong>
-														<span className="block text-sm font-semibold">Track report</span>
+														<span className="block text-sm text-cream/80">Report filed</span>
+														<strong className="block font-display text-2xl font-medium tracking-tight tabular-nums">{m.reportCode}</strong>
+														<span className="block text-sm font-semibold text-mint">Track report</span>
 														{m.attachment && (
 															<span className="mt-1 block text-sm">
 																{m.attachment.error ? "Evidence didn’t upload. Add it on the report page." : "Evidence added"}
@@ -573,6 +575,7 @@ export default function Home() {
 					/>
 				</div>
 			)}
+			{welcome && <TabBar current="chat" />}
 			<ServicesSheet open={sheet === "services"} onClose={() => setSheet(null)} onPick={pickService} />
 			<ChatsSheet open={sheet === "chats"} onClose={() => setSheet(null)} threads={threads} onOpen={openThread} onNew={() => newChat()} disabled={blocked} />
 		</div>
