@@ -120,15 +120,14 @@ function clarify(end: ReturnType<typeof endpoint>, side: string, graph: Map<stri
 	return plain(`${reason} Which landmark or junction is closest to it?`, true);
 }
 
-function step(leg: Leg, destination: string, mixed: boolean): string {
-	const length = formatDistance(leg.metres);
-	if (leg.mode === "walk") return `Walk to ${destination} (${length}, about ${leg.minutes} min).`;
-	const action = leg.mode === "ride" ? "Get a ride" : leg.mode === "okada" ? "Take an okada"
-		: leg.basis.includes("charter") ? `Charter a ${leg.mode}` : `Take a ${leg.mode}`;
+function step(leg: Leg, destination: string, mixed: boolean, previous?: Leg): string {
+	if (leg.mode === "walk") return `Walk to ${destination} (${formatDistance(leg.metres)}).`;
+	const verb = leg.mode === "ride" ? "Get" : leg.basis.includes("charter") ? "Charter" : "Take";
+	const article = previous?.mode === leg.mode ? "another" : leg.mode === "okada" ? "an" : "a";
 	const basis = leg.mode === "ride" ? "vehicle unspecified" : leg.basis;
 	const sample = mixed && leg.isSample ? "sample " : "";
-	const details = [sample + range(leg.min, leg.max), basis === "shared seat" ? "" : basis, length, `about ${leg.minutes} min`];
-	return `${action} to ${destination} (${details.filter(Boolean).join(", ")}).`;
+	const details = [sample + range(leg.min, leg.max), basis === "shared seat" ? "" : basis];
+	return `${verb} ${article} ${leg.mode} to ${destination} (${details.filter(Boolean).join(", ")}).`;
 }
 
 function sources(legs: Leg[]): string[] {
@@ -188,7 +187,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 
 	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction")) ?? name;
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
-	const steps = trip.legs.map((leg) => step(leg, display(leg.to), hasPublishedFare));
+	const steps = trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, trip.legs[i - 1]));
 	const notes = sources(trip.legs);
 	if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
 		notes.push("Confirm fares locally.");
@@ -208,13 +207,13 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 			}
 		}
 	}
-	const total = hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
+	const total = trip.rides === 0 ? "₦0" : hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
 	const reply = [
 		`${from} → ${to}`, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
+		`Total fare ${total} · about ${trip.minutes} min.`,
 		`/map?trip=${roadVersion}-${trip.legs.map(mapId).join(".")}`,
 		...notes,
-		`Total fare ${total} · ${formatDistance(trip.metres)} · ${trip.minutes} min.`,
 		FEEDBACK_QUESTION,
 	].filter(Boolean).join("\n");
 	// Even when all fares are published, the trip times are samples.

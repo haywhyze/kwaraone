@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import type { Area } from "../src/lib/areas.ts";
 import type { Place } from "../src/lib/places.ts";
 import type { FareRow } from "../src/lib/transit.ts";
+import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
 const { planRoute, routeFeedback, clarifiedTrip } = await import("../src/lib/route-planner.ts");
@@ -29,9 +30,10 @@ function check(ok: unknown, message: string) {
 	if (!ok) throw new Error(message);
 }
 
+const network: NetworkData = JSON.parse(readFileSync(new URL("../public/ilorin-trips.json", import.meta.url), "utf8"));
 const cases: [string, string[], string | null][] = [
-	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction (₦400 to ₦450, 3.2 km"], "₦400 to ₦450"],
-	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "15.1 km"], "₦1,100 to ₦1,200"],
+	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction (₦400 to ₦450)."], "₦400 to ₦450"],
+	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "about 52 min."], "₦1,100 to ₦1,200"],
 	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦250"],
 	["How much is keke from Post Office to Unity?", ["Take a keke to Unity Junction", "2026-12-19", "Coca-Cola Junction"], "₦150 to ₦200"],
 	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦400 to ₦450"],
@@ -39,17 +41,18 @@ const cases: [string, string[], string | null][] = [
 	["Olunlade to Offa Garage", ["vehicle unspecified", "Daily Trust, 2025-12-29"], "₦200 to ₦250"],
 	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦300"], "₦650 to ₦750"],
 	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a cab"], "₦350 to ₦400"],
-	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction", "2. Take a keke to Offa Garage", "3. Take a keke to Gaa Akanbi Junction"], "₦600 to ₦700"],
+	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction (535 m).", "2. Take a keke to Offa Garage", "3. Take another keke to Gaa Akanbi Junction", "about 36 min."], "₦600 to ₦700"],
 	["How I go reach Atlantis from Tanke?", ["destination", "landmark"], null],
 	["Mystery Lane near Oja Oba to Sango", ["starting point", "Ilorin Central Mosque"], null],
-	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Tipper Garage (₦500 to ₦600, 4.9 km"], "₦500 to ₦600"],
+	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Tipper Garage (₦500 to ₦600)."], "₦500 to ₦600"],
 	["How much to charter a cab from Offa Garage to Tipper Garage?", ["Charter a cab", "whole vehicle"], "₦2,000 to ₦2,200"],
 	["Offa Garage to Tipper Garage by chattered keke", ["Charter a keke", "whole vehicle"], "₦1,000 to ₦1,100"],
 	["Abeg, bike from Offa Garage to Tipper Garage na how much?", ["Take an okada", "whole vehicle"], "₦700 to ₦800"],
-	["Keke from Offa Garage to Tipper Garage", ["Take a keke to Tipper Garage (₦350 to ₦400, 4.9 km"], "₦350 to ₦400"],
+	["Keke from Offa Garage to Tipper Garage", ["Take a keke to Tipper Garage (₦350 to ₦400)."], "₦350 to ₦400"],
 	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab"], "₦700 to ₦800"],
-	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150, 694 m"], "₦100 to ₦150"],
-	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400, 5.4 km, about 19 min).", "2. Take a keke to Ipata (₦200 to ₦250, 2.0 km, about 9 min).", "Total fare ₦600 to ₦700 · 7.4 km · 28 min."], "₦600 to ₦700"],
+	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150)."], "₦100 to ₦150"],
+	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400).", "2. Take another keke to Ipata (₦200 to ₦250).", "Total fare ₦600 to ₦700 · about 28 min."], "₦600 to ₦700"],
+	["Walk from Post Office to Tanke", ["Walk to Tanke Junction (3.2 km).", "about 43 min."], "₦0"],
 ];
 
 for (const [query, phrases, total] of cases) {
@@ -59,8 +62,17 @@ for (const [query, phrases, total] of cases) {
 	for (const phrase of phrases) check(reply.includes(phrase), `Expected "${phrase}" for ${detail}`);
 	if (total) {
 		check(!/shared seat|\(rounded\)|each extra km|20% less/i.test(reply), detail);
-		check(!missing && steps > 0 && steps <= 4 && /about \d+ min/.test(reply), detail);
-		check(reply.includes(`Total fare ${total}`) && reply.endsWith("Did I get this right?"), detail);
+		check(!missing && steps > 0 && steps <= 4 && reply.endsWith("Did I get this right?"), detail);
+		const token = reply.match(/^\/map\?trip=(\S+)$/m)?.[1];
+		const legs = token && mapLegs(token, network);
+		if (!legs) throw new Error(detail);
+		check(legs.every(l => l.metres > 0 && l.minutes > 0), detail);
+		const minutes = legs.reduce((sum, l) => sum + l.minutes, 0);
+		check(reply.includes(`Total fare ${total} · about ${minutes} min.`), detail);
+		check(reply.match(/\d+ min\b/g)?.length === 1, detail);
+		const distances = reply.match(/\d+(?:\.\d+)? k?m\b/g) ?? [];
+		const walks = legs.filter(l => l.mode === "walk").map(l => formatDistance(l.metres));
+		check(distances.join() === walks.join(), detail);
 		check(usedSample && /sample/i.test(reply) && reply.includes("2026-12-19"), detail);
 	} else {
 		check(missing && !usedSample && steps === 0 && !reply.includes("₦") && reply.split("?").length === 2, detail);
@@ -118,9 +130,9 @@ const mapped = (query: string, phrase: string) => {
 	check(result.reply.includes(phrase) && result.reply.includes("/map?trip=") && result.reply.includes("OpenStreetMap"), query + "\n" + result.reply);
 	return result.reply;
 };
-mapped("Cab from Post Office to Tanke", "3.2 km");
+mapped("Cab from Post Office to Tanke", "about 13 min.");
 mapped("Walk from Post Office to Tanke", "Walk to Tanke Junction");
-mapped("Keke from Post Office to Tanke at 6am", "6.3 km");
+mapped("Keke from Post Office to Tanke at 6am", "about 21 min.");
 mapped("Post Office to Tanke tonight", "Take a cab");
 mapped("How I go reach Tanke from Post Office at 9 pm?", "Take a cab");
 mapped("GRA to Post Office by okada", "No okada on Ahmadu Bello Way");
