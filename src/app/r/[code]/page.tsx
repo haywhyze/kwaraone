@@ -40,6 +40,7 @@ export default function ReportPage() {
 	const { code } = useParams<{ code: string }>();
 	const [page, setPage] = useState<Page | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	const [showAll, setShowAll] = useState(false);
 
 	// Pings and polling can overlap: only the newest request may update the page.
 	const latest = useRef(0);
@@ -69,6 +70,12 @@ export default function ReportPage() {
 		{ label: STATUS.fixed, note: day(r.fixed_at) },
 	];
 	const current = r.status === "fixed" ? 2 : r.status === "new" ? 0 : 1;
+
+	// When many residents report the same problem the log repeats itself: a "Merged" line and a
+	// reply to that resident each time. Show the latest merge only, with the full log one tap away.
+	const lastMerge = page.events.reduce((last, e, i) => (e.kind === "merged" ? i : last), -1);
+	const brief = page.events.filter((e, i) => (e.kind === "merged" ? i === lastMerge : !(e.kind === "replied" && page.events[i - 1]?.kind === "merged")));
+	const events = showAll ? page.events : brief;
 	return (
 		<div className="min-h-dvh bg-paper">
 			<AppHeader>
@@ -124,12 +131,22 @@ export default function ReportPage() {
 				<Card className="mt-2 px-4 py-4">
 					{page.events.length === 0 && <p className="text-base text-ink-3">Nothing logged yet.</p>}
 					<Timeline>
-						{page.events.map((e, i) => (
+						{events.map((e, i) => (
 							<TimelineItem key={i} tone={e.kind === "merged" ? "sample" : "accent"} meta={`${WHO[e.actor]} · ${when(e.created_at)}`}>
 								<span className="font-semibold">{KIND[e.kind] ?? e.kind}.</span> {e.text}
 							</TimelineItem>
 						))}
 					</Timeline>
+					{brief.length < page.events.length && (
+						<button
+							type="button"
+							onClick={() => setShowAll(!showAll)}
+							aria-expanded={showAll}
+							className="mt-4 flex h-11 w-full items-center justify-center rounded-control bg-sunken text-base font-medium text-ink active:bg-line"
+						>
+							{showAll ? "Show fewer" : `Show all ${page.events.length} entries`}
+						</button>
+					)}
 				</Card>
 				<Link href="/" className="mt-3 inline-flex min-h-11 items-center text-base text-accent-strong underline underline-offset-2">
 					Report another problem
