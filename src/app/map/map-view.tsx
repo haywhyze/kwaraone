@@ -2,6 +2,8 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { TripMap } from "./trip-map";
 import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { JOBS, getJob } from "@/lib/jobs";
@@ -84,6 +86,11 @@ function formatDate(pin: Pin): string {
 }
 
 export default function MapView() {
+	const token = useSearchParams().get("trip");
+	return token !== null ? <TripMap key={token} token={token} /> : <PinsMap />;
+}
+
+function PinsMap() {
 	const [pins, setPins] = useState<Pin[]>([]);
 	const [filter, setFilter] = useState<string | null>(null);
 	const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -171,7 +178,8 @@ export default function MapView() {
 		return JOBS.filter((j) => present.has(j.id)).map((j) => j.id).concat([...present].filter((id) => !getJob(id)));
 	}, [pins]);
 
-	const activeFilter = filter && jobs.includes(filter) ? filter : null;
+	const junctions = filter === "junctions";
+	const activeFilter = junctions || (filter && jobs.includes(filter)) ? filter : null;
 	const shown = activeFilter ? pins.filter((p) => p.job === activeFilter) : pins;
 	const placed = useMemo(() => spread(shown, zoom), [shown, zoom]);
 
@@ -179,6 +187,7 @@ export default function MapView() {
 		<div className="relative flex min-h-0 flex-1 flex-col">
 			<div className="z-[1000] flex gap-2 overflow-x-auto border-b border-line bg-surface px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="toolbar" aria-label="Filter by job">
 				<Chip label="All" count={pins.length} active={!activeFilter} onClick={() => setFilter(null)} />
+				<Chip label="Junctions" active={junctions} colour="#2156b0" onClick={() => setFilter(junctions ? null : "junctions")} />
 				{jobs.map((id) => (
 					<Chip
 						key={id}
@@ -198,7 +207,7 @@ export default function MapView() {
 						url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 						maxZoom={19}
 					/>
-					<FitToFilter filter={activeFilter} pins={shown} />
+					{junctions ? <Junctions zoom={zoom} /> : <FitToFilter filter={activeFilter} pins={shown} />}
 					<ZoomWatch onZoom={setZoom} />
 					{placed.map(({ pin, at, from }) =>
 						from ? <Polyline key={`line-${pin.id}`} positions={[from, at]} pathOptions={{ color: INK, weight: 1, opacity: 0.4 }} interactive={false} /> : null,
@@ -243,7 +252,7 @@ export default function MapView() {
 					))}
 				</MapContainer>
 
-				<div className="pointer-events-none absolute top-3 right-3 left-14 z-[1000] flex flex-col items-end gap-2">
+				{!junctions && <div className="pointer-events-none absolute top-3 right-3 left-14 z-[1000] flex flex-col items-end gap-2">
 					<span className="flex items-center gap-1.5 rounded-control bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-2 shadow-float">
 						<span aria-hidden className={`h-2 w-2 rounded-full ${live ? "bg-accent" : "bg-ink-3"}`} />
 						{live ? "Live" : "Connecting…"}
@@ -260,13 +269,13 @@ export default function MapView() {
 					{status === "error" && (
 						<span className="rounded-control bg-danger-soft px-3 py-2.5 text-base text-danger shadow-float" role="alert">Couldn&apos;t load pins. Check your connection and reload.</span>
 					)}
-				</div>
+				</div>}
 			</div>
 		</div>
 	);
 }
 
-function Chip({ label, count, active, colour, onClick }: { label: string; count: number; active: boolean; colour?: string; onClick: () => void }) {
+function Chip({ label, count, active, colour, onClick }: { label: string; count?: number; active: boolean; colour?: string; onClick: () => void }) {
 	return (
 		<button
 			type="button"
@@ -278,7 +287,7 @@ function Chip({ label, count, active, colour, onClick }: { label: string; count:
 		>
 			{colour && <span aria-hidden className="h-2.5 w-2.5 rounded-full ring-1 ring-white" style={{ background: colour }} />}
 			{label}
-			<span className={`font-normal tabular-nums ${active ? "text-white/75" : "text-ink-3"}`}>{count}</span>
+			{count != null && <span className={`font-normal tabular-nums ${active ? "text-white/75" : "text-ink-3"}`}>{count}</span>}
 		</button>
 	);
 }
@@ -310,4 +319,71 @@ function ZoomWatch({ onZoom }: { onZoom: (zoom: number) => void }) {
 	const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
 	useEffect(() => onZoom(map.getZoom()), [map, onZoom]);
 	return null;
+}
+
+type JunctionData = {
+	timestamp: string;
+	pins: [number, number, number, string | null, string][];
+	stops: [string, number, number][];
+	restricted: [number, number][][];
+};
+
+function Junctions({ zoom }: { zoom: number }) {
+	const [data, setData] = useState<JunctionData | null>();
+	const map = useMap();
+	useEffect(() => {
+		map.setView(ILORIN, 13);
+		const controller = new AbortController();
+		fetch("/ilorin-junctions.json", { signal: controller.signal })
+			.then(response => response.json())
+			.then(result => { if (!controller.signal.aborted) setData(result as JunctionData); })
+			.catch(() => { if (!controller.signal.aborted) setData(null); });
+		return () => controller.abort();
+	}, [map]);
+	return (
+		<>
+			<div className="pointer-events-none absolute top-3 right-3 z-[1000] max-w-[72%] rounded-control bg-surface px-3 py-2 text-sm text-ink-2 shadow-float" role="status">
+				{data === null ? "Couldn’t load junctions. Try again." : !data ? "Loading junctions…" : (
+					<>
+						<strong>{data.pins.length} junction points · {data.stops.length} stops</strong>
+						<br />Tap a dot for its name or chat code.
+						<br /><span className="font-semibold text-danger">Red line · no keke or okada</span>
+					</>
+				)}
+			</div>
+			{data && <Polyline positions={data.restricted} pathOptions={{ color: "#b52c26", weight: 6, lineCap: "round" }}>
+				<Popup>
+					<div className="max-w-52 pr-4 text-sm">
+						<strong>Ahmadu Bello Way</strong>
+						<br />Keke and okada cannot use or cross this road.
+						<br /><a href="https://www.kwaramoc.com.ng/2025/04/kwartma-outlines-alternative-routes-as.html" target="_blank" rel="noopener noreferrer" className="underline">KWARTMA, 5 Apr 2025</a>
+					</div>
+				</Popup>
+			</Polyline>}
+			{data?.pins.map(([id, lat, lng, label, roads]) => (
+				<CircleMarker key={id} center={[lat, lng]} radius={zoom < 14 ? 4 : 8}
+					pathOptions={{ color: "#fff", weight: 1, fillOpacity: 0.9, fillColor: label ? "#2156b0" : "#636b65" }}>
+					<Popup>
+						<div className="max-w-52 pr-4 text-sm">
+							<strong>{roads || label || "Motorway junction"}</strong>
+							<br />{label ? <>Use <b className="select-all">{label}</b> in chat.</> : "Motorway point. No boarding directions."}
+							<br />© OpenStreetMap contributors, {data.timestamp.slice(0, 10)}
+						</div>
+					</Popup>
+				</CircleMarker>
+			))}
+			{data?.stops.map(([name, lat, lng]) => (
+				<CircleMarker key={name} center={[lat, lng]} radius={zoom < 14 ? 7 : 10}
+					pathOptions={{ color: "#fff", weight: 2, fillOpacity: 1, fillColor: "#08714e" }}>
+					<Tooltip>{name}</Tooltip>
+					<Popup>
+						<div className="max-w-52 pr-4 text-sm">
+							<strong className="select-all">{name}</strong><br />Approximate boarding point <SampleTag />
+							<br />KwaraOne and OpenStreetMap, {data.timestamp.slice(0, 10)}
+						</div>
+					</Popup>
+				</CircleMarker>
+			))}
+		</>
+	);
 }

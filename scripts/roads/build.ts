@@ -1,0 +1,197 @@
+// Compile actual directed paths once, off the Workers request path.
+// pnpm roads:build or pnpm roads:test (recompute and compare every path).
+import { readFileSync, writeFileSync } from "node:fs";
+import { readNetwork, search, distance, speed, viaBello, type Mode, type Vertex } from "./network.ts";
+import { createHash } from "node:crypto";
+import { sampleCorridors } from "../../src/lib/sample-corridors.ts";
+import { stops } from "./stops.ts";
+
+const { nodes, circles, timestamp, ways } = readNetwork();
+const { fares, points, core } = stops();
+const check = process.argv.includes("--check");
+const vertices = [...nodes.values()];
+function connected(mode: Mode) {
+	function visit(inbound: boolean) {
+		const seen = new Set([nodes.get(2139320331)!]); // Unity
+		for (const v of seen) for (const e of v.edges) {
+			if (seen.has(e.to)) continue;
+			const allowed = inbound ? speed(e.to, { ...e, reverse: !e.reverse, to: v }, mode) : speed(v, e, mode);
+			if (allowed) seen.add(e.to);
+		}
+		return seen;
+	}
+	const out = visit(false);
+	const back = visit(true);
+	return new Set(vertices.filter(v => out.has(v) && back.has(v)));
+}
+
+const motor = connected("bus");
+const keke = connected("keke");
+const okada = connected("okada");
+const anchors = new Map<string, Vertex>();
+const aliases: Record<string, string[]> = {};
+const labels = new Map<Vertex, string>();
+function addStop(name: string, anchor: Vertex, spellings: string[]) {
+	const other = labels.get(anchor);
+	if (other) {
+		aliases[other]!.push(name, ...spellings);
+		return;
+	}
+	labels.set(anchor, name);
+	anchors.set(name, anchor);
+	aliases[name] = spellings;
+}
+for (const [name, point] of points) {
+	let near = Infinity;
+	let chosen: Vertex | undefined;
+	const needsBike = fares.some(f => f.mode === "okada" && (f.from === name || f.to === name));
+	for (const v of motor) {
+		if (Math.abs(point.lat - v.lat) > 0.009) continue;
+		if (core.has(name) && (!keke.has(v) || (needsBike && !okada.has(v)))) continue;
+		const d = distance(point, v);
+		if (d < near) { near = d; chosen = v; }
+	}
+	// A university polygon centre is not a bus stop. Use the nearest connected
+	// campus road and tell users the map shows approximate boarding points.
+	if (!chosen || near > (name === "University of Ilorin" ? 850 : 220)) throw Error("No boarding point: " + name);
+	addStop(name, chosen, point.aliases);
+}
+const named = new Map(anchors);
+const major = vertices.filter(v => v.major.size >= 3 && v.lat >= 8.38 && v.lat <= 8.61 && v.lng >= 4.43 && v.lng <= 4.73);
+const junctions = new Set(major);
+for (const circle of circles) {
+	if (circle.some(id => junctions.has(nodes.get(id)!))) continue;
+	const id = circle.find(id => motor.has(nodes.get(id)!)) ?? circle[0]!;
+	junctions.add(nodes.get(id)!);
+}
+const junctionIds: Record<string, string> = {};
+for (const v of junctions) {
+	// Keep divided carriageways distinct. Don't guess an everyday name for
+	// unnamed forks. The map exposes their OSM node code for exact lookup.
+	const code = "J" + v.id;
+	if (!motor.has(v) || v.edges.every(e => e.road.tags.highway?.startsWith("motorway"))) continue;
+
+	const existing = labels.get(v);
+	if (!existing) addStop(code, v, []);
+	junctionIds[code] = existing ?? code;
+}
+
+type Path = NonNullable<ReturnType<ReturnType<typeof search>>>;
+type Request = { from: string; to: string; mode: Mode };
+const services: (Request & { path: Path })[] = [];
+const requests: Request[] = [];
+function both(from: string, to: string, mode: Mode) {
+	requests.push({ from, to, mode }, { from: to, to: from, mode });
+}
+for (const f of fares) {
+	if (f.via) {
+		if (f.via !== "Ahmadu Bello Way" || f.from !== "Post Office" || f.to !== "GRA") throw Error("Review new via road");
+		if (f.mode === "bus") {
+			const post = anchors.get(f.from)!, gra = anchors.get(f.to)!;
+			services.push({ from: f.from, to: f.to, mode: "bus", path: viaBello(post, gra, nodes.get(2296178351)!) },
+				{ from: f.to, to: f.from, mode: "bus", path: viaBello(gra, post, nodes.get(5579984202)!) });
+		}
+		continue;
+	}
+	both(f.from!, f.to!, f.mode as Mode);
+}
+for (const [from, to, mode] of sampleCorridors) both(from, to, mode);
+
+const groups = new Map<string, Request[]>();
+for (const r of requests) {
+	const key = r.from + "|" + r.mode;
+	if (!groups.has(key)) groups.set(key, []);
+	groups.get(key)!.push(r);
+}
+for (const group of groups.values()) {
+	const { from, mode } = group[0]!;
+	const route = search(anchors.get(from)!, mode, new Set(group.map(r => anchors.get(r.to)!)));
+	for (const r of group) {
+		const path = route(anchors.get(r.to)!);
+		if (!path) throw Error("No legal road path " + JSON.stringify(r));
+		services.push({ ...r, path });
+	}
+}
+
+// Direct walks up to 5 km are available on request. For a new landmark
+// without a service, attach only its nearest short walk to a known hub.
+const accessWalks: Record<string, string> = {};
+const served = new Set([...requests, ...services].map(r => r.from));
+for (const [from, origin] of named) {
+	const nearby = [...named].filter(([, end]) => origin !== end && distance(origin, end) <= 5000);
+	const walk = search(origin, "walk", new Set(nearby.map(([, v]) => v)), 4000);
+	let shortest = 800;
+	for (const [to, v] of nearby) {
+		const path = walk(v);
+		if (!path) continue;
+		if (!served.has(from) && core.has(to) && path.metres <= shortest) {
+			accessWalks[from] = to;
+			shortest = path.metres;
+		}
+		if (!requests.some(r => r.mode === "walk" && r.from === from && r.to === to)) services.push({ from, to, mode: "walk", path });
+	}
+	if (!served.has(from) && !accessWalks[from]) throw Error("Missing boarding connection " + from);
+}
+
+// An unnamed intersection gets walking access only. Check both directions
+// segment by segment below. Motorway-only forks remain map-only.
+const anonymous = [...anchors].filter(([name]) => !named.has(name));
+const nearest = search([...named].filter(([name]) => served.has(name)).map(([, v]) => v), "walk", new Set(anonymous.map(([, v]) => v)));
+for (const [from, v] of anonymous) {
+	const path = nearest(v);
+	if (!path) {
+		delete junctionIds[from];
+		continue;
+	}
+	const to = labels.get(path.path[0]!)!;
+	accessWalks[from] = to;
+	services.push({ from: to, to: from, mode: "walk", path },
+		{ from, to, mode: "walk", path: { ...path, path: [...path.path].reverse() } });
+}
+
+const coords: [number, number][] = [];
+const ids = new Map<Vertex, number>();
+function position(v: Vertex) {
+	if (!ids.has(v)) {
+		ids.set(v, coords.length);
+		coords.push([+v.lat.toFixed(6), +v.lng.toFixed(6)]);
+	}
+	return ids.get(v)!;
+}
+const index: Record<string, [number, number, number]> = {};
+const paths = services.map(({ from, to, mode, path }, id) => {
+	if (path.path[0] !== anchors.get(from) || path.path.at(-1) !== anchors.get(to) || !path.metres) throw Error("Bad endpoints " + from + " " + to);
+	let length = 0;
+	const kinds = new Set<string>();
+	for (let i = 1; i < path.path.length; i++) {
+		const a = path.path[i - 1]!, b = path.path[i]!;
+		const edge = a.edges.find(e => e.to === b && speed(a, e, mode));
+		if (!edge) throw Error("Disallowed or missing segment " + a.id + " " + b.id);
+		kinds.add(edge.road.tags.highway!);
+		length += edge.metres;
+	}
+	if (Math.round(length) !== path.metres) throw Error("Bad distance");
+	index[[from, to, mode].join("|")] = [id, path.metres, path.minutes];
+	return { from, to, mode, metres: path.metres, minutes: path.minutes, kinds: [...kinds], line: path.path.map(position) };
+});
+const version = createHash("sha256").update(JSON.stringify({ timestamp, coords, paths })).digest("hex").slice(0, 12);
+const pins = [...junctions].map(v => [v.id, v.lat, v.lng, junctionIds["J" + v.id], [...new Set(v.edges.map(e => e.road.name).filter(Boolean))].join(" / ")]);
+const restricted = vertices.flatMap(v => v.edges.filter(e => !e.reverse && e.road.blocked)
+	.map(e => [[v.lat, v.lng], [e.to.lat, e.to.lng]]));
+const stopsOnMap = [...named].map(([name, v]) => [name, v.lat, v.lng]);
+function emit(file: string, body: string) {
+	if (!check) writeFileSync(file, body);
+	else if (readFileSync(file, "utf8") !== body) throw Error("Stale data: " + file);
+}
+const generated = (name: string, type: string, obj: object) =>
+	"export const " + name + ": Record<string, " + type + "> = {\n" +
+	Object.entries(obj).map(([k,v]) => "\t" + JSON.stringify(k) + ": " + JSON.stringify(v) + ",").join("\n") + "\n};\n";
+emit("src/lib/roads.generated.ts", "// Generated by pnpm roads:build. © OpenStreetMap contributors, ODbL.\n" +
+	"export const roadVersion = " + JSON.stringify(version) + ";\nexport const roadDate = " + JSON.stringify(timestamp.slice(0, 10)) + ";\n" +
+	generated("roadIndex", "[number, number, number]", index) +
+	generated("accessWalks", "string", accessWalks) +
+	generated("stopAliases", "string[]", Object.fromEntries(Object.entries(aliases).filter(([k]) => !/^J\d+$/.test(k)))) +
+	generated("junctionIds", "string", junctionIds));
+emit("public/ilorin-trips.json", JSON.stringify({ version, timestamp, coords, paths }) + "\n");
+emit("public/ilorin-junctions.json", JSON.stringify({ timestamp, pins, stops: stopsOnMap, restricted }) + "\n");
+console.log({ timestamp, ways, nodes: nodes.size, major: major.length, circles: circles.length, junctions: pins.length, routable: Object.keys(junctionIds).length, named: named.size, paths: paths.length, vertices: coords.length });

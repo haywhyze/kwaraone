@@ -1,3 +1,4 @@
+import { tripToken } from "@/lib/trip-map";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -14,6 +15,7 @@ import type { ReactNode } from "react";
 
 type Block =
 	| { kind: "text"; lines: string[] }
+	| { kind: "route"; href: string }
 	| { kind: "list"; items: string[] }
 	| { kind: "steps"; items: { n: string; text: string }[] }
 	| { kind: "note"; lines: string[] };
@@ -22,7 +24,7 @@ const BULLET = /^\s*[-•]\s+(.*)$/;
 const STEP = /^\s*(\d{1,2})[.)]\s+(.*)$/;
 // The fixed label lines from lib/sample-label.ts and the lookup tools: where a figure came from and when.
 const NOTE =
-	/\(source:|^Source:|^Checked on |^Published estimates?,|^Posted by the |^Figures marked |^Listings marked |\b(?:written|taken on|counted on) \d{4}-\d{2}-\d{2}/i;
+	/\(source:|^Source:|^Roads ©|^Daytime plan|^Keke and okada are restricted|^Checked on |^Published estimates?,|^Posted by the |^Figures marked |^Listings marked |\b(?:written|taken on|counted on) \d{4}-\d{2}-\d{2}/i;
 
 function parse(text: string): Block[] {
 	const blocks: Block[] = [];
@@ -34,6 +36,10 @@ function parse(text: string): Block[] {
 	for (const line of text.split("\n")) {
 		if (!line.trim()) {
 			open = null;
+			continue;
+		}
+		if (line.startsWith("/map?trip=") && tripToken.test(line.slice("/map?trip=".length))) {
+			push({ kind: "route", href: line });
 			continue;
 		}
 		const current = open as Block | null;
@@ -111,6 +117,16 @@ export function Answer({ text }: { text: string }) {
 	return (
 		<div className="flex flex-col gap-3 break-words">
 			{blocks.map((block, i) => {
+				if (block.kind === "route") {
+					return (
+						<a key={i} href={block.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-control bg-accent-soft px-4 text-sm font-semibold text-accent-strong hover:underline">
+							<svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+								<path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
+							</svg>
+							View route on map<span className="sr-only"> (opens in a new tab)</span>
+						</a>
+					);
+				}
 				if (block.kind === "list") {
 					return (
 						<ul key={i} className="-my-1 divide-y divide-line">
