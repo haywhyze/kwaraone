@@ -32,7 +32,7 @@ test("speech skips report identifiers, URLs, source lines and label boilerplate"
 });
 
 test("fare speech reads just the answer while screen retains the map, sample disclosure and feedback", () => {
-	const itinerary = "Tanke → Post Office\n1. Take a keke\n/map?trip=123\nSource: sample, written 2026-12-19.\nTotal fare ₦600 to ₦700 · 5.4 km · 19 min.";
+	const itinerary = "Tanke → Post Office\n1. Take a keke to Post Office (₦600 to ₦700).\nTotal fare ₦600 to ₦700 · about 19 min.\n/map?trip=123\nSource: sample, written 2026-12-19.";
 	const reply = yorubaFare(itinerary + "\nDid I get this right?");
 	assert.ok(reply.startsWith(itinerary));
 	const spoken = speechText(reply);
