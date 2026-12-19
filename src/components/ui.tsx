@@ -95,6 +95,44 @@ export function TimelineItem({ tone = "accent", meta, children }: { tone?: "acce
 	);
 }
 
+/**
+ * Where something stands, as a short row of steps: every step up to `current` is ticked, the
+ * current one is ringed, the rest are empty. `note` is a small line under a step (a date).
+ */
+export function Steps({ steps, current }: { steps: { label: string; note?: string | null }[]; current: number }) {
+	return (
+		<ol className="grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+			{steps.map((step, i) => {
+				const reached = i <= current;
+				return (
+					<li key={i} aria-current={i === current ? "step" : undefined} className="min-w-0 pr-2 last:pr-0">
+						<div className="flex items-center">
+							<span
+								aria-hidden
+								className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+									reached ? `bg-accent text-white ${i === current ? "ring-4 ring-accent-soft" : ""}` : "border-2 border-line bg-surface"
+								}`}
+							>
+								{reached && (
+									<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+										<path d="M5 12.5l4.5 4.5L19 7.5" />
+									</svg>
+								)}
+							</span>
+							{i < steps.length - 1 && <span aria-hidden className={`ml-2 h-0.5 flex-1 rounded-full ${i < current ? "bg-accent" : "bg-line"}`} />}
+						</div>
+						<p className={`mt-2 text-sm leading-snug ${i === current ? "font-semibold text-ink" : reached ? "text-ink-2" : "text-ink-3"}`}>
+							{step.label}
+							{!reached && <span className="sr-only"> (not yet)</span>}
+						</p>
+						{step.note && <p className="text-xs text-ink-3">{step.note}</p>}
+					</li>
+				);
+			})}
+		</ol>
+	);
+}
+
 /** Full-page placeholder while a report or request loads. */
 export function PageLoading({ label }: { label: string }) {
 	return (
