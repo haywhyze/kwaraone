@@ -1,0 +1,128 @@
+1
+00:00:00,450 --> 00:00:04,390
+When the office says it’s fixed, who gets
+the last word?
+
+2
+00:00:05,160 --> 00:00:09,501
+In Tanke, a blocked gutter flooded
+Halima’s shop. Again.
+
+3
+00:00:10,100 --> 00:00:15,264
+Her fabric is soaked. Her daughter,
+Zainab, can’t cross the road to school.
+
+4
+00:00:15,550 --> 00:00:17,544
+Halima tells KwaraOne.
+
+5
+00:00:18,150 --> 00:00:21,223
+“Gutter for our street for Tanke don
+block again.”
+
+6
+00:00:21,900 --> 00:00:26,780
+She can also speak Yorùbá and correct the
+transcript before sending.
+
+7
+00:00:27,100 --> 00:00:31,920
+Let’s replay a real test. The resident
+and office are fictional.
+
+8
+00:00:32,150 --> 00:00:35,800
+The agent routes the report to the
+environmental desk.
+
+9
+00:00:36,100 --> 00:00:39,860
+Her photo goes on the record. Nobody
+answers.
+
+10
+00:00:40,250 --> 00:00:44,200
+Two minutes and thirty-one seconds later,
+look who follows up.
+
+11
+00:00:44,540 --> 00:00:47,705
+KwaraOne. Even with her chat closed.
+
+12
+00:00:48,220 --> 00:00:53,850
+A neighbour reports the same drain. Two
+reports, one issue. Both can follow it.
+
+13
+00:00:54,240 --> 00:00:57,105
+The officer starts clearing the inlet.
+
+14
+00:00:58,280 --> 00:01:01,020
+Then, the office marks it fixed.
+
+15
+00:01:02,100 --> 00:01:04,815
+But look at the water outside her shop.
+
+16
+00:01:05,860 --> 00:01:08,700
+She reopens the case with a photo.
+
+17
+00:01:09,180 --> 00:01:12,370
+This time, the officer checks downstream.
+
+18
+00:01:13,120 --> 00:01:15,420
+She hears it in Yorùbá.
+
+19
+00:01:15,540 --> 00:01:18,830
+[In Yorùbá] The drain is clear. Water is
+flowing past the shop.
+
+20
+00:01:19,500 --> 00:01:21,183
+The next rain came.
+
+21
+00:01:21,870 --> 00:01:23,672
+This time, it flowed.
+
+22
+00:01:24,000 --> 00:01:25,856
+And Zainab walked to school.
+
+23
+00:01:27,080 --> 00:01:31,595
+Claude Code built the reporting loop.
+Codex added disputes.
+
+24
+00:01:32,100 --> 00:01:37,590
+The first reminder failed. Claude Code
+switched to a Cloudflare service binding.
+
+25
+00:01:38,270 --> 00:01:43,960
+One builder in Ilorin tested it on two
+phones, leaving the officer’s phone
+untouched.
+
+26
+00:01:44,220 --> 00:01:47,510
+That reminder you saw? It really arrived.
+
+27
+00:01:48,480 --> 00:01:52,170
+Scan the code. Replay the evidence
+yourself.
+
+28
+00:01:53,200 --> 00:01:56,790
+KwaraOne. The resident gets the last
+word.

@@ -15,7 +15,7 @@
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | [Documented](AI_ENGINEERING.md) | Rehearse the yam example in the builder’s own words. |
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | [Ready for judges](../README.md) | Recheck public access after the repository audit. |
 | 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
-| 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
+| 6 | Record a compelling two-minute demo | Presentation | [118.5-second cut ready](demo/README.md) | Test the venue speakers and scan the closing QR from the audience. |
 | 7 | Prepare five finalist slides and rehearse | Presentation | Pending | Build the deck around one report and time the presentation. |
 | 8 | Submit early and verify the saved submission | Eligibility | Draft ready | Verify both public links signed out, save in the participant portal and reopen to confirm. |
 
@@ -57,7 +57,7 @@
 ### 6 · Two-minute demo
 
 - [x] The Next Rain has a 119-second narrated 1080p export with audio and a compact copy. It is an illustration made before the follower update.
-- [ ] Check the final cut against the live workflow, include a real interaction, and verify captions, sound and a maximum runtime of 120 seconds. The participant form accepts a hosted demo, with a recording as the alternative.
+- [x] [Final cut](demo/README.md) includes a real chat draft, the public sample replay and voice G. Both MP4s passed full decoding, QR and caption checks. The participant form accepts a hosted demo, with a recording as the alternative.
 
 ### 7 · Five finalist slides and rehearsal
 

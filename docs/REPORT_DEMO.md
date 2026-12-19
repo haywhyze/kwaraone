@@ -6,6 +6,8 @@
 
 KW-8913 is a fictional case. Its images are illustrations from *The Next Rain*. The timestamps, reminders, follows and officer actions come from the app. The office is simulated. KwaraOne does not contact the named agency.
 
+For the recorded version, see [the film and playback notes](demo/README.md). The run below is for a live presentation.
+
 ## Two-minute run
 
 | Time | Show | Say or do |
