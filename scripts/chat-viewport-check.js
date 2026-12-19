@@ -9,6 +9,7 @@ async (page) => {
 	let reply = "Take a keke to Ipata. ".repeat(120);
 	const mock = (route) => {
 		const path = new URL(route.request().url()).pathname;
+		if (path === "/api/inbox") return route.fulfill({ json: { items: [], topics: [] } });
 		if (path === "/api/chat") {
 			const body = JSON.stringify({ type: "text", text: reply }) + '\n{"type":"done"}\n';
 			return route.fulfill({ contentType: "application/x-ndjson", body });

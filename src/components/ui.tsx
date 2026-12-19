@@ -27,7 +27,7 @@ export function AppHeader({ title, subtitle, sticky, compact, children }: { titl
 	return (
 		<header className={`z-[1001] border-b border-line bg-surface ${sticky ? "sticky top-0" : ""}`}>
 			<div className="@container mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-1 px-3 py-2 min-[360px]:px-4 sm:gap-2 sm:px-8 sm:py-3">
-				<Link href="/" className="flex min-h-11 items-center gap-1.5 rounded-control min-[360px]:gap-2" aria-label="KwaraOne home">
+				<Link href="/" className="flex min-h-11 min-w-11 items-center gap-1.5 rounded-control min-[360px]:gap-2" aria-label="KwaraOne home">
 					<Logo className="size-8 min-[360px]:size-9" />
 					{/* compact: on a narrow phone the mark alone, so a full row of links fits on one line. */}
 					<span className={`flex-col leading-tight ${compact ? "hidden min-[420px]:flex" : "flex"}`}>
