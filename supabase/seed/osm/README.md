@@ -65,8 +65,14 @@ updating the fixtures. Old map links expire when the path version changes.
 - Another 55 area and place records, including Ojagboro Market, are walking endpoints.
   The builder skips wards, roads, low-confidence pins and points more than 120 m from
   the connected pedestrian network. It checks both directions to a boarding point
-  within 5 km. These walks use the same 1.5 km confirmation rule. They add no rides.
+  within 5 km. These walks use the same 1.5 km confirmation rule.
   Older links remain valid only for the unchanged, versioned set of original paths.
+- The builder tests short extensions of existing rides to nearby landmarks and junctions.
+  The driver must approach within 30 m of the stop on the existing route, then continue
+  for at most 1.5 km on the same major road. The check excludes turns onto other roads,
+  U-turns, roundabouts, links and restricted segments. The chat offers this only for a
+  sample ride and asks the passenger to check with the driver. The original walk remains
+  the fallback. See the [node and route inventory](../../../docs/TRANSIT_GRAPH.md).
 - Offline Dijkstra searches use directed road segments, roundabouts, access, barriers, surface
   and road-class speeds. Distances sum the mapped segments. Times use sample moving speeds
   and three minutes per boarding. No live traffic, timetables or operator GPS tracks are available.

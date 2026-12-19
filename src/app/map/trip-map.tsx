@@ -50,7 +50,8 @@ function Frame({ legs, focus }: { legs: MapLeg[]; focus: number | null }) {
 }
 
 function modeLabel(leg: MapLeg) {
-	return leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
+	const mode = leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
+	return leg.via ? mode + " via " + leg.via : mode;
 }
 
 function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {

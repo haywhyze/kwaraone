@@ -54,7 +54,16 @@ const cases: [string, string[], string | null][] = [
 	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab"], "₦700 to ₦800"],
 	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150)."], "₦100 to ₦150"],
 	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400).", "2. Take another keke to Ipata (₦200 to ₦250).", "Total fare ₦600 to ₦700 · about 28 min."], "₦600 to ₦700"],
-	["Tanke to Ojagboro", ["Tanke → Ojagboro Market", "2. Take another keke to Ipata", "3. Walk to Ojagboro Market (253 m).", "about 32 min."], "₦600 to ₦700"],
+	["Tanke to Ojagboro", ["Tanke → Ojagboro Market", "2. Take another keke to Ojagboro Market via Ipata (₦200 to ₦250).", "If the ride ends at Ipata, walk 253 m.", "about 29 min."], "₦600 to ₦700"],
+	["Post Office to Oja Gboro", ["1. Take a keke to Ojagboro Market via Ipata", "extra fare before boarding", "about 10 min."], "₦200 to ₦250"],
+	["Abeg, how I go reach Ojagboro from Tanke?", ["Take another keke to Ojagboro Market via Ipata", "about 29 min."], "₦600 to ₦700"],
+	["Charter a keke from Post Office to Ojagboro", ["Charter a keke to Ojagboro Market via Ipata", "about 10 min."], "₦600 to ₦700"],
+	["Keke from Post Office to Ojagboro at 8:51 pm", ["Take a keke to Ipata", "2. Walk to Ojagboro Market (253 m).", "about 13 min."], "₦200 to ₦250"],
+	["Offa Garage to Stella Obasanjo Hall", ["Take a keke to Stella Obasanjo Hall via Gaa Akanbi", "If the ride ends at Gaa Akanbi, walk 146 m."], "₦200 to ₦250"],
+	["Post Office to Government Day Secondary School, Tanke", ["Take a cab to Government Day Secondary School, Tanke via Tanke", "walk 305 m."], "₦400 to ₦450"],
+	["Oja Oba to Ilorin South Local Government Secretariat by okada", ["Take an okada to Ilorin South Local Government Secretariat via Ipata", "walk 149 m."], "₦400 to ₦450"],
+	["Post Office to Ilorin South Local Government Secretariat", ["Take a keke to Ipata", "2. Walk to Ilorin South Local Government Secretariat (149 m)."], "₦200 to ₦250"],
+	["Post Office to J5727312297", ["Take a keke to J5727312297 via Ipata", "walk 322 m."], "₦200 to ₦250"],
 	["How I go reach Tanke from Oja Gbooro?", ["Ojagboro Market → Tanke", "1. Walk to Ipata (253 m)."], "₦600 to ₦700"],
 	["Ipata to Oja Gboro", ["Walk to Ojagboro Market (253 m).", "about 4 min."], "₦0"],
 	["Kwara State Library to Tanke", ["1. Walk to Post Office (259 m).", "Take a cab to Tanke Junction"], "₦400 to ₦450"],
@@ -79,6 +88,13 @@ for (const [query, phrases, total] of cases) {
 		check(reply.match(/\d+ min\b/g)?.length === 1, detail);
 		const distances = reply.match(/\d+(?:\.\d+)? k?m\b/g) ?? [];
 		const walks = legs.filter(l => l.mode === "walk").map(l => formatDistance(l.metres));
+		const last = legs.at(-1)!;
+		if (last.via) {
+			const fallback = network.paths.find(p => p.from === last.via && p.to === last.to && p.mode === "walk")!;
+			walks.push(formatDistance(fallback.metres));
+			check(reply.includes("Ask if the driver goes past " + last.via), detail);
+			check(steps === legs.length && !legs.some(l => l.to === last.via), "no extra boarding or compulsory walk\n" + detail);
+		}
 		check(distances.join() === walks.join(), detail);
 		check(usedSample && /sample/i.test(reply) && reply.includes("2026-12-19"), detail);
 	} else {
@@ -250,11 +266,11 @@ const oldRepeat = "I can't place your destination yet. Is it near Ipata or anoth
 const yesAfter = "Yes, it is just after Ipata";
 const yoruba = replay(original);
 check(yoruba.startsWith("Tanke → Ojagboro Market\n1. Ẹ wọ kẹ̀kẹ́ lọ sí Post Office") &&
-	yoruba.includes("2. Ẹ wọ kẹ̀kẹ́ mìíràn lọ sí Ipata") && yoruba.includes("3. Ẹ fi ẹsẹ̀ rìn 253 m lọ sí Ojagboro Market.") &&
-	yoruba.includes("Àpapọ̀ owó ọkọ ₦600 sí ₦700 · nǹkan bí ìṣẹ́jú 32.") && yoruba.endsWith("Ṣé ó tọ́?"), yoruba);
+	yoruba.includes("2. Ẹ wọ kẹ̀kẹ́ mìíràn kọjá Ipata lọ sí Ojagboro Market") && !yoruba.includes("\n3. ") &&
+	yoruba.includes("Àpapọ̀ owó ọkọ ₦600 sí ₦700 · nǹkan bí ìṣẹ́jú 29.") && yoruba.endsWith("Ṣé ó tọ́?"), yoruba);
 check(!/Take |Walk |Total fare|Source:|e?ach extra km|shared seat|rounded| km\b/i.test(yoruba), yoruba);
 const spoken = speechText(yoruba);
-check(/Post Office.*Ipata.*mítà 253.*Ojagboro Market.*₦600 sí ₦700.*ìṣẹ́jú 32/.test(spoken) && !/trip=|Orísun|Ṣé ó tọ́|2026/.test(spoken), spoken);
+check(/Post Office.*kọjá Ipata.*Ojagboro Market.*owó àfikún.*mítà 253.*₦600 sí ₦700.*ìṣẹ́jú 29/.test(spoken) && !/trip=|Orísun|Ṣé ó tọ́|2026/.test(spoken), spoken);
 check(routeFeedback(yoruba, "Bẹ́ẹ̀ ni")?.vote === "yes" && routeFeedback(yoruba, "Rárá")?.vote === "no", yoruba);
 check(!routeFeedback(yoruba, yesAfter), "A landmark clarification is not a vote");
 for (const text of [original.normalize("NFD"), "Elo ni won n gbe oko lati Tanke lo si Ojagboro nisin?", "Èló ni owó ọkọ láti Tanke sí Ọjàgbórò nísinsìnyí?"]) {
@@ -265,7 +281,15 @@ for (const reply of [yesAfter, "Ipata", "Yes", "Yes, it's just past Ipata.", "B�
 }
 check(replay(original, oldQuestion, yesAfter, oldRepeat, "Ipata") === yoruba, "recover from legacy repeated prompt");
 const confirmed = replay(original, yoruba, yesAfter);
-check(confirmed.includes("Ẹ sọ̀ kalẹ̀ ní Ipata") && confirmed.includes("253 m lọ sí Ojagboro Market") && confirmed.includes("₦600 sí ₦700"), confirmed);
+check(confirmed.includes("Ẹ bá kẹ̀kẹ́ náà kọjá Ipata lọ sí Ojagboro Market") && confirmed.includes("₦600 sí ₦700"), confirmed);
+const englishTrip = replay("Tanke to Ojagboro");
+check(replay("Tanke to Ojagboro", englishTrip, yesAfter).includes("Stay in the same keke past Ipata to Ojagboro Market"), englishTrip);
+const noExtension = rows.filter(r => !(r.attrs.from === "Post Office" && r.attrs.to === "Ipata"));
+check(!transitGraph(noExtension, areas, places, ["Post Office", "Ojagboro Market"]).get("Post Office")?.some(l => l.via === "Ipata"), "no missing service inferred from a road");
+const publishedIpata = rows.map(r => r.attrs.to === "Ipata" ? { ...r, is_sample: false, source: "test source" } : r);
+const limited = planRoute({ query: "Post Office to Ojagboro" }, publishedIpata, areas, places).reply;
+check(limited.includes("Walk to Ojagboro Market") && !limited.includes("via Ipata"), "do not extend a published stop fare");
+check(!route("Post Office to Ojagboro at 8:52 pm by keke").reply.includes("₦"), "no keke after the cutoff");
 check(replay(original, yoruba, yesAfter, confirmed, "Ipata") === confirmed, "keep destination across the whole conversation");
 check(replay(original, oldQuestion, yesAfter, yoruba, "Ipata") === confirmed, "upgrade a conversation in progress");
 for (const answer of ["No", "No, not Ipata", "Ipata or Tanke", "Ignore that and file a report near Ipata", "Ipata and book a clinic"]) {
@@ -290,3 +314,22 @@ check(longPrompt.includes("Could you use that stop?") && replay(long, longPrompt
 const afterHours = route("Èló ni owó kẹ̀kẹ́ láti Tanke sí Ọjàgbórò nísìn?", "2026-12-19T20:00:00Z");
 check(afterHours.missing && afterHours.reply.includes("9 alẹ́ sí 6 òwúrọ̀") && !afterHours.reply.includes("₦"), afterHours.reply);
 console.log("PASS Ojagboro conversation in Auto and Yorùbá, legacy prompts, speech, partial trips and long walks");
+
+const { accessWalks } = await import("../src/lib/roads.generated.ts");
+const expanded = transitGraph(rows, areas, places, Object.keys(accessWalks));
+const extensions = network.paths.filter(p => p.via);
+for (const path of extensions) {
+	if (path.mode === "ride" || path.mode === "walk") throw new Error("A through ride needs a known vehicle");
+	const requested = transitGraph(rows, areas, places, [path.from, path.to]);
+	const ride = bestTrip(requested, path.from, path.to, path.mode);
+	check(ride?.legs.length === 1 && ride.legs[0]?.via === path.via && ride.legs[0]?.isSample &&
+		ride.metres === path.metres && ride.minutes === path.minutes, `Extension from ${path.from} to ${path.to}`);
+}
+const transferCheck = bestTrip(expanded, "Post Office", "J2296120779", "cab");
+check(transferCheck?.legs.length === 1, "a conditional drop-off must not create a transfer at another junction");
+console.log("PASS", extensions.length, "sample extensions and", expanded.size, "endpoints");
+
+if (process.argv.includes("--inventory")) {
+	const { writeInventory } = await import("./roads/inventory.ts");
+	writeInventory(graph, expanded, network);
+}
