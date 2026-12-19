@@ -6,6 +6,7 @@ import type { Place } from "../src/lib/places.ts";
 import type { FareRow } from "../src/lib/transit.ts";
 import type { JunctionMap } from "../src/lib/junction-graph.ts";
 import { sampleTotalRange } from "../src/lib/fare-model.ts";
+import { junctionIds } from "../src/lib/roads.generated.ts";
 import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
@@ -127,6 +128,35 @@ for (const [query, phrases, total] of cases) {
 }
 
 const graph = transitGraph(rows, areas, places);
+// Exercise the actual request parser, itinerary selection and map link in both
+// directions, including names with "and", vehicle-specific fares and one-ways.
+let existing = 0;
+for (const leg of [...graph.values()].flat()) {
+	if (leg.mode === "walk") continue;
+	const query = `${leg.from} to ${leg.to}`;
+	const mode = leg.mode === "ride" ? undefined : leg.mode;
+	const { reply } = planRoute({ query, mode }, rows, areas, places);
+	const token = reply.match(/^\/map\?trip=(\S+)$/m)?.[1];
+	const mapped = token && mapLegs(token, network);
+	check(mapped && mapped.length === 1 && mapped[0]!.from === leg.from && mapped[0]!.to === leg.to &&
+		mapped[0]!.mode === leg.mode && mapped[0]!.metres === leg.metres, query + "\n" + reply);
+	existing++;
+}
+check(existing === 204, "preserve all 102 existing ride options in both directions");
+// Smoke-test every boarding code through chat in addition to the all-pairs
+// graph comparison in roads:test. Named codes must resolve to the same stop.
+for (const [code, name] of Object.entries(junctionIds)) {
+	const other = name === "Tanke" ? "Offa Garage" : "Tanke";
+	for (const [from, to] of [[code, other], [other, code]] as const) {
+		const query = `Cab from ${from} to ${to}`;
+		const { reply, usedSample } = planRoute({ query }, rows, areas, places);
+		const token = reply.match(/^\/map\?trip=(\S+)$/m)?.[1];
+		const legs = token && mapLegs(token, token.includes("-j") ? junctionMap : network);
+		check(usedSample && legs && legs.length === 1 && legs[0]!.mode === "cab" &&
+			legs[0]!.from === (junctionIds[from] ?? from) && legs[0]!.to === (junctionIds[to] ?? to), query + "\n" + reply);
+	}
+}
+console.log("PASS", existing, "existing ride directions and all", Object.keys(junctionIds).length, "codes to and from a named stop");
 for (const row of rows.filter(r => r.is_sample)) {
 	const { from, to, mode } = row.attrs;
 	const leg = graph.get(from)?.find(l => l.to === to && l.mode === mode);

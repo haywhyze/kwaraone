@@ -50,10 +50,12 @@ export function splitRoute(text: string): [string, string] | null {
 		const destination = before.replace(/^.*\b(?:to|reach|go)\s+/i, "").trim();
 		if (destination) return [after.trim(), destination];
 	}
-	const forward = (after ?? t)
+	const journey = (after ?? t)
 		.replace(/^(?:between|i dey|i am at|i'm at)\s+/i, "")
-		.replace(/,?\s+(?:how (?:do|can) i (?:get|go) to|how i (?:fit )?go reach|i (?:wan|want to) go(?: to)?)\s+/i, " to ")
-		.match(/^(.+?)(?:\s+(?:to|go(?: reach)?|reach|till|and|-)\s+|\s*(?:→|->)\s*)(.+)$/i);
+		.replace(/,?\s+(?:how (?:do|can) i (?:get|go) to|how i (?:fit )?go reach|i (?:wan|want to) go(?: to)?)\s+/i, " to ");
+	// "and" can be part of a place name. Prefer an explicit travel separator.
+	const forward = journey.match(/^(.+?)(?:\s+(?:to|go(?: reach)?|reach|till|-)\s+|\s*(?:→|->)\s*)(.+)$/i)
+		?? journey.match(/^(.+?)\s+and\s+(.+)$/i);
 	return forward ? [forward[1]!.trim(), forward[2]!.trim()] : null;
 }
 
