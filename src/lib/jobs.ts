@@ -624,12 +624,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "notices",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "post",
 		group: "home",
-		title: "Community notices",
-		description: "Post or read notices for your community.",
-		examples: ["Post a notice for our street meeting", "Any announcement for Oke-Ode?", "Share news about our landlords' meeting"],
+		title: "Neighbourhood board",
+		description:
+			"What is happening in one neighbourhood: residents' posts, reports and fixes, items for sale and jobs for that area, on the board page. Call lookup with job notices and the area as area (or their words as query). To post for them (\"post on the Tanke board: ...\", \"put am for Gaa Akanbi board: ...\"), call post_to_board with the area and their exact words instead; it is not a water, waste or notice alert. Liking, commenting and flagging are on the board page. No private messages or phone numbers.",
+		examples: ["What's happening in Tanke?", "Post on the Tanke board: water truck is at the junction now", "Wetin dey happen for Gaa Akanbi?"],
 	},
 	{
 		id: "watch",
