@@ -532,12 +532,20 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "lostfound",
-		shape: "soon",
+		shape: "post",
 		plannedShape: "post",
 		group: "around",
 		title: "Lost and found",
-		description: "Report or find lost items and documents.",
-		examples: ["I lost my wallet in a keke", "Person find ID card for Post Office", "Has anyone found a phone at Challenge?"],
+		description:
+			"Lost and found posts near an area. Always search first with lookup (query = the item, area = where): someone who lost something may find it in the found posts, and 'Anybody find my phone?' is a search, not a post. Only after showing the results, offer to post a lost or found notice (item, area, date, a first name to ask for). Never ask for or repeat an ID, NIN, BVN, card or account number.",
+		examples: ["I lost my wallet for Post Office yesterday", "Anybody find phone for Tanke?", "I find one bag for Challenge"],
+		fields: [
+			{ key: "kind", label: "Lost or found", required: true },
+			{ key: "item", label: "Item", required: true },
+			{ key: "area", label: "Area", required: true },
+			{ key: "date", label: "Date", required: true },
+			{ key: "contact_name", label: "Contact name", required: true },
+		],
 	},
 	{
 		id: "traffic",

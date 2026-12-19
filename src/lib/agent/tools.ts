@@ -371,7 +371,8 @@ function invalid(error: z.ZodError): ToolOutcome {
  * confirmation question; the person's yes is what counts.
  */
 function saidYesToPost(lastAssistant: string, lastUser: string): boolean {
-	const asked = /\b(post|list)\b/i.test(lastAssistant) && /\?\s*$/.test(lastAssistant.trim());
+	// Label lines can follow the question, so "Shall I go ahead?" anywhere in the reply counts.
+	const asked = /\b(post|list)\b/i.test(lastAssistant) && (/\?\s*$/.test(lastAssistant.trim()) || /shall i go ahead\?/i.test(lastAssistant));
 	const yes = /^\s*(yes|yeah|yep|yea|ok|okay|sure|go ahead|do am|post am|post it|abeg post|na so|correct|confirm(ed)?)\b/i.test(lastUser);
 	const no = /\b(no|don't|dont|wait|change|not|abeg no)\b/i.test(lastUser);
 	return asked && yes && !no;

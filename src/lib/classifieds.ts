@@ -42,6 +42,8 @@ type Config = {
 	/** Added after the label line on search results only. */
 	searchWarning?: string;
 	resultHint: string;
+	/** Tidies posted fields before saving (lost and found: lost/found, dates, no ID numbers). */
+	clean?: (f: Fields) => { fields: Fields; note?: string };
 };
 
 const COMMON_STOP = `a an the i me my we our you your am is are be dey de don na for in at on to of near around inside
@@ -159,7 +161,81 @@ const RENT: Config = {
 		"For each: what kind of place, area, yearly rent, agent fee if given, contact name, and phone only if given. End with the say lines word for word; don't write your own reminder.",
 };
 
-const CONFIGS: Record<string, Config> = { jobs: JOBS, buysell: BUYSELL, rent: RENT };
+// ---- Lost and found ----
+
+const DAY_INDEX: Record<string, number> = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+
+/** "yesterday", "today", "last Friday", "2 days ago" -> YYYY-MM-DD in Lagos; anything else kept as said. */
+function lostDate(text: string): string {
+	const t = text.toLowerCase();
+	const base = new Date(`${today()}T12:00:00Z`);
+	const back = (n: number) => new Date(base.getTime() - n * 86400000).toISOString().slice(0, 10);
+	if (/\b(today|this morning|this afternoon|this evening|tonight)\b/.test(t)) return back(0);
+	if (/\b(day before yesterday)\b/.test(t)) return back(2);
+	if (/\b(yesterday|yestaday|last night)\b/.test(t)) return back(1);
+	const ago = t.match(/\b(\d{1,2})\s*days?\s*ago\b/);
+	if (ago) return back(Number(ago[1]));
+	for (const [name, idx] of Object.entries(DAY_INDEX)) {
+		if (t.includes(name)) {
+			const diff = (base.getUTCDay() - idx + 7) % 7 || 7;
+			return back(diff);
+		}
+	}
+	return text;
+}
+
+/** Long digit runs (NIN, BVN, card or account numbers) never go into a lost-and-found post. */
+const ID_NUMBER = /\b\d(?: ?\d){7,}\b/g;
+
+const LOSTFOUND: Config = {
+	job: "lostfound",
+	noun: "post",
+	nouns: "posts",
+	poster: "resident",
+	posters: "residents",
+	fields: [
+		{ key: "kind", label: "Lost or found", required: true, ask: "whether they lost it or found it" },
+		{ key: "item", label: "Item", required: true, ask: "what the item is (colour or brand helps, never an ID number)" },
+		{ key: "area", label: "Area", required: true, ask: "where it was lost or found" },
+		{ key: "date", label: "Date", required: true, ask: "when (e.g. yesterday)" },
+		{ key: "contact_name", label: "Contact name", required: true, ask: "a first name people can ask for" },
+	],
+	titleKey: "item",
+	nearKm: 5,
+	synonyms: {
+		wallet: ["wallet", "purse", "money bag"],
+		phone: ["phone", "handset", "smartphone", "android", "iphone", "tecno", "infinix", "itel", "samsung", "nokia", "mobile"],
+		bag: ["handbag", "school bag", "backpack", "bag", "sack"],
+		keys: ["car key", "house key", "keys", "key"],
+		card: ["id card", "identity card", "national id", "nin slip", "voter card", "voters card", "pvc", "atm card", "debit card", "drivers licence", "driver licence", "card"],
+		document: ["documents", "document", "certificate", "envelope", "file", "papers", "passport"],
+		glasses: ["glasses", "spectacles", "specs"],
+		umbrella: ["umbrella"],
+		shoe: ["sandal", "sandals", "shoe", "shoes", "slippers"],
+		laptop: ["laptop", "computer"],
+	},
+	generic: ["lost", "lose", "loss", "missing", "miss", "found", "find", "see", "seen", "drop", "dropped", "fall", "forget", "forgot", "left", "anybody", "anyone", "item", "thing", "my", "yesterday", "today", "keke", "bus", "okada", "inside", "post"],
+	describe: (f, area) => `${f.kind === "found" ? "Found" : "Lost"}: ${f.item}, ${area}, ${f.date}, ask for ${f.contact_name}`,
+	searchWarning: "Never pay anyone before you see the item, and meet in a public place. KwaraOne never asks for or shows ID numbers.",
+	resultHint:
+		"Each post has kind lost or found. Someone who lost something wants the found posts first; someone who found something wants the lost posts first. For each: lost or found, item, area, date, contact name, and phone only if given. Never ask for or repeat an ID, NIN, BVN, card or account number. If nothing matches what they lost, offer to post a lost notice. End with the say line word for word; don't add your own warning.",
+	clean: (f) => {
+		const out: Fields = {};
+		let removed = false;
+		for (const [k, v] of Object.entries(f)) {
+			const stripped = (k === "date" ? v : v.replace(ID_NUMBER, () => {
+				removed = true;
+				return "";
+			})).replace(/\s{2,}/g, " ").trim();
+			if (stripped) out[k] = stripped;
+		}
+		if (out.kind) out.kind = /\bf(ou|i)nd/i.test(out.kind) ? "found" : /\b(lost|lose|loss|missing)\b/i.test(out.kind) ? "lost" : out.kind;
+		if (out.date) out.date = lostDate(out.date);
+		return { fields: out, ...(removed ? { note: "A long number (ID, card or account number) was left out: lost-and-found posts never carry ID numbers." } : {}) };
+	},
+};
+
+const CONFIGS: Record<string, Config> = { jobs: JOBS, buysell: BUYSELL, rent: RENT, lostfound: LOSTFOUND };
 
 export function isClassified(job: string): boolean {
 	return job in CONFIGS;
@@ -277,7 +353,10 @@ export async function postClassified(job: string, raw: Fields, confirmed: boolea
 	const cfg = CONFIGS[job]!;
 	const extra = cfg.reminder ? { say: cfg.reminder } : {};
 	const trimmed = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, String(v ?? "").trim().slice(0, 300)]).filter(([, v]) => v));
-	const { fields, phone, dropped } = pullPhones(trimmed, ctx.userText);
+	const pulled = pullPhones(trimmed, ctx.userText);
+	const { phone, dropped } = pulled;
+	const cleaned = cfg.clean ? cfg.clean(pulled.fields) : { fields: pulled.fields };
+	const fields = cleaned.fields;
 
 	const missing = cfg.fields.filter((f) => f.required && !fields[f.key]).map((f) => f.ask);
 	if (missing.length) return { data: { ok: false, message: `Missing ${missing.join(", ")}. Ask one short question for what's missing. Never ask for a phone number.`, ...extra }, usedSample: false };
@@ -303,6 +382,7 @@ export async function postClassified(job: string, raw: Fields, confirmed: boolea
 				ok: false,
 				message: `Not posted yet. Confirm in one line first: "I'll post this: ${summary}. It will show ${where}${phone ? `, and the phone only to people searching ${cfg.nouns}` : ""}. Shall I go ahead?" Then call post again with confirmed: true.`,
 				...(dropped ? { phone_note: "A phone number was left out: only a number they typed themselves is kept." } : {}),
+				...(cleaned.note ? { id_note: cleaned.note } : {}),
 				...extra,
 			},
 			usedSample: false,
