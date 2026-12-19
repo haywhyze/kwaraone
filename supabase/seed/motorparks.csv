@@ -1,0 +1,13 @@
+park,area,lat,lng,destination,vehicle,departures,price_min,price_max,unit,observed_on,source,is_sample
+Offa Garage Motor Park,Offa Garage,8.45487,4.58054,Lagos,bus,First bus about 6:00; then whenever a bus is full until about 14:00,12000,16000,per seat,2026-12-19,sample,true
+Offa Garage Motor Park,Offa Garage,8.45487,4.58054,Ibadan,bus,From about 6:00; whenever a bus is full until about 17:00,7000,9000,per seat,2026-12-19,sample,true
+Offa Garage Motor Park,Offa Garage,8.45487,4.58054,Ogbomoso,bus,From about 6:30; whenever a bus is full until about 18:00,3500,5000,per seat,2026-12-19,sample,true
+Offa Garage Motor Park,Offa Garage,8.45487,4.58054,Osogbo,bus,From about 6:30; whenever a bus is full until about 16:00,5000,7000,per seat,2026-12-19,sample,true
+Offa Garage Motor Park,Offa Garage,8.45487,4.58054,Offa,car,From about 6:00; whenever a car is full until about 19:00,2000,3000,per seat,2026-12-19,sample,true
+Maraba Motor Park,Maraba,8.49449,4.56988,Abuja,bus,First bus about 5:30; then whenever a bus is full until about 12:00,15000,20000,per seat,2026-12-19,sample,true
+Maraba Motor Park,Maraba,8.49449,4.56988,Kaduna,bus,From about 5:30; whenever a bus is full until about 11:00,18000,24000,per seat,2026-12-19,sample,true
+Maraba Motor Park,Maraba,8.49449,4.56988,Jebba,car,From about 6:00; whenever a car is full until about 17:00,3000,4500,per seat,2026-12-19,sample,true
+Maraba Motor Park,Maraba,8.49449,4.56988,Mokwa,bus,From about 6:00; whenever a bus is full until about 14:00,5000,7000,per seat,2026-12-19,sample,true
+Sawmill Garage,Sawmill,8.47046,4.5316,Lagos,bus,First bus about 6:30; then whenever a bus is full until about 13:00,12000,15000,per seat,2026-12-19,sample,true
+Sawmill Garage,Sawmill,8.47046,4.5316,Oyo,bus,From about 7:00; whenever a bus is full until about 17:00,5000,7000,per seat,2026-12-19,sample,true
+Sawmill Garage,Sawmill,8.47046,4.5316,Ibadan,bus,From about 7:00; whenever a bus is full until about 16:00,7000,9000,per seat,2026-12-19,sample,true

@@ -19,7 +19,8 @@
 		"guides:sql": "node --no-warnings scripts/guides-sql.ts > supabase/seed/guides.sql",
 		"tracker:sql": "node --no-warnings scripts/tracker-sql.ts > supabase/seed/tracker_reports.sql",
 		"health:import": "node --no-warnings scripts/import-osm.ts",
-		"health:sql": "node --no-warnings scripts/health-sql.ts > supabase/seed/health.sql"
+		"health:sql": "node --no-warnings scripts/health-sql.ts > supabase/seed/health.sql",
+		"motorpark:sql": "node --no-warnings scripts/motorpark-sql.ts > supabase/seed/motorparks.sql"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.22.0",

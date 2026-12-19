@@ -248,12 +248,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "motorpark",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "around",
 		planned: "stretch",
 		title: "Motor park departures",
-		description: "When buses leave the motor parks and the usual fare to other towns.",
+		description:
+			"Which Ilorin motor park has buses or cars to another town, the usual departure times and the fare range per seat. No ticket sales. Call lookup with job motorpark, their words as query, the town in to and the park in area if they named one.",
 		examples: [
 			"What time does the first bus leave for Lagos from Offa Garage?",
 			"Bus to Abuja from Ilorin, how much?",

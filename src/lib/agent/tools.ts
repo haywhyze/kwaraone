@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
+import { lookupMotorPark } from "@/lib/motorpark";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
 import { askGuide as askHowtoGuide } from "@/lib/guides";
@@ -30,7 +31,7 @@ export const TOOLS: Anthropic.Tool[] = [
 				query: { type: "string", description: "What they are looking for, e.g. 'rice', 'Tanke to Post Office'." },
 				area: { type: "string", description: "Area or market in Kwara, if they gave one." },
 				from: { type: "string", description: "Fares only: where the trip starts, e.g. 'Post Office'." },
-				to: { type: "string", description: "Fares only: where the trip ends, e.g. 'Unity'." },
+				to: { type: "string", description: "Fares and motor parks: where the trip ends, e.g. 'Unity' or 'Lagos'." },
 				mode: { type: "string", enum: ["keke", "okada", "bus"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
 				unit: { type: "string", description: "Prices only: the unit they asked for as they said it (derica, mudu, paint bucket, 50kg bag, crate). Leave out if they didn't say." },
 			},
@@ -148,6 +149,10 @@ async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): P
 	if (job.id === "tracker") {
 		const found = await lookupTracker(input, ctx.origin);
 		return result(found.data, found.usedSample);
+	}
+	if (job.id === "motorpark") {
+		const departures = await lookupMotorPark(input);
+		return result(departures.data, departures.usedSample);
 	}
 	if (job.id === "pharmacy") {
 		const places = await findHealthPlaces({ ...input, said: ctx.lastUser });
