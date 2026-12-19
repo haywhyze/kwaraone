@@ -308,6 +308,31 @@ export async function providerRatings(providerIds: string[]): Promise<Map<string
 	return out;
 }
 
+export type ReviewLine = { stars: number; text: string | null; date: string };
+
+/**
+ * The latest reviews of each provider: stars, the short text and the day. Nothing about who wrote
+ * it: no name, session, contact or request code leaves this function.
+ */
+export async function providerReviews(providerIds: string[], perProvider = 3): Promise<Map<string, ReviewLine[]>> {
+	const out = new Map<string, ReviewLine[]>(providerIds.map((id) => [id, []]));
+	if (!providerIds.length) return out;
+	const { data, error } = await db()
+		.from("requests")
+		.select("provider_id, rating, review, updated_at")
+		.in("provider_id", providerIds)
+		.eq("status", "reviewed")
+		.not("rating", "is", null)
+		.order("updated_at", { ascending: false })
+		.limit(100);
+	if (error) throw error;
+	for (const r of (data ?? []) as { provider_id: string; rating: number; review: string | null; updated_at: string }[]) {
+		const list = out.get(r.provider_id);
+		if (list && list.length < perProvider) list.push({ stars: r.rating, text: r.review, date: r.updated_at.slice(0, 10) });
+	}
+	return out;
+}
+
 /** Moves a request to 'reviewed' and saves the stars and line, in one transaction (review_request). */
 export async function reviewRequest(args: { code: string; actor: Role; stars: number; text?: string }): Promise<RequestRow & { rating: number; review: string | null }> {
 	const { data, error } = await db().rpc("review_request", {

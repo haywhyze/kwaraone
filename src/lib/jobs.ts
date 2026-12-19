@@ -501,11 +501,12 @@ export const JOBS: Job[] = [
 	// Work and services
 	{
 		id: "artisanreview",
-		shape: "soon",
+		shape: "miniapp",
 		plannedShape: "post",
 		group: "work",
 		title: "Review an artisan",
-		description: "Rate and review an artisan you've used.",
+		description:
+			"Rate an artisan after a finished job (mini app 'artisan', tool review): 1 to 5 stars and a short text. Only someone whose job was booked through KwaraOne and marked done can review. Artisans show their average and number of reviews (find_artisan); reviewers stay anonymous.",
 		examples: ["I want to review my plumber", "That mechanic do bad work, I wan report am", "Rate the tailor in Gambari"],
 	},
 	{
