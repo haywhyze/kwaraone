@@ -179,7 +179,7 @@ export async function lookupFare(input: FareInput): Promise<FareResult> {
 			demand_logged: true,
 			...(onRoute.length && mode ? { other_modes_on_this_route: allowed.filter((r) => onRoute.includes(r)).map(shape) } : {}),
 			nearest_routes: nearest.map((n) => ({ ...shape(n.r), shares_stop: n.shared })),
-			message: `No ${mode ?? ""} fare for ${route} yet. Say so plainly first. Then show the nearest route below as a route that shares a stop, not as this route's fare, with its say line word for word. Demand is already logged; don't call log_demand.`,
+			message: `No ${mode ?? ""} fare for ${route} yet. Say so plainly first.${onRoute.length && mode && allowed.some((r) => onRoute.includes(r)) ? " Then give other_modes_on_this_route: the same route by another vehicle, with its say line." : ""} Then show the nearest route below as a route that shares a stop, not as this route's fare, with its say line word for word. Demand is already logged; don't call log_demand.`,
 		},
 		usedSample: nearest.some((n) => n.r.is_sample),
 	};

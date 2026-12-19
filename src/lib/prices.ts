@@ -171,7 +171,7 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 			...present(shown),
 			...(unitMissing ? { unit_note: `No ${item} price per ${unit}. The prices below are in the units they are sold in; don't convert them.` } : {}),
 			message:
-				"For each price give the item, price, unit as sold and market (a market starting Ilorin or Kwara is a citywide or state figure: say so). End with the say line word for word, once (or each price's own say line if they differ). Never convert between units (derica, mudu, paint bucket, bag) or work out a price for another quantity.",
+				"For each price give the item, price, unit as sold and market (a market starting Ilorin or Kwara is a citywide or state figure: say so). When some prices are sample and some published, put (sample) after each sample price. Never call a sample price checked, and give no date beside a price: the say line carries the dates. End with the say line word for word, once (or each price's own say line if they differ). Never convert between units (derica, mudu, paint bucket, bag) or work out a price for another quantity.",
 		},
 		usedSample: shown.some((r) => r.is_sample),
 	};

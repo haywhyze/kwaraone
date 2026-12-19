@@ -29,7 +29,10 @@ export function sayAll(kind: "fare" | "price" | "listing", rows: Sourced[]): str
 	if (kind === "listing") {
 		return `Listings marked (sample) are sample data, not real farmers' (source: sample, written ${latest(samples)}); the others were posted by farmers on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
 	}
-	return `Figures marked sample are samples, not checked ${kind}s (written ${latest(samples)}); the others are published estimates (${[...new Set(others.map((r) => r.source ?? "source unknown"))].join("; ")}, latest ${latest(others)}).`;
+	const sources = [...new Set(others.map((r) => r.source ?? "source unknown"))].join("; ");
+	if (!samples.length) return `Published estimates, ${sources}, latest ${latest(others)}.`;
+	if (!others.length) return sayLine(kind, samples.reduce((x, y) => ((y.observed_on ?? "") > (x.observed_on ?? "") ? y : x)));
+	return `Figures marked sample are samples, not checked ${kind}s (written ${latest(samples)}); the others are published estimates (${sources}, latest ${latest(others)}).`;
 }
 
 <<<<<<< HEAD
@@ -76,5 +79,22 @@ export function fixLabelLines(reply: string, sayLines: string[]): string {
 		.join("\n")
 		.replace(/\n{3,}/g, "\n\n")
 		.trim();
-	return `${body}\n\n${sayLines.join("\n")}`;
+	return `${body}\n\n${collapseSampleLines(sayLines).join("\n")}`;
+}
+
+/** Sample lines of one kind that differ only by date ("written 2026-12-18" / "2026-12-19") become one, with the latest date. */
+function collapseSampleLines(lines: string[]): string[] {
+	const SAMPLE = /^This is a sample (\w+), not a checked \1 \(source: sample, written (\S+)\)\.$/;
+	const latest = new Map<string, string>();
+	for (const l of lines) {
+		const m = l.match(SAMPLE);
+		if (m && (!latest.has(m[1]!) || m[2]! > latest.get(m[1]!)!)) latest.set(m[1]!, m[2]!);
+	}
+	const out: string[] = [];
+	for (const l of lines) {
+		const m = l.match(SAMPLE);
+		const line = m ? `This is a sample ${m[1]}, not a checked ${m[1]} (source: sample, written ${latest.get(m[1]!)}).` : l;
+		if (!out.includes(line)) out.push(line);
+	}
+	return out;
 }
