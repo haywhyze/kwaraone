@@ -20,6 +20,8 @@ Use fictional examples only. Reports and evidence can appear publicly. Leave out
 
 ## Follow one problem from start to finish
 
+[Replay the blocked drain in Tanke](https://app.kwaraone.workers.dev/r/KW-8913/present). Choose **Replay history** to see the recorded events, including an automatic reminder. This fictional case uses illustrations. On an open report, choose **Present** to let another resident scan the QR code and follow the same issue. [Two-minute walkthrough](docs/REPORT_DEMO.md)
+
 1. **Resident** — Try “There's a big pothole on Tanke road.” This creates a demo report or joins a matching open issue nearby. Save the returned code and open the report link.
 2. **Agent** — The model extracts a category, area and summary. A database function matches the location, selects an office, checks for duplicates and records the event. If the location is unclear, the assistant asks for a landmark.
 3. **Follow-up** — New reports still waiting after two minutes become eligible for a reminder on the next scheduled check. Repeated checks cannot create duplicate reminders for the same chase.

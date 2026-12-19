@@ -14,6 +14,7 @@ const when = (iso: string) =>
 
 export default function OfficerPage() {
 	const [view, setView] = useState<View | null>(null);
+	const [search, setSearch] = useState("");
 	const [signedOut, setSignedOut] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [notices, setNotices] = useState<string[]>([]);
@@ -84,8 +85,11 @@ export default function OfficerPage() {
 	const open = view.reports.filter((r) => r.status !== "fixed");
 	const fixed = view.reports.filter((r) => r.status === "fixed");
 	const unseen = open.filter((r) => r.status === "new" || r.status === "reopened");
+	const filter = search.trim().toLowerCase();
+	const matches = (r: Report) => [r.code, r.area, r.summary].some(text => text?.toLowerCase().includes(filter));
+	const matchingFixed = fixed.filter(matches);
 	const groups = new Map<string, Report[]>();
-	for (const r of open) {
+	for (const r of open.filter(matches)) {
 		const key = `${r.area ?? "Area not placed"} · ${r.category}`;
 		groups.set(key, [...(groups.get(key) ?? []), r]);
 	}
@@ -136,6 +140,7 @@ export default function OfficerPage() {
 							known.current = null;
 							setNotices([]);
 							setView(null);
+							setSearch("");
 							setSignedOut(true);
 						}}
 					>
@@ -143,7 +148,16 @@ export default function OfficerPage() {
 					</button>
 				</div>
 
-				{open.length === 0 && <p className="mt-6 text-sm text-neutral-600">No open reports. New ones appear here as residents file them.</p>}
+				<div className="mt-4 flex items-center gap-3">
+					<label className="min-w-0 flex-1">
+						<span className="sr-only">Find a report by code, area or problem</span>
+						<input type="search" value={search} onChange={e => setSearch(e.target.value)}
+							placeholder="Find a code, area or problem" className="min-h-12 w-full rounded-control border border-line bg-surface px-4 text-base" />
+					</label>
+					{filter && <button type="button" className="min-h-11 font-semibold text-accent-strong" onClick={() => setSearch("")}>Show all</button>}
+				</div>
+				{filter && !groups.size && !matchingFixed.length && <p role="status" className="mt-4 text-sm text-ink-2">No matching reports in this office.</p>}
+				{!filter && open.length === 0 && <p className="mt-6 text-sm text-neutral-600">No open reports. New ones appear here as residents file them.</p>}
 				{[...groups].map(([group, items]) => (
 					<section key={group} className="mt-5">
 						<h2 className="text-xs font-semibold uppercase tracking-wider text-ink-3">{group}</h2>
@@ -155,11 +169,11 @@ export default function OfficerPage() {
 					</section>
 				))}
 
-				{fixed.length > 0 && (
+				{matchingFixed.length > 0 && (
 					<section className="mt-7">
 						<h2 className="text-xs font-semibold uppercase tracking-wider text-ink-3">Fixed</h2>
 						<ul className="mt-2 space-y-4">
-							{fixed.map((r) => (
+							{matchingFixed.map((r) => (
 								<ReportCard key={r.code} report={r} flash={flash.has(r.code)} onChange={load} />
 							))}
 						</ul>
@@ -181,6 +195,7 @@ function ReportCard({ report: r, flash, onChange }: { report: Report; flash: boo
 					{r.code}
 				</Link>
 				{r.is_sample && <SampleTag />}
+				<Link href={`/r/${r.code}/present`} target="_blank" rel="noopener noreferrer" className="-my-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent-strong underline">Present</Link>
 				{r.chased && unseen && <span className="text-xs text-ink-3">Reminder sent</span>}
 				<span className={`ml-auto max-w-full rounded-control px-3 py-1 text-sm font-semibold break-words ${unseen ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-strong"}`}>
 					{r.status_label}

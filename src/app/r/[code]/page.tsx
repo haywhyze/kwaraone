@@ -1,40 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useLive } from "@/lib/use-live";
+import { useReport } from "@/lib/use-report";
+import { Reminder } from "@/components/report-reminder";
 import { AppHeader, Card, HeaderLink, PageError, PageLoading, SampleTag, SectionLabel } from "@/components/ui";
 import { Evidence, ReportUpdate } from "@/components/report-update";
-import { STATUS, progressLabel, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
-
-type Page = {
-	followerCount: number | null;
-	following: boolean;
-	followButton: string | null;
-	canAttach: boolean;
-	canDispute: boolean;
-	report: {
-		code: string;
-		category: string;
-		summary: string;
-		area: string | null;
-		lga: string | null;
-		office: string | null;
-		office_source: string | null;
-		status: ReportStatus;
-		report_count: number;
-		created_at: string;
-		updated_at: string;
-		seen_at?: string | null;
-		fixed_at?: string | null;
-		fix_note: string | null;
-		fix_photo_url: string | null;
-		is_sample: boolean;
-		pinned: boolean;
-	};
-	events: ReportEvent[];
-};
+import { STATUS, progressLabel, type ReportEvent } from "@/lib/report-lifecycle";
 
 const when = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(
@@ -56,32 +29,10 @@ const KIND: Record<string, string> = {
 
 export default function ReportPage() {
 	const { code } = useParams<{ code: string }>();
-	const [page, setPage] = useState<Page | null>(null);
-	const [error, setError] = useState<string | null>(null);
+	const { page, error, load } = useReport(code);
 	const [showAll, setShowAll] = useState(false);
 	const [joining, setJoining] = useState(false);
 	const [followError, setFollowError] = useState("");
-
-	// Pings and polling can overlap: only the newest request may update the page.
-	const latest = useRef(0);
-	const load = useCallback(async () => {
-		const mine = ++latest.current;
-		const res = await fetch(`/api/r/${encodeURIComponent(code)}`, { cache: "no-store" }).catch(() => null);
-		if (!res) {
-			if (mine === latest.current) setError("Couldn’t refresh this report. Check your connection and try again.");
-			return;
-		}
-		const body = (await res.json().catch(() => null)) as (Page & { error?: string }) | null;
-		if (mine !== latest.current) return;
-		if (!res.ok || !body) {
-			setError(body?.error ?? "Couldn't load this report.");
-			return;
-		}
-		setError(null);
-		setPage(body);
-	}, [code]);
-
-	useLive(page ? `rep:${page.report.code}` : null, load);
 
 	async function follow() {
 		setJoining(true);
@@ -102,8 +53,8 @@ export default function ReportPage() {
 
 	// Officers can name stages freely, repeat a stage, or fix the issue directly.
 	// Use the posted history in order, never infer missing steps from today's status.
-	const stages = page.events.filter((event) => event.actor === "officer" || event.kind === "reopened" || event.kind === "evidence");
-	const compact = stages.length ? stages : page.events;
+	const stages = page.events.filter((event) => event.actor === "officer" || event.kind === "reopened" || ["chased", "evidence", "merged", "routed"].includes(event.kind));
+	const compact = stages.some(e => e.actor === "officer" || e.kind === "reopened") ? stages : page.events;
 	const entries = showAll ? page.events : compact;
 	const latestUpdate = entries.at(-1);
 	const hasActions = page.canAttach || page.canDispute || page.followerCount != null;
@@ -111,7 +62,7 @@ export default function ReportPage() {
 	return (
 		<div className="min-h-dvh bg-paper">
 			<AppHeader subtitle={<span className="text-xs text-ink-3">Report details</span>}>
-				<HeaderLink href="/map">Map</HeaderLink>
+				<HeaderLink href={`/r/${r.code}/present`}>Present</HeaderLink>
 				<HeaderLink href="/">Chat</HeaderLink>
 			</AppHeader>
 			<main className="mx-auto w-full max-w-xl px-4 pt-5 pb-10 sm:pt-8 lg:max-w-5xl lg:px-8">
@@ -137,8 +88,10 @@ export default function ReportPage() {
 							<p className="mt-1 text-sm break-words text-ink-3">
 								{[r.area ?? "Area not placed", r.lga].filter(Boolean).join(", ")} · <span className="capitalize">{r.category}</span>
 							</p>
-							{r.status === "new" && <p className="mt-2 text-sm text-ink-2">Waiting for the office to respond.</p>}
-							{r.status === "reopened" && <p className="mt-2 text-sm text-danger">The office has been alerted to the dispute.</p>}
+							<div className="mt-3 text-sm text-ink-2">
+								<Reminder key={page.serverTime} page={page} />
+							</div>
+							{r.status === "reopened" && <p className="mt-2 text-sm text-danger">This dispute is back in the demo office queue.</p>}
 							{legacyFix && (
 								<div className="mt-3 rounded-control bg-accent-soft p-3 text-sm break-words text-accent-strong">
 									<p className="font-semibold">Marked fixed · {when(r.fixed_at ?? r.updated_at)}</p>
@@ -147,6 +100,50 @@ export default function ReportPage() {
 								</div>
 							)}
 						</div>
+						{hasActions && (
+							<div className="border-b border-line bg-paper px-4 pt-3 pb-2 sm:px-6">
+								{(page.canAttach || page.canDispute) && (
+									<div className={page.followerCount != null ? "mb-2 border-b border-line pb-3" : "pb-1"}>
+										<ReportUpdate key={r.fixed_at ?? r.code} code={r.code} action={page.canDispute ? "dispute" : "attach"} fixedAt={r.fixed_at} onChange={load} />
+									</div>
+								)}
+								{page.followerCount != null && (
+									<div className="pb-2 text-sm text-ink-2">
+										<div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
+											<span>
+												{page.followerCount} {page.followerCount === 1 ? "follower" : "followers"}
+											</span>
+											{page.following ? (
+												<Link href="/#following" className="inline-flex min-h-11 items-center font-semibold text-accent-strong underline underline-offset-2">
+													Following · View updates
+												</Link>
+											) : (
+												page.followButton && (
+													<button
+														type="button"
+														disabled={joining}
+														onClick={follow}
+														className="min-h-11 rounded-control bg-accent px-3 py-2 font-semibold text-white hover:bg-accent-strong disabled:opacity-50"
+													>
+														{joining ? "Joining…" : page.followButton}
+													</button>
+												)
+											)}
+										</div>
+										{(page.following || r.status !== "fixed") && (
+											<p className="mt-1 leading-snug">
+												{page.following ? "Updates appear in chat on this browser." : "Follow updates in chat on this browser. No sign-in needed."}
+											</p>
+										)}
+										{followError && !page.following && (
+											<p role="alert" className="mt-1 text-danger">
+												{followError}
+											</p>
+										)}
+									</div>
+								)}
+							</div>
+						)}
 						<div className="px-4 pt-4 sm:px-6">
 							<div className="mb-4 flex items-center justify-between gap-2">
 								<SectionLabel>Report timeline</SectionLabel>
@@ -178,53 +175,9 @@ export default function ReportPage() {
 						</div>
 					</Card>
 					<div className="min-w-0 space-y-4">
-						{hasActions && (
-							<Card className="px-4 pt-3 pb-2 sm:px-5">
-								{(page.canAttach || page.canDispute) && (
-									<div className={page.followerCount != null ? "mb-2 border-b border-line pb-3" : "pb-1"}>
-										<ReportUpdate key={r.fixed_at ?? r.code} code={r.code} action={page.canDispute ? "dispute" : "attach"} fixedAt={r.fixed_at} onChange={load} />
-									</div>
-								)}
-								{page.followerCount != null && (
-									<div className="pb-2 text-sm text-ink-2">
-										<div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
-											<span>
-												{page.followerCount} {page.followerCount === 1 ? "follower" : "followers"}
-											</span>
-											{page.following ? (
-												<Link href="/#following" className="inline-flex min-h-11 items-center font-semibold text-accent-strong underline underline-offset-2">
-													Following · View updates
-												</Link>
-											) : (
-												page.followButton && (
-													<button
-														type="button"
-														disabled={joining}
-														onClick={follow}
-														className="min-h-11 rounded-control bg-accent px-3 py-2 font-semibold text-white hover:bg-accent-strong disabled:opacity-50"
-													>
-														{joining ? "Joining…" : page.followButton}
-													</button>
-												)
-											)}
-										</div>
-										{(page.following || r.status !== "fixed") && (
-											<p className="mt-1 leading-snug">
-												{page.following ? "Updates appear in chat on this browser." : "Get updates in chat. No name or contact details needed."}
-											</p>
-										)}
-										{followError && !page.following && (
-											<p role="alert" className="mt-1 text-danger">
-												{followError}
-											</p>
-										)}
-									</div>
-								)}
-							</Card>
-						)}
 						<Card className="px-4 pt-4 pb-2 sm:px-5">
 							<div className="flex items-center gap-2">
-								<SectionLabel>Office</SectionLabel>
+								<SectionLabel>Demo office</SectionLabel>
 								{r.office && <SampleTag />}
 							</div>
 							<p className="mt-2 font-semibold break-words">{r.office ?? "No office listed"}</p>

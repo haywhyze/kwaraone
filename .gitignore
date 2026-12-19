@@ -52,3 +52,6 @@ next-env.d.ts
 
 # local Claude Code config
 /.claude
+
+# Supabase CLI link and local project metadata
+/supabase/.temp/
