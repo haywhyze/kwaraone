@@ -6,7 +6,7 @@ import type { Place } from "../src/lib/places.ts";
 import type { FareRow } from "../src/lib/transit.ts";
 
 await import("./alias-loader.mjs");
-const { planRoute, routeFeedback } = await import("../src/lib/route-planner.ts");
+const { planRoute, routeFeedback, clarifiedTrip } = await import("../src/lib/route-planner.ts");
 const { bestTrip, transitGraph } = await import("../src/lib/transit.ts");
 
 const seed = (file: string) => readFileSync(new URL(`../supabase/seed/${file}`, import.meta.url), "utf8").trim();
@@ -94,3 +94,47 @@ check(routeFeedback(answer, "Yes!")?.vote === "yes" && routeFeedback(answer, "no
 check(routeFeedback(answer, "na so")?.route === "Post Office → Tanke", "vote contains its route");
 check(!routeFeedback("Shall I post it?", "yes") && !routeFeedback(answer, "No, book a clinic"), "no unrelated votes");
 console.log(`${cases.length} phrases passed plus route and feedback checks (${graph.size} stops).`);
+
+const route = (query: string, now = "2026-12-19T12:00:00Z") => planRoute({ query }, rows, areas, places, new Date(now));
+const mapped = (query: string, phrase: string) => {
+	const result = route(query);
+	check(result.reply.includes(phrase) && result.reply.includes("/map?trip=") && result.reply.includes("OpenStreetMap"), query + "\n" + result.reply);
+	return result.reply;
+};
+mapped("Bus from Post Office to Tanke", "3.2 km");
+mapped("Walk from Post Office to Tanke", "Walk to Tanke Junction");
+mapped("Keke from Post Office to Tanke at 6am", "6.3 km");
+mapped("Post Office to Tanke tonight", "Take a bus");
+mapped("How I go reach Tanke from Post Office at 9 pm?", "Take a bus");
+mapped("GRA to Post Office by okada", "No okada on Ahmadu Bello Way");
+mapped("Sango to Kwara Poly", "Kwara State Polytechnic");
+mapped("Oko Olowo to Adeta", "Oko-Olowo Junction");
+mapped("Airport Junction to Tanke", "Ilorin International Airport");
+mapped("Geri Alimi Interchange to Mandate", "Take a keke");
+const coded = mapped("J3460498828 to Tanke", "Walk to Post Office");
+check(routeFeedback(coded, "yes")?.vote === "yes", "junction code feedback");
+for (const q of ["J1810724465 to Tanke", "J999999999 to Tanke", "J937788438 to Tanke", "Atlantis to Offa Garage"]) {
+	const r = route(q);
+	check(r.missing && !r.reply.includes("/map") && !r.reply.includes("₦") && r.reply.split("?").length === 2, q + "\n" + r.reply);
+}
+for (const q of ["Okada from Offa Garage to Tanke at 21:00", "Keke from Tanke to Post Office by 5:59am",
+	"Keke from Post Office to Tanke at 8:55 pm", "okada from Tanke to Fate tonight", "Keke from Tanke to Post Office at 2:30 AM"]) {
+	const r = route(q);
+	check(r.missing && r.reply.includes("9 pm to 6 am") && !r.reply.includes("/map?trip="), q + "\n" + r.reply);
+}
+check(route("keke from Post Office to Tanke now", "2026-12-19T20:00:00Z").missing, "9 pm Lagos");
+check(route("keke from Post Office to Tanke now", "2026-12-19T05:00:00Z").reply.includes("Total fare"), "6 am Lagos");
+check(!bestTrip(graph, "Offa Garage", "Post Office", "keke", 20 * 60 + 44), "restriction also applies to a later ride");
+check(!route("okada from Amodu Bello Way to GRA").reply.includes("₦"), "alternative road spelling");
+const followup = clarifiedTrip("How I go reach Atlantis from Tanke?", unknown.reply, "Unilorin");
+check(followup && route(followup.query).reply.startsWith("Tanke → University of Ilorin"), "preserve the known endpoint");
+const incomplete = "keke from Atlantis to Tanke at 10 pm";
+const complete = clarifiedTrip(incomplete, route(incomplete).reply, "Post Office");
+check(complete && route(complete.query).reply.includes("9 pm to 6 am"), "clarification retains restrictions");
+check(!clarifiedTrip(incomplete, "Book a clinic?", "Post Office"), "unrelated context");
+// All eleven intersections in Table 2 of the Ilorin traffic study.
+for (const name of ["Oja-Oba Pakata", "Offa Garage Roundabout", "Tanke Junction", "Maraba Junction", "Gambari Junction",
+	"Rheomich Junction", "Stadium Road Junction", "Royals Junction", "Ita Amodu Junction", "NYSC Secretariat", "Gaa-Akanbi Roundabout"]) {
+	mapped(name + " to Post Office", "→ Post Office");
+}
+console.log("PASS road distances, timed trips, all 11 study junctions, walking, map codes, and follow-ups");

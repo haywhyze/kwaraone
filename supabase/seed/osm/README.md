@@ -25,3 +25,63 @@ node alone, on the south-west edge and about 1.5 km from this centre.
 
 `areas.point_source` says where a point comes from: `osm` (the feature in `osm_ref`) or `override` (our own point,
 reason in `point_note`). In `areas.csv` a blank `point_source` means `osm`; only overrides fill the last two columns.
+
+## Ilorin road routing
+
+The 19 December 2026 [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot covers
+8.38–8.61 N, 4.43–4.73 E. The road extract, indices and route geometry are derived databases
+© OpenStreetMap contributors, available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+`ilorin-roads.json.gz` contains 22,374 highway ways and 181,690 nodes. It retains routing tags,
+road names and topology, with coordinates in ten-millionths of a degree. No turn restrictions
+were returned. The importer stops for review if any appear in a future extract.
+
+Run `pnpm roads:build` from the repository root to regenerate the Worker index and the two
+public map assets offline. Run `pnpm roads:test` to rebuild in memory, compare all outputs
+and verify every segment. For a deliberate refresh, run `node scripts/roads/import.ts` with
+a saved Overpass JSON response as its argument, or omit the argument for a new download.
+Review changed coverage, road names, access tags, landmarks and restriction sources before
+updating the fixtures. Old map links expire when the path version changes.
+
+### Coverage and evidence
+
+- A major junction is an in-bounds node with at least three distinct arms on motorway, trunk,
+  primary, secondary or tertiary roads including their links. All 467 are shown. Including
+  all 36 roundabout ways adds 16 points, for 483 total. Split carriageways may have several
+  points. This counts OSM junction nodes, not separately named neighbourhoods.
+- Four motorway forks are map-only. The other 479 have a stop name or a J-prefixed OSM node
+  code. An unnamed fork connects on foot to the closest connected stop. For approaches over
+  1.5 km, ask about that stop instead of assuming a long walk. Explicit walking trips support
+  direct paths up to 5 km between named stops. Trips still have a four-step maximum.
+- The 85 stop anchors reuse the area and place seeds. The [Ilorin intersection study, Table 2](https://journals.abuad.edu.ng/ajeas/article/download/1959/1146/8376#page=4)
+  supplies eleven junction names. The [bus-stop survey](https://www.researchgate.net/publication/376587223_IMPACT_OF_BUS_STOP_CHARACTERISTICS_ON_TRANSPORTATION_IN_ILORIN_METROPOLIS)
+  supplies field locations, including Olunlade, Geri Alimi, the airport stop and Kwara Poly.
+  See `scripts/roads/stops.ts` for individual OSM and survey references. Other checks include
+  [Oko Olowo](https://www.geonames.org/12220044/oko-olowo.html),
+  [Royals](https://ng.near-place.com/restaurant-nearby-royals-eatery-sultan-road-junction-off-ibrahim-taiwo-road-ilorin),
+  [Ita Amodu](https://nigeria.worldplaces.me/review/203380236-ita-amodu.html) and
+  [Tunde Idiagbon Bridge at Tipper Garage](https://kwarastate.gov.ng/key-projects/).
+  Boarding points are approximate. The compiler snaps them to connected roads within 220 m,
+  allowing 850 m for the university campus centre. The airport stop is on the approach road.
+- Offline Dijkstra searches use directed road segments, roundabouts, access, barriers, surface
+  and road-class speeds. Distances sum the mapped segments. Times use sample moving speeds
+  and three minutes per boarding. No live traffic, timetables or operator GPS tracks are available.
+  Fare data comes from the existing listings, with three published Daily Trust estimates dated
+  29 December 2025. Other fares, additional connections in `src/lib/sample-corridors.ts` and
+  journey times are samples. A road connection alone never creates a vehicle service.
+
+### Restrictions checked on 19 December 2026
+
+- [Kwara State, 13 November 2024](https://kwarastate.gov.ng/press_releases/kwara-govt-says-shuttle-buses-taxi-permitted-on-ahmadu-bello-way/)
+  permits shuttle buses on Ahmadu Bello Way. [KWARTMA, 5 April 2025](https://www.kwaramoc.com.ng/2025/04/kwartma-outlines-alternative-routes-as.html)
+  bars commercial motorcycles and tricycles from both using and crossing it. The compiler
+  blocks every mapped spelling, two connecting circles and their shared vertices for these
+  modes. The GRA bus uses an explicit waypoint on the appropriate carriageway in each direction.
+- [Kwara State, 15 October 2026](https://www.kwaramoc.com.ng/2026/10/kwsg-community-policing-council-urge.html?hl=en_US)
+  confirms 6 am to 9 pm for commercial motorcycles and tricycles. Untimed requests give a
+  daytime plan. Timed requests check each leg in Lagos time, including its estimated end.
+  A ride with an unspecified vehicle is also withheld during restricted hours.
+- [A 2012 report](https://www.ilorin.info/fullnews.php?id=1815) lists additional motorcycle
+  restrictions. Current enforcement and precise boundaries could not be confirmed. The compiler
+  conservatively excludes matching named roads and the approximate GRA core for okada.
+  This can cause a detour. Unnamed roads, missing tags or subsequent local orders can change
+  what is possible on the ground. Confirm the service and signage locally.

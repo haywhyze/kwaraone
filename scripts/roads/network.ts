@@ -1,0 +1,175 @@
+// Offline only. The Worker reads the compiled legs, never the full road graph.
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+
+type Tags = Record<string, string>;
+type Extract = {
+	timestamp: string;
+	nodes: [number, number, number, Tags?][];
+	ways: [number, number[], Tags, string][];
+};
+export type Mode = "walk" | "okada" | "keke" | "bus" | "ride";
+export type Point = { lat: number; lng: number };
+type Road = { id: number; name: string; tags: Tags; major: boolean; blocked: boolean };
+export type Vertex = Point & {
+	id: number; tags: Tags; edges: Edge[]; major: Set<number>; restricted: boolean;
+};
+type Edge = { to: Vertex; road: Road; metres: number; reverse: boolean };
+
+export function distance(a: Point, b: Point) {
+	return Math.hypot((b.lat - a.lat) * 111195, (b.lng - a.lng) * 109970);
+}
+
+// Amadu and Amodu are the spellings on the two stretches in OSM.
+// Include the intervening circles at Sulu Gambari and Pipeline.
+const restrictedCircles = new Set([203930261, 220501591]);
+export function restrictedRoad(name: string, id: number) {
+	return /^a[hm]*[ao]du bello (way|road)\b/i.test(name) || restrictedCircles.has(id);
+}
+
+// Older motorcycle-only business routes. Conservative exclusions for mapped
+// names and the Government House core, not a claim of a surveyed GRA boundary.
+function historicOkada(road: Road, at: Point) {
+	if (at.lat >= 8.478 && at.lat <= 8.494 && at.lng >= 4.565 && at.lng <= 4.586) return true;
+	return /^(murtala|muritala|abdul ?aziz attah|umar saro|fate road|obb?o road|new yidi|[sz]ulu gambari|iloff?a|offa road|olfa road|lajorin)\b/i.test(road.name);
+}
+
+export function readNetwork() {
+	const raw: Extract = JSON.parse(gunzipSync(readFileSync("supabase/seed/osm/ilorin-roads.json.gz")).toString());
+	const nodes = new Map<number, Vertex>();
+	for (const [id, lat, lon, tags = {}] of raw.nodes) {
+		nodes.set(id, { id, lat: lat / 1e7, lng: lon / 1e7, tags, edges: [], major: new Set(), restricted: false });
+	}
+	const circles: number[][] = [];
+	for (const [id, ids, tags, name] of raw.ways) {
+		const major = /^(motorway|trunk|primary|secondary|tertiary)(?:_link)?$/.test(tags.highway!);
+		const road = { id, tags, name, major, blocked: restrictedRoad(name, id) };
+		if (tags.junction === "roundabout") circles.push(ids);
+		for (let i = 1; i < ids.length; i++) {
+			const a = nodes.get(ids[i - 1]!)!;
+			const b = nodes.get(ids[i]!)!;
+			if (road.blocked) a.restricted = b.restricted = true;
+			if (major) {
+				a.major.add(b.id);
+				b.major.add(a.id);
+			}
+			const metres = distance(a, b);
+			a.edges.push({ to: b, road, metres, reverse: false });
+			b.edges.push({ to: a, road, metres, reverse: true });
+		}
+	}
+	return { nodes, circles, timestamp: raw.timestamp, ways: raw.ways.length };
+}
+
+function access(t: Tags, mode: Mode) {
+	const override = mode === "walk" ? t.foot : mode === "okada" ? t.motorcycle : mode === "bus" ? t.bus ?? t.psv : t.motorcar;
+	const value = override ?? (mode !== "walk" ? t.motor_vehicle ?? t.vehicle : undefined) ?? t.access;
+	if (value && !/^(yes|permissive|designated|official|public)$/.test(value)) return false;
+	if (t.barrier && !value && !/^(cattle_grid|toll_booth|entrance)$/.test(t.barrier)) return false;
+	return true;
+}
+
+// Sample moving speeds in km/h. Avoid shortcuts across parking courts and
+// prefer the main network for shared vehicles. Walking ignores car one-ways.
+const speeds: Record<string, number> = {
+	motorway: 50, trunk: 32, primary: 26, secondary: 23, tertiary: 21, unclassified: 16, residential: 13, living_street: 9, service: 7,
+};
+export function speed(from: Vertex, edge: Edge, mode: Mode) {
+	const { road, reverse, to } = edge;
+	const t = road.tags;
+	const kind = t.highway!.replace(/_link$/, "");
+	if (!access(t, mode) || !access(from.tags, mode) || !access(to.tags, mode) || t.area === "yes") return 0;
+	const oneway = t["oneway:" + (mode === "walk" ? "foot" : mode === "okada" ? "motorcycle" : mode)] ?? (mode === "walk" ? "no" : t.oneway ?? (t.junction === "roundabout" || kind === "motorway" ? "yes" : "no"));
+	if (reverse ? /^(yes|1|true)$/.test(oneway) : oneway === "-1") return 0;
+	if (mode !== "bus" && mode !== "ride" && (kind === "motorway" || t.motorroad === "yes")) return 0;
+	if (mode === "walk") return speeds[kind] || /^(footway|path|pedestrian|steps|track)$/.test(kind) ? 4.5 : 0;
+	// Exclude shared nodes too: KWARTMA prohibits crossing the corridor.
+	if ((mode === "keke" || mode === "okada") && (road.blocked || from.restricted || to.restricted)) return 0;
+	if (mode === "okada" && (historicOkada(road, from) || historicOkada(road, to))) return 0;
+	const limit = Number.parseInt(t.maxspeed ?? "", 10) || 60;
+	const rough = /^(dirt|unpaved|sand|earth|gravel)$/.test(t.surface ?? "");
+	return Math.min(limit, speeds[kind] ?? 0, rough ? 10 : mode === "keke" ? 22 : mode === "okada" ? 30 : 45);
+}
+
+type Entry = { node: Vertex; seconds: number };
+function push(heap: Entry[], item: Entry) {
+	let i = heap.length;
+	while (i > 0) {
+		const parent = (i - 1) >> 1;
+		if (heap[parent]!.seconds <= item.seconds) break;
+		heap[i] = heap[parent]!;
+		i = parent;
+	}
+	heap[i] = item;
+}
+function pop(heap: Entry[]) {
+	const first = heap[0]!;
+	const last = heap.pop()!;
+	if (heap.length) {
+		let i = 0;
+		while (2 * i + 1 < heap.length) {
+			let child = 2 * i + 1;
+			if (heap[child + 1] && heap[child + 1]!.seconds < heap[child]!.seconds) child++;
+			if (heap[child]!.seconds >= last.seconds) break;
+			heap[i] = heap[child]!;
+			i = child;
+		}
+		heap[i] = last;
+	}
+	return first;
+}
+
+// One Dijkstra search serves all destinations from this hub. Multiple origins
+// give the nearest connected boarding point by walking time in a single pass.
+export function search(origin: Vertex | Vertex[], mode: Mode, targets: Set<Vertex>, maxSeconds = Infinity) {
+	const origins = Array.isArray(origin) ? origin : [origin];
+	const heap: Entry[] = origins.map(node => ({ node, seconds: 0 }));
+	const best = new Map<Vertex, number>(origins.map(node => [node, 0]));
+	const before = new Map<Vertex, Vertex>();
+	const pending = new Set(targets);
+	while (heap.length && pending.size) {
+		const { node, seconds } = pop(heap);
+		if (seconds !== best.get(node)) continue;
+		pending.delete(node);
+		for (const e of node.edges) {
+			const kph = speed(node, e, mode);
+			if (!kph) continue;
+			const cost = seconds + e.metres * 3.6 / kph;
+			if (cost > maxSeconds || cost >= (best.get(e.to) ?? Infinity)) continue;
+			best.set(e.to, cost);
+			before.set(e.to, node);
+			push(heap, { node: e.to, seconds: cost });
+		}
+	}
+	return (end: Vertex) => {
+		if (!before.has(end)) return null;
+		const path = [end];
+		let metres = 0;
+		for (let v = end; before.has(v);) {
+			const previous = before.get(v)!;
+			metres += distance(v, previous);
+			path.push(previous);
+			v = previous;
+		}
+		path.reverse();
+		return measure(path, metres, best.get(end)!, mode);
+	};
+}
+
+function measure(path: Vertex[], metres: number, seconds: number, mode: Mode) {
+	const minutes = Math.max(1, Math.ceil(seconds / 60 + (mode === "walk" ? 0 : 3)));
+	return { metres: Math.round(metres), minutes, seconds, path };
+}
+
+// The GRA fare row specifies a corridor. Use its correct carriageway in
+// each direction and count boarding just once across the two searches.
+export function viaBello(from: Vertex, to: Vertex, waypoint: Vertex) {
+	if (!waypoint?.restricted) throw Error("Check Ahmadu Bello Way mapping");
+	const first = search(from, "bus", new Set([waypoint]))(waypoint);
+	const last = search(waypoint, "bus", new Set([to]))(to);
+	if (!first || !last) throw Error("Missing Ahmadu Bello Way segment");
+	const path = [...first.path.slice(0, -1), ...last.path];
+	if (path.length !== new Set(path).size) throw Error("Check for a detour on the GRA route");
+	const metres = path.slice(1).reduce((total, v, i) => total + distance(path[i]!, v), 0);
+	return measure(path, metres, first.seconds + last.seconds, "bus");
+}

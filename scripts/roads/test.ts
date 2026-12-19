@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { readNetwork, restrictedRoad, speed, type Vertex } from "./network.ts";
+import { junctionIds, roadIndex, roadVersion, stopAliases, accessWalks } from "../../src/lib/roads.generated.ts";
+import { mapLegs, type NetworkData } from "../../src/lib/trip-map.ts";
+
+const data: NetworkData = JSON.parse(readFileSync("public/ilorin-trips.json", "utf8"));
+const { pins, stops, restricted } = JSON.parse(readFileSync("public/ilorin-junctions.json", "utf8")) as {
+	restricted: [[number, number], [number, number]][];
+	pins: [number, number, number, string | null, string][]; stops: [string, number, number][];
+};
+const { nodes, circles, ways } = readNetwork();
+assert.equal(ways, 22374);
+assert.equal(data.version, roadVersion);
+assert.equal(Object.keys(roadIndex).length, data.paths.length);
+const mapped = new Set(pins.map(([id]) => id));
+for (const v of nodes.values()) {
+	if (v.major.size >= 3 && v.lat >= 8.38 && v.lat <= 8.61 && v.lng >= 4.43 && v.lng <= 4.73) assert(mapped.has(v.id));
+}
+for (const circle of circles) assert(circle.some(id => mapped.has(id)));
+assert.equal(pins.length, 483);
+assert.equal(stops.length, 85);
+assert.equal(Object.keys(junctionIds).length, 479);
+for (const [id, , , label] of pins) {
+	assert.equal(junctionIds["J" + id] ?? null, label);
+	if (!label) assert(nodes.get(id)!.edges.every(e => e.road.tags.highway!.startsWith("motorway")));
+	else if (!stopAliases[label]) assert(roadIndex[[label, accessWalks[label], "walk"].join("|")]);
+}
+for (const [name] of stops) assert(data.paths.some(p => p.from === name && p.to !== name));
+console.log("PASS all major forks, roundabouts, boarding points and map codes");
+
+const v: Vertex = { id: 1, lat: 8.5, lng: 4.5, edges: [], tags: {}, restricted: false, major: new Set() };
+const e = { to: { ...v, id: 2 }, road: { id: 1, name: "", major: true, blocked: false, tags: { highway: "primary" } }, metres: 20, reverse: false };
+function segment(tags: Record<string, string>, reverse = false) {
+	return { ...e, reverse, road: { ...e.road, tags: { ...e.road.tags, ...tags } } };
+}
+assert(!speed(v, segment({ oneway: "yes" }, true), "bus"));
+assert(!speed(v, segment({ oneway: "-1" }), "keke"));
+assert(speed(v, segment({ oneway: "-1" }, true), "keke"));
+assert(!speed(v, segment({ junction: "roundabout" }, true), "bus"));
+assert(speed(v, segment({ oneway: "yes" }, true), "walk"));
+assert(!speed(v, segment({ "oneway:foot": "yes" }, true), "walk"));
+assert(!speed(v, segment({ access: "private" }), "walk"));
+assert(!speed(v, segment({ motorcycle: "no" }), "okada"));
+assert(!speed(v, segment({ highway: "footway" }), "keke"));
+assert(!speed(v, segment({ highway: "motorway" }), "walk"));
+assert(!speed(v, segment({ highway: "motorway" }), "okada"));
+assert(!speed(v, segment({ highway: "motorway" }), "keke"));
+assert(speed(v, segment({ highway: "footway" }), "walk"));
+assert(speed(v, segment({ highway: "residential" }), "bus") < speed(v, e, "bus"));
+assert(!speed(v, { ...e, road: { ...e.road, name: "Murtala Muhammad Road" } }, "okada"));
+for (const name of ["Ahmadu Bello Way", "Amadu Bello Way", "Amodu Bello way", "Ahmadu Bello Road"]) assert(restrictedRoad(name, 0));
+for (const mode of ["keke", "okada"] as const) {
+	assert(!speed({ ...v, restricted: true }, e, mode));
+	assert(!speed(v, { ...e, to: { ...e.to, restricted: true } }, mode));
+	assert(!speed(v, { ...e, road: { ...e.road, blocked: true } }, mode));
+}
+assert(speed({ ...v, restricted: true }, e, "bus"));
+console.log("PASS one-way streets, vehicle access, walking, road classes and banned crossings");
+
+// Check the exported polylines independently of the speed predicate.
+const forbidden = new Set<string>();
+for (const node of nodes.values()) {
+	if (node.restricted) forbidden.add([+node.lat.toFixed(6), +node.lng.toFixed(6)].join(","));
+}
+assert(forbidden.size > 20);
+assert(restricted.length > 20);
+type Point = [number, number];
+function side(a: Point, b: Point, c: Point) {
+	return Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+}
+for (const [id, path] of data.paths.entries()) {
+	assert.deepEqual(roadIndex[[path.from, path.to, path.mode].join("|")], [id, path.metres, path.minutes]);
+	assert(path.kinds.length && path.metres > 0 && path.minutes > 0);
+	const [leg] = mapLegs(roadVersion + "-" + id, data)!;
+	const touchesBello = leg!.points.some(p => forbidden.has(p.join(",")));
+	if (path.mode === "okada" || path.mode === "keke") {
+		assert(!touchesBello);
+		// Also detect crossings without a shared OSM vertex.
+		for (let i = 1; i < leg!.points.length; i++) {
+			const a = leg!.points[i - 1]!, b = leg!.points[i]!;
+			for (const [c, d] of restricted) {
+				assert(!(side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0));
+			}
+		}
+	}
+	if (path.mode === "bus" && [path.from, path.to].includes("GRA")) assert(touchesBello);
+}
+const key = (s: string) => roadIndex[s]![0];
+const keke = key("Post Office|Tanke|keke");
+const bus = key("Post Office|Tanke|bus");
+assert(data.paths[keke]!.metres > data.paths[bus]!.metres);
+assert.notEqual(data.paths[keke]!.metres, data.paths[key("Tanke|Post Office|keke")]!.metres);
+const good = roadVersion + "-" + keke + "." + key("Tanke|University of Ilorin|bus");
+assert.equal(mapLegs(good, data)?.length, 2);
+for (const token of ["", "javascript:alert(1)", "000000000000-1", roadVersion + "-99999", good + ".0.0.0", good + "." + keke, roadVersion + "-" + keke + "." + bus]) {
+	assert.equal(mapLegs(token, data), null);
+}
+console.log("PASS", data.paths.length, "mapped paths, valid transfers and rejection of bad or stale links");
