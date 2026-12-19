@@ -1,6 +1,6 @@
 import type { SpeechTicket } from "./yoruba";
 import type { ChatEvent } from "@/app/api/chat/route";
-import { forModel } from "./chat-store";
+import { forModel } from "./chat-store.ts";
 
 export type ChatMessage = {
 	role: "user" | "assistant";
