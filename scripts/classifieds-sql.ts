@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const JOBS: Record<string, { title: string; price?: string; unit?: string }> = {
 	jobs: { title: "title", price: "pay" },
 	buysell: { title: "item", price: "price" },
+	rent: { title: "rooms", price: "yearly_rent", unit: "per year" },
 };
 const META = new Set(["area", "observed_on", "source", "is_sample"]);
 
