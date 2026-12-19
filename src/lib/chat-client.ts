@@ -1,5 +1,6 @@
 import type { SpeechTicket } from "./yoruba";
 import type { ChatEvent } from "@/app/api/chat/route";
+import { forModel } from "./chat-store";
 
 export type ChatMessage = {
 	role: "user" | "assistant";
@@ -10,6 +11,8 @@ export type ChatMessage = {
 	speech?: SpeechTicket;
 	attachment?: { code: string; error: string | null };
 	error?: boolean;
+	/** Sent to the model but not drawn (the line that carries codes into a new chat). */
+	hidden?: boolean;
 };
 
 type Handlers = {
@@ -26,7 +29,8 @@ export async function sendChat(
 	signal?: AbortSignal,
 	role: "resident" | "provider" = "resident",
 ): Promise<void> {
-	const messages = history.filter((m) => !m.error && m.content.trim()).map(({ role, content }) => ({ role, content }));
+	// Only the last 10 exchanges go to the model: it keeps long chats quick and cheap, and the API refuses more than 40 messages.
+	const messages = forModel(history.filter((m) => !m.error && m.content.trim()).map(({ role, content }) => ({ role, content })));
 
 	const res = await fetch("/api/chat", {
 		method: "POST",
