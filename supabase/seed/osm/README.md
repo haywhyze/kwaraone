@@ -71,20 +71,20 @@ updating the fixtures. Old map links expire when the path version changes.
 
 ### Sample local fares
 
-Shared keke and cab seats start at ₦150. Bikes start at ₦200 for the whole
-vehicle. Each new ride includes the first kilometre. Each subsequent kilometre
+A shared seat starts at ₦100 for keke or ₦150 for a cab. Bikes start at ₦200
+for the whole vehicle. Each new ride includes the first kilometre. Each subsequent kilometre
 costs 80% of the previous kilometre's increment, with partial kilometres charged
 proportionally. For example, a bike trip of 2.5 km costs ₦200 + ₦160 + ₦64
-before rounding. The unrounded base approaches ₦750 per shared seat and
-₦1,000 per bike on a long single leg. A transfer starts a new fare.
+before rounding. On a long single leg the unrounded base approaches ₦500
+for a keke seat, ₦750 for a cab seat and ₦1,000 for a bike. A transfer starts a new fare.
 
 Allow ₦50 per seat or bike above the base for the upper estimate. For a
 charter, multiply both ends by three for keke or four for cab before rounding.
 Round each end to the nearest ₦50 through ₦500 and nearest ₦100 above ₦500.
 Halfway amounts round up. Keep at least one price step between estimates.
-At 2 km the shared seat base of ₦270 rounds to ₦250 and the bike base of
-₦360 rounds to ₦350. The sample ranges are ₦250 to ₦300 per seat and
-₦350 to ₦400 per bike. Walking is free.
+At 2 km the keke base of ₦180 rounds to ₦200, the cab base of ₦270
+rounds to ₦250 and the bike base of ₦360 rounds to ₦350. The sample ranges
+are ₦200 to ₦250 for keke, ₦250 to ₦300 for cab and ₦350 to ₦400 for bike. Walking is free.
 Apply the same rounding to all-sample trip totals and flag any adjustment.
 Trips with published fares retain the exact sum. These are sample assumptions
 in `src/lib/fare-model.ts`.

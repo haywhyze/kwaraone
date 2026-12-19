@@ -100,8 +100,10 @@ console.log("PASS", data.paths.length, "mapped paths, valid transfers and reject
 
 // Offa Garage stays on Pipeline through CBN Junction, then changes vehicles
 // at Tipper Garage. Test both the selected roads and the per-seat map prices.
+const taiwo = mapLegs(roadVersion + "-" + key("Post Office|Taiwo|keke") + "s", data)![0]!;
+assert.deepEqual([taiwo.fare?.min, taiwo.fare?.max], [100, 150]);
 const unity = mapLegs(roadVersion + "-" + key("Post Office|Unity|keke") + "s", data)![0]!;
-assert.deepEqual([unity.fare?.min, unity.fare?.max], [250, 300]);
+assert.deepEqual([unity.fare?.min, unity.fare?.max], [150, 200]);
 const pipeline = key("Offa Garage|Tipper Garage|keke");
 const campus = key("Tipper Garage|University of Ilorin|cab");
 const through = mapLegs(roadVersion + "-" + pipeline + "s." + campus + "s", data)!;
@@ -109,8 +111,8 @@ assert.equal(through.length, 2);
 assert(through[0]!.points.some(([lat, lng]) => lat === 8.468237 && lng === 4.587463));
 assert(!through[0]!.kinds.includes("residential"));
 assert(through[0]!.metres + through[1]!.metres < 15100);
-assert.deepEqual(through.map(l => [l.fare?.min, l.fare?.max]), [[500, 600], [700, 800]]);
-assert.equal(mapLegs(roadVersion + "-" + pipeline + "c", data)![0]!.fare?.min, 1500);
+assert.deepEqual(through.map(l => [l.fare?.min, l.fare?.max]), [[350, 400], [700, 800]]);
+assert.equal(mapLegs(roadVersion + "-" + pipeline + "c", data)![0]!.fare?.min, 1000);
 assert.equal(mapLegs(roadVersion + "-" + key("Offa Garage|Tipper Garage|okada") + "c", data), null);
 assert.equal(mapLegs(roadVersion + "-" + key("Olunlade|Offa Garage|ride") + "s", data), null);
 assert.equal(mapLegs(roadVersion + "-" + key("Ilorin Train Station|Challenge|walk") + "s", data), null);
