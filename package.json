@@ -17,6 +17,7 @@
 		"places:test": "node --no-warnings scripts/places-test.ts",
 		"roads:build": "node --no-warnings scripts/roads/build.ts",
 		"roads:test": "node --no-warnings scripts/roads/build.ts --check && node --no-warnings scripts/roads/test.ts",
+		"triage:test": "node --no-warnings --test scripts/triage-test.ts",
 		"routes:test": "node --no-warnings scripts/routes-test.ts",
 		"fares:sql": "node --no-warnings scripts/fares-sql.ts > supabase/seed/fares.sql",
 		"prices:sql": "node --no-warnings scripts/prices-sql.ts > supabase/seed/prices.sql",
