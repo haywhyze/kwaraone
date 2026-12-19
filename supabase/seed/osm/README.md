@@ -35,9 +35,10 @@ The 19 December 2026 [OpenStreetMap](https://www.openstreetmap.org/copyright) sn
 road names and topology, with coordinates in ten-millionths of a degree. No turn restrictions
 were returned. The importer stops for review if any appear in a future extract.
 
-Run `pnpm roads:build` from the repository root to regenerate the Worker index and the two
-public map assets offline. Run `pnpm roads:test` to rebuild in memory, compare all outputs
-and verify every segment. For a deliberate refresh, run `node scripts/roads/import.ts` with
+Run `pnpm roads:build` from the repository root to regenerate both Worker indices and the three
+public map assets offline. Run `pnpm roads:test` to rebuild in memory, compare all outputs,
+verify every segment and check reachability for every ordered junction pair against the full
+extract. For a deliberate refresh, run `node scripts/roads/import.ts` with
 a saved Overpass JSON response as its argument, or omit the argument for a new download.
 Review changed coverage, road names, access tags, landmarks and restriction sources before
 updating the fixtures. Old map links expire when the path version changes.
@@ -49,9 +50,18 @@ updating the fixtures. Old map links expire when the path version changes.
   all 36 roundabout ways adds 16 points, for 483 total. Split carriageways may have several
   points. This counts OSM junction nodes, not separately named neighbourhoods.
 - Four motorway forks are map-only. The other 479 have a stop name or a J-prefixed OSM node
-  code. An unnamed fork connects on foot to the closest connected stop. For approaches over
-  1.5 km, ask about that stop instead of assuming a long walk. Explicit walking trips support
-  direct paths up to 5 km between named stops. Trips still have a four-step maximum.
+  code. Enter two codes, two names or a mix in chat. The planner retains direct fares and
+  corridors, including their vehicle and hire rules. Between junctions it can infer a single
+  ride instead of detouring through the nearest walking stops. It also checks for a road
+  path when no listed itinerary connects two anchors. These routes are samples. Ask the
+  driver whether they go that far and confirm the fare. A road does not prove shared service.
+- The compiler keeps the first junctions reached on shortest travel-time paths per mode.
+  It writes costs and labels to `src/lib/junctions.generated.ts`. The versioned map asset
+  `public/ilorin-routing.json` also has the geometry. Chat and map run the same search on
+  those links. Price and boarding delay apply once to the entire journey. The separate
+  `public/ilorin-trips.json` keeps existing corridor, walk and through-ride links working.
+  The closest boarding stop remains available for walks. For approaches over 1.5 km, ask
+  before assuming a long walk. Explicit walking trips support paths up to 5 km.
 - The 85 stop anchors reuse the area and place seeds. The [Ilorin intersection study, Table 2](https://journals.abuad.edu.ng/ajeas/article/download/1959/1146/8376#page=4)
   supplies eleven junction names. The [bus-stop survey](https://www.researchgate.net/publication/376587223_IMPACT_OF_BUS_STOP_CHARACTERISTICS_ON_TRANSPORTATION_IN_ILORIN_METROPOLIS)
   supplies field locations, including Olunlade, Geri Alimi, the airport stop and Kwara Poly.
@@ -78,7 +88,7 @@ updating the fixtures. Old map links expire when the path version changes.
   and three minutes per boarding. No live traffic, timetables or operator GPS tracks are available.
   Fare data comes from the existing listings, with three published Daily Trust estimates dated
   29 December 2025. Other fares, additional connections in `src/lib/sample-corridors.ts` and
-  journey times are samples. A road connection alone never creates a vehicle service.
+  journey times are samples. Connections generated from roads are never recorded as listings.
 
 ### Sample local fares
 

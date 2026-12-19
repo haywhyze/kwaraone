@@ -4,6 +4,8 @@ import { sampleFare, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
 import { accessWalks, continuations, roadIndex } from "@/lib/roads.generated";
 import { sampleCorridors } from "@/lib/sample-corridors";
 import { normalise, type Area } from "@/lib/areas";
+import { junctionIndex } from "@/lib/junctions.generated";
+import { junctionLabel, junctionPath } from "@/lib/junction-graph";
 import type { Place } from "@/lib/places";
 
 export const MODES = ["keke", "okada", "cab"] as const;
@@ -28,7 +30,7 @@ export type FareRow = {
 };
 
 export type Leg = {
-	id: number;
+	id: number | string; // compiled leg ID or the complete, versioned junction trip token
 	metres: number;
 	from: string;
 	to: string;
@@ -128,6 +130,40 @@ export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], en
 }
 
 type Trip = { legs: Leg[]; rides: number; min: number; max: number; minutes: number; metres: number };
+
+const terminals = new Map(junctionIndex.names.map((name, i) => [name, i]));
+export const isTerminal = (name: string) => terminals.has(name);
+export const terminalLabel = (name: string) => junctionLabel(junctionIndex, name);
+
+/** Infer a possible single ride from road access, never a scheduled service.
+ * A trip has one boarding and is priced once over the whole directed path.
+ * The compact links themselves are never used as passenger transfers. */
+export function roadTrip(from: string, to: string, mode: Preference, hire: Hire, departure: number | null, listings: FareRow[]): Trip | null {
+	const a = terminals.get(from), b = terminals.get(to);
+	if (a === undefined || b === undefined || a === b) return null;
+	let best: Trip | null = null;
+	for (const vehicle of mode ? [mode] : MODES) {
+		if (vehicle === "okada" && hire) continue;
+		// Never reprice an unavailable, incomplete or charter-only listing.
+		if (listings.some(row => row.attrs.mode === vehicle || (vehicle === "cab" && row.attrs.mode === "bus" && row.is_sample))) continue;
+		const path = junctionPath(junctionIndex, a, b, vehicle);
+		if (!path) continue;
+		const { metres, minutes } = path;
+		const charter = hire === "charter" && vehicle !== "walk";
+		const { min, max, basis } = vehicle === "walk"
+			? { min: 0, max: 0, basis: "" }
+			: sampleFare(vehicle, metres, charter);
+		const leg: Leg = {
+			id: `${junctionIndex.version}-j${a}.${b}.${vehicle}${charter ? ".c" : ""}`,
+			from, to, mode: vehicle, metres, minutes, min, max, basis,
+			isSample: true, source: "sample", date: SAMPLE_DATE,
+		};
+		if (!available(leg, departure, 0)) continue;
+		const trip = { legs: [leg], rides: Number(vehicle !== "walk"), min, max, metres, minutes };
+		if (!best || cheaper(trip, best)) best = trip;
+	}
+	return best;
+}
 
 function cheaper(a: Trip, b: Trip): boolean {
 	return (a.rides - b.rides || a.min - b.min || a.max - b.max || a.minutes - b.minutes) < 0;

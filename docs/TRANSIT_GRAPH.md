@@ -2,6 +2,22 @@
 
 Based on the [fare seeds](../supabase/seed/fares.csv), [sample corridors](../src/lib/sample-corridors.ts) and [OpenStreetMap road data](../supabase/seed/osm/README.md) dated 2026-12-19. Run `pnpm routes:test --inventory` after rebuilding the roads to refresh this file.
 
+## Routes generated from roads
+
+The road graph connects **479 major junctions** and includes 553 distinct junctions and stop anchors in total. It stores 7,312 directed links, including 3,050 walking links. The planner combines them on request. Each direction counts separately, giving 228,962 possible junction pairs per vehicle.
+
+| Mode | Directed links | Reachable junction pairs |
+| --- | ---: | ---: |
+| cab | 1,418 | 228,962 |
+| keke | 1,496 | 204,757 |
+| okada | 1,348 | 160,854 |
+
+These counts measure road access. A shared vehicle may stop earlier or follow a different route. Inferred journeys are marked sample and ask the passenger to check with the driver. Passing a junction adds no transfer, boarding time or extra fare. Existing direct rides keep their corridor and fare rules.
+
+Use the Junctions layer on the map to find a code. Try “J1818779405 to J3460498828” or “Abeg, how I go reach J3460498828 from J1818779405?”
+
+## Existing fares and corridors
+
 The core graph has **74 nodes**. There are **91 direct ride pairs**. Counting each vehicle option separately gives **102 rides**. Each pair is counted once for both directions. There are 4 additional walking links. Together these make 212 directed edges.
 
 Only 3 of the 102 ride options have published fare estimates. The rest use sample fares. With transfers, the planner connects 2,540 of the 2,701 possible pairs within 4 steps in daytime, with no mode preference. Time restrictions can reduce coverage.

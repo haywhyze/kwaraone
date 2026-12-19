@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import { formatDistance, mapLegs, tripToken, type MapLeg, type NetworkData } from "@/lib/trip-map";
+import type { JunctionMap } from "@/lib/junction-graph";
 import { range, sampleTotalRange } from "@/lib/fare-model";
 import { SampleTag } from "@/components/ui";
 
@@ -18,9 +19,10 @@ export function TripMap({ token }: { token: string }) {
 		const controller = new AbortController();
 		async function load() {
 			try {
-				const result = await fetch("/ilorin-trips.json?v=" + token.slice(0, 12), { signal: controller.signal });
+				const file = token.includes("-j") ? "ilorin-routing" : "ilorin-trips";
+				const result = await fetch(`/${file}.json?v=${token.slice(0, 12)}`, { signal: controller.signal });
 				if (!result.ok) throw Error();
-				const network: NetworkData = await result.json();
+				const network: NetworkData | JunctionMap = await result.json();
 				const legs = mapLegs(token, network);
 				if (!controller.signal.aborted) setTrip(legs ? { legs, date: network.timestamp.slice(0, 10) } : null);
 			} catch {
@@ -65,10 +67,10 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 	const total = (key: "min" | "max") => legs.reduce((sum, leg) => sum + (leg.fare?.[key] ?? 0), 0);
 	const stops = [
 		...legs.map((leg, i) => ({
-			at: leg.points[0]!, name: leg.from, colour: colours[leg.mode],
+			at: leg.points[0]!, name: leg.inferred?.fromLabel ?? leg.from, colour: colours[leg.mode],
 			action: leg.mode === "walk" ? "Start walking" : (i && legs[i - 1]!.mode !== "walk" ? "Change to " : "Board · ") + modeLabel(leg),
 		})),
-		{ at: last.points.at(-1)!, name: last.to, colour: "#232d28", action: "Arrive" },
+		{ at: last.points.at(-1)!, name: last.inferred?.toLabel ?? last.to, colour: "#232d28", action: "Arrive" },
 	];
 	return (
 		<main className="flex min-h-0 flex-1 flex-col">
@@ -119,11 +121,13 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 						))}
 						<li className="flex items-center gap-3 px-1 py-2 text-sm font-semibold">
 							<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">{stops.length}</span>
-							Arrive at {last.to}
+							Arrive at {stops.at(-1)!.name}
 						</li>
 					</ol>
 					<p className="mt-2 text-xs leading-relaxed text-ink-3">
-						Sample trip on mapped roads. Stops and times are approximate. Confirm service locally.
+						{first.inferred && first.mode !== "walk"
+							? "Sample route inferred from mapped roads. Confirm the destination and fare with the driver before boarding."
+							: "Sample trip on mapped roads. Stops and times are approximate. Confirm service locally."}
 						{legs.some(l => l.mode === "okada" || l.mode === "keke") && " Keke and okada only from 6 am to 9 pm (Kwara State, 15 Oct 2026)."}
 						{" "}© <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, {date}.
 					</p>

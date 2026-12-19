@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { bestTrip, MAX_STEPS, type Leg } from "../../src/lib/transit.ts";
-import { accessWalks, roadDate, roadIndex } from "../../src/lib/roads.generated.ts";
+import { accessWalks, junctionIds, roadDate, roadIndex } from "../../src/lib/roads.generated.ts";
+import { junctionIndex } from "../../src/lib/junctions.generated.ts";
 import { formatDistance, type NetworkData } from "../../src/lib/trip-map.ts";
 
 type Graph = Map<string, Leg[]>;
@@ -24,10 +25,35 @@ export function writeInventory(core: Graph, expanded: Graph, network: NetworkDat
 	const extra = [...expanded.values()].flat().filter(l => l.via);
 	const destinations = distinct(extra.map(l => l.to));
 	const published = distinct(rides.filter(l => !l.isSample).map(l => [l.from, l.to].sort().join("|") + "|" + l.mode));
+	const pins = Object.values(junctionIds).map(name => junctionIndex.names.indexOf(name));
+	const coverage = (["cab", "keke", "okada"] as const).map(mode => {
+		const links = junctionIndex.graph[mode];
+		let count = 0;
+		for (const start of pins) {
+			const reached = new Set([start]);
+			for (const at of reached) for (const [next] of links[at]!) reached.add(next);
+			count += pins.filter(end => end !== start && reached.has(end)).length;
+		}
+		return `| ${mode} | ${links.flat().length.toLocaleString("en-US")} | ${count.toLocaleString("en-US")} |`;
+	});
 	const doc = [
 		"# Ilorin transit graph",
 		"",
 		`Based on the [fare seeds](../supabase/seed/fares.csv), [sample corridors](../src/lib/sample-corridors.ts) and [OpenStreetMap road data](../supabase/seed/osm/README.md) dated ${roadDate}. Run \`pnpm routes:test --inventory\` after rebuilding the roads to refresh this file.`,
+		"",
+		"## Routes generated from roads",
+		"",
+		`The road graph connects **${pins.length} major junctions** and includes ${junctionIndex.names.length} distinct junctions and stop anchors in total. It stores ${Object.values(junctionIndex.graph).flat(2).length.toLocaleString("en-US")} directed links, including ${junctionIndex.graph.walk.flat().length.toLocaleString("en-US")} walking links. The planner combines them on request. Each direction counts separately, giving ${(pins.length * (pins.length - 1)).toLocaleString("en-US")} possible junction pairs per vehicle.`,
+		"",
+		"| Mode | Directed links | Reachable junction pairs |",
+		"| --- | ---: | ---: |",
+		...coverage,
+		"",
+		"These counts measure road access. A shared vehicle may stop earlier or follow a different route. Inferred journeys are marked sample and ask the passenger to check with the driver. Passing a junction adds no transfer, boarding time or extra fare. Existing direct rides keep their corridor and fare rules.",
+		"",
+		"Use the Junctions layer on the map to find a code. Try “J1818779405 to J3460498828” or “Abeg, how I go reach J3460498828 from J1818779405?”",
+		"",
+		"## Existing fares and corridors",
 		"",
 		`The core graph has **${names.length} nodes**. There are **${pairs.length} direct ride pairs**. Counting each vehicle option separately gives **${services.length} rides**. Each pair is counted once for both directions. There are ${(direct.length - rides.length) / 2} additional walking links. Together these make ${direct.length} directed edges.`,
 		"",
