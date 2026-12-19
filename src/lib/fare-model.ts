@@ -1,6 +1,6 @@
 // Demo estimates only. Published fares retain their quoted amount and basis.
 const rates = {
-	keke: { firstKm: 150, seats: 3 },
+	keke: { firstKm: 100, seats: 3 },
 	cab: { firstKm: 150, seats: 4 },
 	okada: { firstKm: 200, seats: 1 },
 };
