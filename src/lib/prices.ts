@@ -34,10 +34,16 @@ const ITEM_NAMES: Record<string, string[]> = {
 	eggs: ["egg", "eggs", "eyin", "crate of eggs", "crate"],
 	tomatoes: ["tomato", "tomatoes", "tomatoe", "tomati", "tomato basket"],
 	onions: ["onion", "onions", "alubosa"],
+	pepper: ["pepper", "rodo", "ata rodo", "tatashe", "ata"],
+	"cooking oil": ["cooking oil", "vegetable oil", "groundnut oil", "veg oil", "oil keg"],
+	"wheat flour": ["flour", "wheat flour", "baking flour"],
 };
 
 /** Units as people say them -> the unit as stored (sold). */
 const UNIT_NAMES: [RegExp, string][] = [
+	[/\b(100 ?kg)\b/, "100kg bag"],
+	[/\b(25 ?kg)\b/, "25kg bag"],
+	[/\b(keg|jerrycan|jerry can|25 ?litres?)\b/, "25-litre keg"],
 	[/\b(50 ?kg|bag|sack)\b/, "50kg bag"],
 	[/\b(derica|derika|cup|milk tin)\b/, "derica"],
 	[/\b(mudu|tiya)\b/, "mudu"],
@@ -82,10 +88,17 @@ function present(rows: PriceRow[]) {
 	};
 }
 
+/**
+ * A published price for Ilorin or Kwara as a whole (a survey of several markets, a state average)
+ * rather than one market: it is shown with an answer about any one market, marked as such.
+ */
+const cityWide = (r: PriceRow) => !r.is_sample && /^(Ilorin|Kwara)\b/.test(r.area ?? "");
+
 function shape(r: PriceRow) {
 	return {
 		item: r.title,
 		market: r.area,
+		...(r.is_sample ? {} : { published: `${r.source ?? "source unknown"}, ${r.observed_on ?? "undated"}` }),
 		price: r.price_min === r.price_max ? naira(r.price_min) : `${naira(r.price_min)}–${naira(r.price_max)}`,
 		unit: r.unit,
 		date: r.observed_on,
@@ -106,7 +119,7 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 		.order("observed_on", { ascending: false, nullsFirst: false });
 	if (error) throw error;
 	const rows = (data ?? []) as PriceRow[];
-	const markets = [...new Set(rows.map((r) => r.area).filter((m): m is string => Boolean(m)))];
+	const markets = [...new Set(rows.filter((r) => !cityWide(r)).map((r) => r.area).filter((m): m is string => Boolean(m)))];
 
 	if (!item || !rows.some((r) => r.title === item)) {
 		await logDemand(asked);
@@ -144,8 +157,8 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 		}
 	}
 
-	const forItem = rows.filter((r) => r.title === item && (!market || r.area === market));
-	const inUnit = unit ? forItem.filter((r) => r.unit === unit) : forItem;
+	const forItem = rows.filter((r) => r.title === item && (!market || r.area === market || cityWide(r)));
+	const inUnit = unit ? forItem.filter((r) => r.unit === unit || (r.unit ?? "").includes(unit)) : forItem;
 	const shown = (inUnit.length ? inUnit : forItem).sort((a, b) => (a.price_min ?? 0) - (b.price_min ?? 0));
 	const unitMissing = Boolean(unit && !inUnit.length);
 
@@ -158,7 +171,7 @@ export async function lookupPrice(input: PriceInput): Promise<PriceResult> {
 			...present(shown),
 			...(unitMissing ? { unit_note: `No ${item} price per ${unit}. The prices below are in the units they are sold in; don't convert them.` } : {}),
 			message:
-				"For each price give the item, price, unit as sold and market. End with the say line word for word, once (or each price's own say line if they differ). Never convert between units (derica, mudu, paint bucket, bag) or work out a price for another quantity.",
+				"For each price give the item, price, unit as sold and market (a market starting Ilorin or Kwara is a citywide or state figure: say so). When some prices are sample and some published, put (sample) after each sample price. Never call a sample price checked, and give no date beside a price: the say line carries the dates. End with the say line word for word, once (or each price's own say line if they differ). Never convert between units (derica, mudu, paint bucket, bag) or work out a price for another quantity.",
 		},
 		usedSample: shown.some((r) => r.is_sample),
 	};

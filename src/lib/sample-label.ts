@@ -13,7 +13,7 @@ export function sayLine(kind: "fare" | "price" | "listing" | "guide", row: Sourc
 	}
 	return row.is_sample
 		? `This is a sample ${kind}, not a checked ${kind} (source: ${row.source ?? "sample"}, written ${row.observed_on ?? "undated"}).`
-		: `Source: ${row.source ?? "unknown"}, checked on ${row.observed_on ?? "an unknown date"}.`;
+		: `Published estimate, ${row.source ?? "source unknown"}, ${row.observed_on ?? "undated"}.`;
 }
 
 /**
@@ -29,12 +29,15 @@ export function sayAll(kind: "fare" | "price" | "listing", rows: Sourced[]): str
 	if (kind === "listing") {
 		return `Listings marked (sample) are sample data, not real farmers' (source: sample, written ${latest(samples)}); the others were posted by farmers on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
 	}
-	return `Figures marked sample are samples, not checked ${kind}s (written ${latest(samples)}); the others were checked, latest on ${latest(others)}.`;
+	const sources = [...new Set(others.map((r) => r.source ?? "source unknown"))].join("; ");
+	if (!samples.length) return `Published estimates, ${sources}, latest ${latest(others)}.`;
+	if (!others.length) return sayLine(kind, samples.reduce((x, y) => ((y.observed_on ?? "") > (x.observed_on ?? "") ? y : x)));
+	return `Figures marked sample are samples, not checked ${kind}s (written ${latest(samples)}); the others are published estimates (${sources}, latest ${latest(others)}).`;
 }
 
 const DATE = /\b\d{4}-\d{2}-\d{2}\b|\b(\d{1,2} )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b/i;
-const LABEL_WORDS = /\b(sample|source|checked|written|posted by (the )?(farmers?|employers?|sellers?|landlords?|agents?))\b/i;
-const LABEL_PHRASES = /\b(sample (data|price|prices|fare|fares|listing|listings|jobs?|items?|rooms?|houses?|places?)|not (a |been )?checked|has not checked|hasn't checked|not a real (farmer|employer|seller|landlord|agent)|not (from )?real (farmers|employers|sellers|landlords|agents)|unchecked)\b/i;
+const LABEL_WORDS = /\b(sample|source|checked|written|published estimates?|posted by (the )?(farmers?|employers?|sellers?|landlords?|agents?))\b/i;
+const LABEL_PHRASES = /\b(published estimates?|sample (data|price|prices|fare|fares|listing|listings|jobs?|items?|rooms?|houses?|places?)|not (a |been )?checked|has not checked|hasn't checked|not a real (farmer|employer|seller|landlord|agent)|not (from )?real (farmers|employers|sellers|landlords|agents)|unchecked)\b/i;
 
 /** A sentence that only labels where figures came from (sample, source, date), with no figure of its own. */
 function isLabelSentence(s: string): boolean {
@@ -70,5 +73,22 @@ export function fixLabelLines(reply: string, sayLines: string[]): string {
 		.join("\n")
 		.replace(/\n{3,}/g, "\n\n")
 		.trim();
-	return `${body}\n\n${sayLines.join("\n")}`;
+	return `${body}\n\n${collapseSampleLines(sayLines).join("\n")}`;
+}
+
+/** Sample lines of one kind that differ only by date ("written 2026-12-18" / "2026-12-19") become one, with the latest date. */
+function collapseSampleLines(lines: string[]): string[] {
+	const SAMPLE = /^This is a sample (\w+), not a checked \1 \(source: sample, written (\S+)\)\.$/;
+	const latest = new Map<string, string>();
+	for (const l of lines) {
+		const m = l.match(SAMPLE);
+		if (m && (!latest.has(m[1]!) || m[2]! > latest.get(m[1]!)!)) latest.set(m[1]!, m[2]!);
+	}
+	const out: string[] = [];
+	for (const l of lines) {
+		const m = l.match(SAMPLE);
+		const line = m ? `This is a sample ${m[1]}, not a checked ${m[1]} (source: sample, written ${latest.get(m[1]!)}).` : l;
+		if (!out.includes(line)) out.push(line);
+	}
+	return out;
 }

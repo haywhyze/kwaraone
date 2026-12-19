@@ -17,3 +17,32 @@ eggs,Ipata,crate (30 eggs),5300,6200,2026-12-18,sample,true
 eggs,Mandate,crate (30 eggs),5800,6500,2026-12-18,sample,true
 tomatoes,Ipata,basket,25000,35000,2026-12-18,sample,true
 onions,Mandate,paint bucket,6000,8000,2026-12-18,sample,true
+rice,Ipata,derica,1400,1700,2026-12-19,sample,true
+rice,Oja Tuntun,50kg bag,62000,70000,2026-12-19,sample,true
+rice,Mandate,derica,1500,1800,2026-12-19,sample,true
+beans,Ipata,paint bucket,9000,11000,2026-12-19,sample,true
+beans,Oja Tuntun,mudu,1500,1900,2026-12-19,sample,true
+garri,Mandate,paint bucket,4000,5000,2026-12-19,sample,true
+garri,Oja Tuntun,mudu,700,900,2026-12-19,sample,true
+yam,Oja Oba,tuber (medium),2000,3000,2026-12-19,sample,true
+yam,Mandate,tuber (medium),2200,3200,2026-12-19,sample,true
+maize,Oja Oba,mudu,700,900,2026-12-19,sample,true
+maize,Mandate,paint bucket,4500,5500,2026-12-19,sample,true
+palm oil,Ipata,litre,2200,2800,2026-12-19,sample,true
+palm oil,Mandate,litre,2300,2800,2026-12-19,sample,true
+eggs,Oja Tuntun,crate (30 eggs),5500,6200,2026-12-19,sample,true
+tomatoes,Oja Oba,basket,30000,45000,2026-12-19,sample,true
+tomatoes,Mandate,paint bucket,4000,6000,2026-12-19,sample,true
+onions,Ipata,paint bucket,5000,7000,2026-12-19,sample,true
+onions,Oja Oba,bag,60000,80000,2026-12-19,sample,true
+pepper,Ipata,paint bucket,3500,5000,2026-12-19,sample,true
+pepper,Oja Oba,paint bucket,3500,5500,2026-12-19,sample,true
+beans,Ilorin (Ipata/Oja Oba/Mandate survey),bag (size not stated),130000,130000,2026-10-11,Leadership (survey of Ipata/Oja Oba/Mandate markets),false
+cooking oil,Ilorin (Ipata/Oja Oba/Mandate survey),25-litre keg,66000,66000,2026-10-11,Leadership (survey of Ipata/Oja Oba/Mandate markets),false
+rice,Ilorin (no market named),50kg bag,55000,65000,2026-11-10,Daily Trust via Parrot Nigeria (local brands; one Ilorin retailer),false
+pepper,Mandate,100kg bag,180000,200000,2025-06-04,ilorin.info (Mandate pepper and tomato depot),false
+pepper,Mandate,50kg bag,150000,150000,2025-06-04,ilorin.info (Mandate pepper and tomato depot; about),false
+pepper,Mandate,25kg bag,60000,70000,2025-06-04,ilorin.info (Mandate pepper and tomato depot),false
+tomatoes,Mandate,big basket,35000,60000,2025-06-04,ilorin.info (Mandate pepper and tomato depot),false
+onions,Kwara (NBS state average),1kg,829.91,829.91,2026-03-31,NBS Selected Food Prices Watch (March 2026; Kwara average),false
+wheat flour,Kwara (NBS state average),2kg pack,4663.25,4663.25,2026-05-31,NBS Selected Food Prices Watch (May 2026; Kwara average),false
