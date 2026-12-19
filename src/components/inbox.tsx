@@ -99,7 +99,7 @@ export function InboxBell() {
 					void load();
 				}}
 				aria-label={unread ? `Updates, ${unread} unread` : "Updates"}
-				className="relative inline-flex min-h-11 min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-control px-[4px] text-xs font-semibold text-accent-strong hover:bg-sunken active:bg-line @xl:flex-row @xl:gap-2 @xl:px-4 @xl:text-base"
+				className="relative inline-flex min-h-11 min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-control px-[4px] text-xs font-semibold text-accent-strong hover:bg-sunken active:bg-line @xl:flex-row @xl:gap-[18px] @xl:px-4 @xl:text-base"
 			>
 				<span className="relative">
 					<svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
