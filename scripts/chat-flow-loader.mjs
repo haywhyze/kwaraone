@@ -1,6 +1,6 @@
 // Loaded only by the isolated chat-flow test process. Keep the real chat
 // handler, validation and wire format, with local doubles for the services.
-const doubles = new Set(["agent/tools", "agent/prompt", "llm", "fares", "miniapp/chat", "voice-server"]);
+const doubles = new Set(["agent/tools", "agent/prompt", "auth/server", "llm", "fares", "miniapp/chat", "voice-server"]);
 
 export function resolve(id, context, next) {
 	if (!id.startsWith("@/lib/")) return next(id, context);

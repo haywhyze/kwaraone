@@ -45,8 +45,9 @@ function parse(text: string, pickup?: PickupWalk): Block[] {
 			open = null;
 			continue;
 		}
-		if ((pickup && line === "/map?walk") || (line.startsWith("/map?trip=") && tripToken.test(line.slice("/map?trip=".length)))) {
-			push({ kind: "route", href: line });
+		if (line === "/map?walk" || (line.startsWith("/map?trip=") && tripToken.test(line.slice("/map?trip=".length)))) {
+			// Reopened chats have no GPS path. A walk-only trip has no public link.
+			if (pickup || line !== "/map?walk") push({ kind: "route", href: line });
 			// Only a complete planner reply has this footer. Leave other
 			// answers, including restrictions that prevented a trip, visible.
 			if ((last === FEEDBACK_QUESTION || last === YORUBA_FEEDBACK) && NOTE.test(rows[i + 1] ?? "")) {
