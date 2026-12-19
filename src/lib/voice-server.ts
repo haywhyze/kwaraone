@@ -22,9 +22,9 @@ async function signingKey() {
 
 const payload = (session: string, expires: number, text: string) => new TextEncoder().encode(JSON.stringify([session, expires, text]));
 
-export async function issueSpeech(session: string, reply: string, sample: boolean): Promise<SpeechTicket | null> {
+export async function issueSpeech(session: string, reply: string): Promise<SpeechTicket | null> {
 	if (!voiceKey()) return null;
-	const text = speechText(reply, sample);
+	const text = speechText(reply);
 	if (!text) return null;
 	const expires = Date.now() + 30 * 60_000;
 	const signature = await crypto.subtle.sign("HMAC", await signingKey(), payload(session, expires, text));

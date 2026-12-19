@@ -189,7 +189,7 @@ export async function POST(request: Request) {
 				}
 				if (!wroteText) send({ type: "text", text: "Sorry, I couldn't finish that. Please try again." });
 				if (yoruba && wroteText) {
-					const ticket = await issueSpeech(mini.ctx.residentSession, reply, sample).catch(() => null);
+					const ticket = await issueSpeech(mini.ctx.residentSession, reply).catch(() => null);
 					if (ticket) send({ type: "speech", ticket });
 				}
 			} catch (err) {

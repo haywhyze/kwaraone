@@ -2,16 +2,16 @@
 
 **Saturday 19 December 2026 · All times WAT · Submission closes at 13:20.**
 
-Voice verified live at 06:51 WAT on app revision `6362b2e`. [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
+[Replay the live Tanke demo](https://app.kwaraone.workers.dev/r/KW-8913/present) · [Two-minute run](REPORT_DEMO.md) · [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
 
-**Next work:** Rehearse the Yoruba report on a physical phone and repeat the reporting loop using fictional data. Protect time for the publication audit and submission even if voice needs more tuning.
+**Next work:** Rehearse the Yoruba report on a physical phone and prepare the AI-assisted build story. Protect time for the publication audit and submission even if voice needs more tuning.
 
 ## Priorities
 
 | # | Work | Judging benefit | Status | Next action |
 |---|---|---|---|---|
 | 1 | Yoruba and voice interaction | Impact, innovation, accessibility | Verified live | Rehearse the report and a mixed-language request on a physical phone. |
-| 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Local tests passed | Verify the follower migration and app rollout together, then repeat the multi-device demo on live. |
+| 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Verified live | Rehearse with the signed-in officer phone and the projected QR code. |
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | Evidence recorded | Prepare a short explanation of one decision, one failed test and its verified correction. |
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | Pushed to main | Reconcile claims with the final demo and check GitHub rendering. |
 | 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
@@ -32,9 +32,9 @@ Voice verified live at 06:51 WAT on app revision `6362b2e`. [Build log](../BUILD
 ### 2 · Government reporting
 
 - [x] Original two-phone report, reminder and fix verified. Editable stages, evidence, disputes and following tested locally. See [report actions](../src/lib/report-updates.ts) and the [follower migration](../supabase/migrations/20261219062000_report_followers.sql).
-- [ ] Verify the deployed migration and response fields. At the snapshot, the public report API lacked the new `followButton` field.
-- [ ] Rehearse with a reporter, a second resident and a demo officer. Show one shared issue, a reminder, progress with evidence, a fix, and a disputed fix returning to the queue. Check that both residents receive updates.
-- [ ] Keep the demonstration explicit about simulated offices. Recheck the Offa Garage–Tipper Garage shared cab response before showing travel as a second example.
+- [x] Applied the follower migration and checked the live controls. A neighbour joined KW-8913 once, even with a repeated tap. The filer chose to follow too, leaving two reports, one issue and two followers.
+- [x] Five local sessions exercised the officer console and resident screens. On live, the scheduled reminder arrived after 151 seconds. Both resident sessions received five updates through the dispute and second repair. The sample officer actions used the database function directly.
+- [ ] Use the demo officer sign-in on the actual presentation device. Keep the office simulation and illustrative evidence explicit.
 
 ### 3 · AI-assisted engineering
 

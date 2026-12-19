@@ -23,21 +23,21 @@ test("phone audio uses bounded mono 16-bit PCM with an exact WAV header", () => 
 	assert.equal(validVoiceWav(bytes), false);
 });
 
-test("speech keeps report identifiers and drops URLs, source lines and label boilerplate", () => {
+test("speech skips report identifiers, URLs, source lines and label boilerplate", () => {
 	const reply = "Ìròyìn KW-77777 ní Tanke.\nhttps://example.org/r/KW-77777\n/r/KW-77777\nSource: example\nChecked on 2026-12-19.";
-	assert.equal(speechText(reply, false), "Ìròyìn KW-77777 ní Tán-ké.");
-	assert.equal(speechText("/map?trip=123", true), "");
-	assert.match(speechText("Shall I go ahead?", false), /Ṣé/);
-	assert.ok(speechText("Ọjà Ọba ".repeat(100), true).length <= 500);
+	assert.equal(speechText(reply), "Ìròyìn ní Tán-ké.");
+	assert.equal(speechText("/map?trip=123"), "");
+	assert.match(speechText("Shall I go ahead?"), /Ṣé/);
+	assert.ok(speechText("Ọjà Ọba ".repeat(100)).length <= 500);
 });
 
-test("spoken fare preserves both amounts, sample disclosure, route map and feedback", () => {
+test("fare speech reads just the answer while screen retains the map, sample disclosure and feedback", () => {
 	const itinerary = "Tanke → Post Office\n1. Take a keke\n/map?trip=123\nSource: sample, written 2026-12-19.\nTotal fare ₦600 to ₦700 · 5.4 km · 19 min.";
 	const reply = yorubaFare(itinerary + "\nDid I get this right?");
 	assert.ok(reply.startsWith(itinerary));
-	const spoken = speechText(reply, true);
-	assert.match(spoken, /^Àpẹẹrẹ.*Tán-ké.*Post Office.*₦600 sí ₦700/);
-	assert.doesNotMatch(spoken, /trip=|Source:|Take a keke/);
+	const spoken = speechText(reply);
+	assert.match(spoken, /^Láti Tán-ké.*Post Office.*₦600 sí ₦700/);
+	assert.doesNotMatch(spoken, /trip=|Source:|Take a keke|Àpẹẹrẹ|Ṣé ó tọ́/);
 	assert.deepEqual(routeFeedback(reply, "Bẹ́ẹ̀ ni."), { route: "Tanke → Post Office", vote: "yes" });
 	assert.equal(routeFeedback(reply, "Rárá")?.vote, "no");
 	assert.equal(routeFeedback(reply, "Bẹ́ẹ̀ ni, ṣùgbọ́n…"), null);
@@ -56,4 +56,11 @@ test("only the reviewed text and selected language reach chat, even on follow-up
 		onText: () => {}, onSample: () => {}, onError: assert.fail, onSpeech: value => { received = value; },
 	});
 	assert.deepEqual(received, ticket);
+});
+
+test("audio keeps substantive answers and appointments while dropping metadata-only lines", () => {
+	assert.equal(speechText("Ìròyìn yín ti wọlé.\nKóòdù ìròyìn yín ni KW-8913.\nẸ lè tẹ ibi yìí: https://example.org/r/KW-8913"), "Ìròyìn yín ti wọlé.");
+	assert.equal(speechText("Ìrẹsì jẹ́ ₦1,500 (àpẹẹrẹ).\nOrísun: Ọjà Ọba\nChecked on 2026-12-19."), "Ìrẹsì jẹ́ ₦1,500.");
+	assert.equal(speechText("Ẹ wá ní 10:30 ní 2026-12-20.\nRQ-12345\nThese are sample clinics with made-up names."), "Ẹ wá ní 10:30 ní 2026-12-20.");
+	assert.equal(speechText("KW-8913\n/r/KW-8913\nSource: directory\nChecked on 2026-12-19."), "");
 });
