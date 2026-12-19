@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AccountButton, SignInSheet, VerifiedBadge } from "@/components/sign-in";
 import { Logo, SampleTag } from "@/components/ui";
+import { currentProfile, resume, useProfile } from "@/lib/auth/client";
 import type { BoardCard, BoardFeed } from "@/lib/board";
 
 // Neighbourhood board: pick an area, see what KwaraOne holds for it newest first, and ask or share.
@@ -26,14 +28,20 @@ function ago(iso: string): string {
 	return `${Math.round(mins / 1440)} d ago`;
 }
 
-async function act(body: Record<string, unknown>): Promise<string | null> {
+const NEEDS_SIGN_IN = "sign-in";
+
+/** Sends a board action. Returns null when done, NEEDS_SIGN_IN when the person must sign in first, or an error line. */
+async function act(body: Record<string, unknown>, retried = false): Promise<string | null> {
+	if ((body.action === "post" || body.action === "comment") && !currentProfile()) return NEEDS_SIGN_IN;
 	const res = await fetch("/api/board", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
 	if (res?.ok) return null;
+	// Signed in on this device but the server's cookie is gone: set it up again once, then retry.
+	if (res?.status === 401) return !retried && (await resume()) ? act(body, true) : NEEDS_SIGN_IN;
 	const data = (await res?.json().catch(() => null)) as { error?: string } | null;
 	return data?.error ?? "That didn't go through. Try again in a moment.";
 }
 
-function Card({ card, ready, onChange, onNotice }: { card: BoardCard; ready: boolean; onChange: () => void; onNotice: (text: string) => void }) {
+function Card({ card, ready, onChange, onNotice, onSignIn }: { card: BoardCard; ready: boolean; onChange: () => void; onNotice: (text: string) => void; onSignIn: (reason: string) => void }) {
 	const [open, setOpen] = useState(false);
 	const [text, setText] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -41,6 +49,7 @@ function Card({ card, ready, onChange, onNotice }: { card: BoardCard; ready: boo
 		setBusy(true);
 		const error = await act(body);
 		setBusy(false);
+		if (error === NEEDS_SIGN_IN) return onSignIn("Sign in to comment as yourself.");
 		if (error) return onNotice(error);
 		if (done) onNotice(done);
 		onChange();
@@ -58,9 +67,10 @@ function Card({ card, ready, onChange, onNotice }: { card: BoardCard; ready: boo
 					<p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-ink">
 						<span className="break-words">{who}</span>
 						{card.isSample && <SampleTag />}
+						{card.verified && <VerifiedBadge />}
 					</p>
 					<p className="text-xs text-ink-3">
-						{card.area} · {ago(card.at)}
+						{card.whoArea ?? card.area} · {ago(card.at)}
 					</p>
 				</div>
 				<span className={`shrink-0 rounded-tag px-2 py-1 text-xs font-semibold ${TAG_TONE[card.type]}`}>{card.tag}</span>
@@ -95,7 +105,11 @@ function Card({ card, ready, onChange, onNotice }: { card: BoardCard; ready: boo
 				<div className="mt-1 space-y-2">
 					{card.comments.map((c) => (
 						<p key={c.id} className="rounded-control bg-sunken px-3 py-2 text-sm text-ink">
-							<span className="font-semibold">{c.author.replace(/\s*\(sample\)$/i, "")}</span> {c.isSample && <SampleTag />} <span className="text-xs text-ink-3">{ago(c.at)}</span>
+							<span className="font-semibold">{c.author.replace(/\s*\(sample\)$/i, "")}</span> {c.isSample && <SampleTag />} {c.verified && <VerifiedBadge />}{" "}
+							<span className="text-xs text-ink-3">
+								{c.authorArea ? `${c.authorArea} · ` : ""}
+								{ago(c.at)}
+							</span>
 							<br />
 							{c.body}
 						</p>
@@ -133,6 +147,8 @@ export default function BoardPage() {
 	const [sending, setSending] = useState(false);
 	const area = useRef<string | null>(null);
 	const scrolled = useRef(false);
+	const profile = useProfile();
+	const [signIn, setSignIn] = useState<{ reason: string; then?: () => void } | null>(null);
 	const wantedPost = useRef<string | null>(null);
 
 	const load = useCallback(async (next?: string) => {
@@ -169,6 +185,7 @@ export default function BoardPage() {
 		setSending(true);
 		const problem = await act({ action: "post", area: area.current, kind, body });
 		setSending(false);
+		if (problem === NEEDS_SIGN_IN) return setSignIn({ reason: "Sign in to post as yourself.", then: () => setPosting(true) });
 		if (problem) return setNotice(problem);
 		setBody("");
 		setPosting(false);
@@ -201,6 +218,7 @@ export default function BoardPage() {
 							))}
 						</select>
 					</label>
+					<AccountButton onSignIn={() => setSignIn({ reason: "Sign in to post, comment and review as yourself." })} />
 				</div>
 			</header>
 
@@ -220,11 +238,11 @@ export default function BoardPage() {
 				{!feed && !error && <p className="py-10 text-center text-sm text-ink-3">Loading the board…</p>}
 				{feed && !feed.postsReady && <p className="rounded-control bg-sunken px-3 py-2 text-sm text-ink-2">Posts, likes and comments aren&apos;t switched on yet. Reports, items for sale and jobs for this area are shown below.</p>}
 				{feed && feed.cards.length === 0 && <p className="py-10 text-center text-sm text-ink-3">Nothing on the {feed.area} board yet. Be the first to ask or share.</p>}
-				{feed?.cards.map((card) => <Card key={card.key} card={card} ready={feed.postsReady} onChange={() => void load()} onNotice={setNotice} />)}
+				{feed?.cards.map((card) => <Card key={card.key} card={card} ready={feed.postsReady} onChange={() => void load()} onNotice={setNotice} onSignIn={(reason) => setSignIn({ reason })} />)}
 			</main>
 
 			{feed?.postsReady && (
-				<button type="button" data-post-button aria-label="Post to the board" onClick={() => setPosting(true)} className="fixed right-4 bottom-20 z-30 grid size-14 place-items-center rounded-full bg-accent text-3xl leading-none font-semibold text-white shadow-lg">
+				<button type="button" data-post-button aria-label="Post to the board" onClick={() => (profile ? setPosting(true) : setSignIn({ reason: "Sign in to post as yourself.", then: () => setPosting(true) }))} className="fixed right-4 bottom-20 z-30 grid size-14 place-items-center rounded-full bg-accent text-3xl leading-none font-semibold text-white shadow-lg">
 					+
 				</button>
 			)}
@@ -237,6 +255,19 @@ export default function BoardPage() {
 					<Link href="/tracker" className="min-h-14 py-4">Tracker</Link>
 				</div>
 			</nav>
+
+			{signIn && (
+				<SignInSheet
+					reason={signIn.reason}
+					onClose={() => setSignIn(null)}
+					onDone={() => {
+						const next = signIn.then;
+						setSignIn(null);
+						setNotice("Signed in. Your posts now show your name and area.");
+						next?.();
+					}}
+				/>
+			)}
 
 			{posting && feed && (
 				<div className="fixed inset-0 z-40 flex items-end bg-black/40" role="dialog" aria-modal="true" aria-label="Post to the board">
@@ -259,7 +290,7 @@ export default function BoardPage() {
 							Your post
 						</label>
 						<textarea id="board-post" data-post-text value={body} onChange={(e) => setBody(e.target.value)} maxLength={500} rows={4} placeholder={kind === "ask" ? "Ask your neighbours something" : "Share something useful for the area"} className="w-full rounded-control border border-line bg-surface p-3 text-[15px]" />
-						<p className="text-xs text-ink-3">Shown as &quot;Resident&quot;. Don&apos;t add phone numbers or other contact details. Anyone can flag a post for a ward officer to review.</p>
+						<p className="text-xs text-ink-3">Shown as {profile ? `${profile.name} · ${profile.area}` : "your display name"}. Don&apos;t add phone numbers or other contact details. Anyone can flag a post for a ward officer to review.</p>
 						<div className="flex gap-2">
 							<button type="button" onClick={() => setPosting(false)} className="min-h-11 flex-1 rounded-control border border-line text-sm font-semibold text-ink-2">
 								Cancel

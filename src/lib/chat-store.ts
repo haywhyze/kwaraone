@@ -29,6 +29,8 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 
 /** The part of a conversation the model reads: the last MODEL_MESSAGES, starting at a user message. */
 export function forModel<T extends { role: string }>(messages: T[], limit = MODEL_MESSAGES): T[] {
+	if (messages.length <= limit) return messages;
+	// Cut to the last messages, starting on the person's turn so the model sees a clean start.
 	const recent = messages.slice(-limit);
 	while (recent.length && recent[0]!.role !== "user") recent.shift();
 	return recent;
