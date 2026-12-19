@@ -1,8 +1,9 @@
 import { getIdentity, signInLink } from "@/lib/auth/server";
 import { YORUBA_FEEDBACK, YORUBA_PROMPT, type SpeechTicket } from "@/lib/yoruba";
 import { issueSpeech } from "@/lib/voice-server";
-import { routeRequest } from "@/lib/route-request";
-import { lookupFare, recordRouteFeedback } from "@/lib/fares";
+import { MAX_PICKUP_WALK } from "@/lib/pickup";
+import { pickupStops } from "@/lib/pickups.generated";
+import { recordRouteFeedback } from "@/lib/fares";
 import { fixLabelLines } from "@/lib/sample-label";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -19,12 +20,18 @@ export const dynamic = "force-dynamic";
 //   {"type":"sample"}              the reply uses sample rows
 //   {"type":"error","message":"..."}
 //   {"type":"done"}
-export type ChatEvent = { type: "speech"; ticket: SpeechTicket } | { type: "filed"; code: string } | { type: "text"; text: string } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
+export type ChatEvent = { type: "speech"; ticket: SpeechTicket } | { type: "filed"; code: string } | { type: "text"; text: string; pickup?: boolean } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
 
 const ChatRequest = z.object({
 	language: z.literal("yo").optional(),
 	messages: z
-		.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }))
+		.array(z.object({
+			role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000),
+			pickup: z.strictObject({
+				stop: z.enum(pickupStops),
+				metres: z.number().int().min(0).max(MAX_PICKUP_WALK),
+			}).optional(),
+		}))
 		.min(1)
 		.max(40),
 	role: z.enum(["resident", "provider"]).optional(),
@@ -51,10 +58,14 @@ export async function POST(request: Request) {
 	const mini = await getMiniAppChat(parsed.data.role);
 	if (!mini.ok) return Response.json({ error: mini.error }, { status: mini.status });
 
-	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
-	const route = mini.ctx.role === "resident" ? routeRequest(history) : null;
-	const yoruba = mini.ctx.role === "resident" && (parsed.data.language === "yo" || !!route?.yoruba ||
-		(history.at(-2)?.content.endsWith(YORUBA_FEEDBACK) && /^(?:bẹ́ẹ̀ ni|bee ni|rárá|rara)[.!]?$/iu.test(history.at(-1)!.content)));
+	const resident = mini.ctx.role === "resident";
+	if (history.some(m => m.pickup && (!resident || m.role !== "user"))) {
+		return Response.json({ error: "Invalid pickup" }, { status: 400 });
+	}
+	const messages: Anthropic.MessageParam[] = history.map(m => ({
+		role: m.role, content: m.pickup ? `[Selected pickup: ${m.pickup.stop}]\n${m.content}` : m.content,
+	}));
+	let yoruba = resident && parsed.data.language === "yo";
 	const system = [buildSystemPrompt(todayInKwara()), mini.prompt, yoruba && YORUBA_PROMPT].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
 	const reportCtx = {
@@ -77,7 +88,7 @@ export async function POST(request: Request) {
 				if (event.type === "sample") sample = true;
 				controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
 			};
-			const ctx = { ...reportCtx, yoruba, onFiled: (code: string) => send({ type: "filed", code }) };
+			const ctx = { ...reportCtx, history, yoruba, onFiled: (code: string) => send({ type: "filed", code }) };
 			// The fixed label lines lookup tools hand back (sample, source, date). Once a tool has
 			// returned one, the rest of the reply is held back and cleaned before it is sent: any
 			// label line the agent wrote itself (exact, reworded, its own "checked <date>") is taken
@@ -133,27 +144,25 @@ export async function POST(request: Request) {
 			}
 
 			try {
-				// A vote belongs only to the immediately preceding route, never to a post or a booking.
-				const previous = history.at(-2);
-				const feedback = mini.ctx.role === "resident" && previous?.role === "assistant"
-					? await recordRouteFeedback(previous.content, reportCtx.lastUser, yoruba)
-					: null;
-				if (feedback) {
-					send({ type: "text", text: feedback });
-					wroteText = true;
-				}
-				if (!feedback && route) {
-					const fare = await lookupFare({ ...route, yoruba });
-					if (fare.usedSample) send({ type: "sample" });
-					send({ type: "text", text: fare.reply });
-					wroteText = true;
-				}
-				for (let round = 0; !feedback && !route && round < MAX_TOOL_ROUNDS; round++) {
+				// Every message, including short trips and follow-ups, goes to
+				// the model before any job is selected or a vote is recorded.
+				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
 					const { message, held } = await callModel(round === 0 || sayLines.size > 0);
 
 					if (message.stop_reason === "refusal") {
 						send({ type: "text", text: (wroteText ? "\n\n" : "") + "Sorry, I can't help with that one." });
 						break;
+					}
+					const previous = history.at(-2);
+					if (round === 0 && resident && !history.at(-1)?.pickup && previous?.role === "assistant") {
+						const yo = yoruba || previous.content.endsWith(YORUBA_FEEDBACK);
+						const feedback = await recordRouteFeedback(previous.content, reportCtx.lastUser, yo);
+						if (feedback) {
+							yoruba = yo;
+							send({ type: "text", text: feedback });
+							wroteText = true;
+							break;
+						}
 					}
 					const toolUses = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
 					if (message.stop_reason !== "tool_use" || toolUses.length === 0) {
@@ -168,10 +177,15 @@ export async function POST(request: Request) {
 					// Append the whole assistant turn (thinking blocks included) unchanged.
 					messages.push({ role: "assistant", content: message.content });
 					let finalReply: string | undefined;
+					let pickup: boolean | undefined;
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
 							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, miniCtx) : await runTool(tool.name, tool.input, ctx);
-							if (toolUses.length === 1) finalReply = outcome.finalReply;
+							if (toolUses.length === 1) {
+								finalReply = outcome.finalReply;
+								pickup = outcome.pickup;
+								if (outcome.yoruba && resident) yoruba = true;
+							}
 							for (const line of sayLinesIn(outcome.content)) sayLines.add(line);
 							if (outcome.usedSample && !sample) {
 								send({ type: "sample" });
@@ -181,7 +195,7 @@ export async function POST(request: Request) {
 					);
 					// Preserve the planner's exact stops, totals, source lines and final question.
 					if (finalReply) {
-						send({ type: "text", text: finalReply });
+						send({ type: "text", text: finalReply, pickup });
 						wroteText = true;
 						break;
 					}

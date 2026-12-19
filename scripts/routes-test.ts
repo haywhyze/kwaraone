@@ -11,7 +11,7 @@ import { junctionLabel } from "../src/lib/junction-names.ts";
 import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
-const { routeRequest, clarifiedTrip } = await import("../src/lib/route-request.ts");
+const { routeRequest, clarifiedTrip, modelTrip } = await import("../src/lib/route-request.ts");
 const { speechText } = await import("../src/lib/yoruba.ts");
 const { planRoute, routeFeedback } = await import("../src/lib/route-planner.ts");
 const { bestTrip, transitGraph } = await import("../src/lib/transit.ts");
@@ -317,6 +317,41 @@ console.log("PASS shared fares, charter, floor, night, direction, legacy and pub
 function turns(...text: string[]) {
 	return text.map((content, i) => ({ role: i % 2 === 0 ? "user" as const : "assistant" as const, content }));
 }
+
+const airport = modelTrip({ from: "Airport", to: "Tanke" }, turns("From Airport, how can I get there to Tanke?"));
+if (!airport) throw Error("Missing airport trip");
+const airportReply = planRoute(airport, rows, areas, places).reply;
+check(airportReply.startsWith("Ilorin International Airport → Tanke\n1.") && !airportReply.includes("there to"), airportReply);
+const structured = modelTrip({ from: "Post Office", to: "Tanke" }, turns("I dey Post Office, abeg wetin I fit enter to go Tanke?"));
+check(!!structured && planRoute(structured, rows, areas, places).reply.startsWith("Post Office → Tanke"), "use structured stops before parsing prose");
+check(!modelTrip({ from: "Tanke", to: "Fate" }, turns("How I go reach Atlantis from Tanke?")), "reject an invented model endpoint");
+const pickup = { stop: "Post Office", metres: 277 };
+const daytime = new Date("2026-12-19T08:00:00Z");
+function located(content: string, to: string, metres = pickup.metres, yo = false) {
+	const input = modelTrip({ to, from: "Wrong model origin", language: yo ? "yo" : "en" },
+		[{ role: "user", content, pickup: { ...pickup, metres } }]);
+	if (!input) throw Error("Missing location trip for " + content);
+	return planRoute(input, rows, areas, places, daytime).reply;
+}
+const nearPost = located("Tanke", "Tanke");
+check(nearPost.startsWith("Current location → Tanke\n1. Walk about 277 m to Post Office.\n2. Take a cab") &&
+	nearPost.includes("Total fare ₦400 to ₦450 · about 17 min.") && routeFeedback(nearPost, "yes")?.vote === "yes", nearPost);
+check(!located("Tanke", "Tanke", 0).includes("Walk about"), "no zero-metre step");
+check(located("Abeg, how I go reach Unilorin?", "Unilorin").includes("University of Ilorin"), "Pidgin alias");
+check(located("Post Office", "Post Office").includes("Total fare ₦0 · about 4 min."), "only a walk");
+check(located("Post Office", "Post Office", 0).includes("already near"), "already at the stop");
+check(located("Tanke by keke at 8:38 pm", "Tanke").includes("9 pm to 6 am"), "include walk in curfew");
+check(located("Tanke by keke at 5:58 am", "Tanke").includes("Take a keke"), "boarding after curfew");
+check(speechText(located("Mo fẹ́ lọ sí Tanke", "Tanke", 277, true)).includes("mítà 277"), "spoken approach");
+const unplaced = located("Atlantis", "Atlantis");
+check(unplaced.includes("destination") && !unplaced.includes("₦"), unplaced);
+const correctedPickup = modelTrip({ to: "Tanke" }, [{ role: "user", content: "Atlantis", pickup },
+	{ role: "assistant", content: unplaced }, { role: "user", content: "Tanke" }]);
+check(!!correctedPickup && planRoute(correctedPickup, rows, areas, places, daytime).reply === nearPost, "clarify and preserve approach");
+const fresh = modelTrip({ from: "Ipata", to: "Tanke" }, [{ role: "user", content: "Tanke", pickup },
+	{ role: "assistant", content: nearPost }, { role: "user", content: "Ipata to Tanke" }]);
+check(!!fresh && !fresh.pickup, "no stale location on a new trip");
+console.log("PASS model endpoints, airport, location, walking time, curfew, clarification, speech and privacy");
 function replay(...text: string[]) {
 	const input = routeRequest(turns(...text));
 	if (!input) throw Error("Unrecognised route turn: " + text.at(-1));
