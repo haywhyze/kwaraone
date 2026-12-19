@@ -1,4 +1,5 @@
-import { recordRouteFeedback } from "@/lib/fares";
+import { clarifiedTrip } from "@/lib/route-planner";
+import { lookupFare, recordRouteFeedback } from "@/lib/fares";
 import { fixLabelLines } from "@/lib/sample-label";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -128,7 +129,17 @@ export async function POST(request: Request) {
 					send({ type: "text", text: feedback });
 					wroteText = true;
 				}
-				for (let round = 0; !feedback && round < MAX_TOOL_ROUNDS; round++) {
+				const original = history.at(-3);
+				const clarification = mini.ctx.role === "resident" && previous?.role === "assistant" && original?.role === "user"
+					? clarifiedTrip(original.content, previous.content, reportCtx.lastUser)
+					: null;
+				if (clarification) {
+					const fare = await lookupFare(clarification);
+					if (fare.usedSample) send({ type: "sample" });
+					send({ type: "text", text: fare.reply });
+					wroteText = true;
+				}
+				for (let round = 0; !feedback && !clarification && round < MAX_TOOL_ROUNDS; round++) {
 					const { message, held } = await callModel(round === 0 || sayLines.size > 0);
 
 					if (message.stop_reason === "refusal") {

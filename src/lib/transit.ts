@@ -1,5 +1,7 @@
 // A fare listing is one ride, in either direction. Even two successive kekes
 // require a change: we have no evidence they are the same through service.
+import { accessWalks, roadIndex } from "@/lib/roads.generated";
+import { sampleCorridors } from "@/lib/sample-corridors";
 import { normalise, type Area } from "@/lib/areas";
 import type { Place } from "@/lib/places";
 
@@ -11,7 +13,7 @@ export const RESTRICTED_ROADS = [
 	{
 		road: "Ahmadu Bello Way",
 		modes: ["keke", "okada"] as Mode[],
-		source: "news reports from November 2024 and a Kwara State notice of alternative routes from April 2025",
+		source: "Kwara State, 13 Nov 2024 and KWARTMA, 5 Apr 2025",
 	},
 ];
 
@@ -25,6 +27,8 @@ export type FareRow = {
 };
 
 export type Leg = {
+	id: number;
+	metres: number;
 	from: string;
 	to: string;
 	mode: Vehicle | "walk";
@@ -40,21 +44,6 @@ export type Leg = {
 export const SAMPLE_DATE = "2026-12-19";
 export const MAX_STEPS = 4;
 
-// Explicit demo links for landmarks missing from the fare listings. Don't turn
-// proximity into a ride. Only use a link if both stops exist in the place data.
-const SAMPLE_LINKS: [string, string, Mode | "walk", number, number, number][] = [
-	["Tanke", "Tipper Garage", "keke", 200, 300, 10],
-	["Tipper Garage", "University of Ilorin", "bus", 300, 500, 20],
-	["Tipper Garage", "Oke-Odo", "keke", 200, 300, 10],
-	["Oke-Odo", "University of Ilorin", "bus", 200, 300, 10],
-	["Geri Alimi", "Mandate", "keke", 200, 300, 10],
-	["Soludero Bus Terminal", "Post Office", "walk", 0, 0, 2],
-	["Ilorin Train Station", "Challenge", "walk", 0, 0, 5],
-	["Coca-Cola Junction", "Unity", "walk", 0, 0, 1],
-	["Ilorin Central Mosque", "Oja Oba", "walk", 0, 0, 5],
-	["Kilanko Junction", "Offa Garage", "walk", 0, 0, 7],
-];
-
 type Point = { lat: number | null; lng: number | null };
 
 export function metres(a: Point, b: Point): number {
@@ -65,85 +54,94 @@ export function metres(a: Point, b: Point): number {
 	return Math.hypot(x, y) * 6_371_000;
 }
 
-// No timetable data. Sample time buckets based on straight-line distance,
-// with a separate allowance for Olunlade, which has no map point.
-function sampleMinutes(a: Point, b: Point): number {
-	const distance = metres(a, b);
-	if (!Number.isFinite(distance)) return 15;
-	return 5 * Math.ceil(1 + distance / 1500);
-}
-
 type Graph = Map<string, Leg[]>;
+export type Preference = Mode | "walk" | null;
+export const belloWay = (text: string) => /\ba[hm]*[ao]du bello (way|road|rd)\b/.test(normalise(text));
 
-export function transitGraph(rows: FareRow[], areas: Area[], places: Place[]): Graph {
-	const points = new Map<string, Point>(areas.map((a) => [a.name, a]));
-	for (const p of places) if (p.confidence !== "low" && p.lat != null) points.set(p.name, p);
+export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], endpoints: string[] = [], walking = false): Graph {
 	const graph: Graph = new Map();
-	function add(leg: Leg) {
-		if (!points.has(leg.from) || !points.has(leg.to)) return;
-		for (const edge of [leg, { ...leg, from: leg.to, to: leg.from }]) {
+	function add(leg: Omit<Leg, "id" | "metres" | "minutes">) {
+		for (const direction of [leg, { ...leg, from: leg.to, to: leg.from }]) {
+			const road = roadIndex[[direction.from, direction.to, leg.mode].join("|")];
+			if (!road) continue; // No verified road geometry for this service.
+			const [id, metres, minutes] = road;
+			const edge = { ...direction, id, metres, minutes };
 			const edges = graph.get(edge.from) ?? [];
-			const previous = edges.findIndex((e) => e.to === edge.to && e.mode === edge.mode);
-			// One fare per service. Published beats sample, then take the newest date.
-			if (previous < 0) edges.push(edge);
-			else {
-				const old = edges[previous]!;
-				if (old.isSample !== edge.isSample ? old.isSample : old.date < edge.date) edges[previous] = edge;
-			}
+			const previous = edges.findIndex(e => e.to === edge.to && e.mode === edge.mode);
+			const old = edges[previous];
+			if (!old) edges.push(edge);
+			else if (old.isSample !== edge.isSample ? old.isSample : old.date < edge.date) edges[previous] = edge;
 			graph.set(edge.from, edges);
 		}
 	}
 
+	// Live fare rows still need a matching place in the current directory.
+	const known = new Set(areas.map(a => a.name));
+	for (const p of places) if (p.confidence !== "low") known.add(p.name);
 	for (const row of rows) {
 		const { from, to, mode, via = [], basis } = row.attrs;
-		const a = points.get(from);
-		const b = points.get(to);
 		const { price_min: min, price_max: max, source, observed_on: date } = row;
-		if (!a || !b || !source || !date || min == null || max == null || min < 0 || max < min) continue;
+		if (!known.has(from) || !known.has(to) || !source || !date || min == null || max == null || min < 0 || max < min) continue;
 		if (mode !== "ride" && !MODES.includes(mode)) continue;
-		const roads = [from, ...via, to].map(normalise);
-		if (RESTRICTED_ROADS.some((r) => roads.includes(normalise(r.road)) && (mode === "ride" || r.modes.includes(mode)))) continue;
-		add({ from, to, mode, basis, min, max, minutes: sampleMinutes(a, b), isSample: row.is_sample, source, date });
+		if (mode !== "bus" && [from, ...via, to].some(belloWay)) continue;
+		add({ from, to, mode, basis, min, max, isSample: row.is_sample, source, date });
 	}
-	for (const [from, to, mode, min, max, minutes] of SAMPLE_LINKS) {
+	function sample(from: string, to: string, mode: Mode | "walk", min = 0, max = 0) {
 		// A restricted or incomplete listing cannot be replaced with a demo fare.
-		if (rows.some(({ attrs }) => attrs.mode === mode &&
-			((attrs.from === from && attrs.to === to) || (attrs.from === to && attrs.to === from)))) continue;
-		add({ from, to, mode, min, max, minutes, basis: mode === "walk" ? "" : "shared seat", isSample: true, source: "sample", date: SAMPLE_DATE });
+		if (mode !== "walk" && rows.some(({ attrs }) => attrs.mode === mode &&
+			((attrs.from === from && attrs.to === to) || (attrs.from === to && attrs.to === from)))) return;
+		add({ from, to, mode, min, max, basis: mode === "walk" ? "" : "shared seat", isSample: true, source: "sample", date: SAMPLE_DATE });
 	}
+	for (const link of sampleCorridors) sample(...link);
+	// Keep the hundreds of junction access paths off unrelated requests.
+	for (const from of endpoints) if (Object.hasOwn(accessWalks, from)) sample(from, accessWalks[from]!, "walk");
+	if (walking && endpoints.length === 2) sample(endpoints[0]!, endpoints[1]!, "walk");
 	return graph;
 }
 
-type Trip = { legs: Leg[]; rides: number; min: number; max: number; minutes: number };
+type Trip = { legs: Leg[]; rides: number; min: number; max: number; minutes: number; metres: number };
 
 function cheaper(a: Trip, b: Trip): boolean {
 	return (a.rides - b.rides || a.min - b.min || a.max - b.max || a.minutes - b.minutes) < 0;
 }
 
-/** Keep the best path per stop at each depth. A walk costs a step but no change.
- * Never truncate a longer journey into a plausible-looking partial answer. */
-export function bestTrip(graph: Graph, from: string, to: string, mode: Mode | null): Trip | null {
+// Minutes after Lagos midnight. A ride must finish by the start of the ban.
+// Treat a report with no vehicle specified conservatively on timed journeys.
+function available(leg: Leg, departure: number | null, elapsed: number) {
+	if (departure == null || leg.mode === "bus" || leg.mode === "walk") return true;
+	const start = (departure + elapsed) % 1440;
+	return start >= 360 && start + leg.minutes <= 1260;
+}
+
+/** A walk costs a step but no change. For timed requests retain earlier
+ * arrivals as well as cheaper ones, since a later transfer could be barred. */
+export function bestTrip(graph: Graph, from: string, to: string, mode: Preference, departure: number | null = null): Trip | null {
 	if (from === to) return null;
-	let frontier = new Map<string, Trip>([[from, { legs: [], rides: 0, min: 0, max: 0, minutes: 0 }]]);
+	let frontier: Trip[] = [{ legs: [], rides: 0, min: 0, max: 0, minutes: 0, metres: 0 }];
 	let best: Trip | null = null;
-	for (let step = 1; step <= MAX_STEPS && frontier.size; step++) {
+	for (let step = 1; step <= MAX_STEPS && frontier.length; step++) {
 		const next = new Map<string, Trip>();
-		for (const [stop, path] of frontier) {
+		for (const path of frontier) {
+			const stop = path.legs.at(-1)?.to ?? from;
 			for (const leg of graph.get(stop) ?? []) {
 				if (mode && leg.mode !== "walk" && leg.mode !== mode) continue;
+				if (!available(leg, departure, path.minutes)) continue;
+				if (leg.to === from || path.legs.some(p => p.to === leg.to)) continue;
 				const trip = {
 					legs: [...path.legs, leg],
 					rides: path.rides + Number(leg.mode !== "walk"),
 					min: path.min + leg.min,
 					max: path.max + leg.max,
 					minutes: path.minutes + leg.minutes,
+					metres: path.metres + leg.metres,
 				};
 				if (best && !cheaper(trip, best)) continue;
-				if (leg.to === to) best = trip;
-				else if (!next.has(leg.to) || cheaper(trip, next.get(leg.to)!)) next.set(leg.to, trip);
+				if (leg.to === to) { best = trip; continue; }
+				const key = departure == null ? leg.to : leg.to + "|" + trip.minutes;
+				if (!next.has(key) || cheaper(trip, next.get(key)!)) next.set(key, trip);
 			}
 		}
-		frontier = next;
+		frontier = [...next.values()];
 	}
 	return best;
 }
