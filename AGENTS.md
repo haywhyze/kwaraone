@@ -17,6 +17,8 @@ Next.js App Router, TypeScript (strict), Tailwind, Supabase Postgres + Realtime,
 - Reply in the language the person used once the voice add-on is in; until then, reply in plain English.
 - Mobile first: design for a 360px wide phone screen.
 
+Codex runs all checks in the task worktree, pushes only the task branch, reports readiness and stops. Do not apply database changes before the code using them has merged.
+
 ## Rules for building
 
 - Source lives under src/: a path in a brief such as lib/jobs.ts or app/api/chat/route.ts means src/lib/jobs.ts or src/app/api/chat/route.ts. The Cloudflare Worker is named app.

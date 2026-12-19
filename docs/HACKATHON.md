@@ -4,7 +4,7 @@
 
 [Replay the live Tanke demo](https://app.kwaraone.workers.dev/r/KW-8913/present) · [Two-minute run](REPORT_DEMO.md) · [AI engineering story](AI_ENGINEERING.md) · [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
 
-**Next work:** Rehearse the Yoruba report on a physical phone and practise the [20-second engineering answer](REPORT_DEMO.md#if-judges-ask-how-i-checked-the-coding-agents). Protect time for the publication audit and submission even if voice needs more tuning.
+**Next work:** Keep the repository private until the publication checks below pass. Rehearse the Yoruba report on a physical phone and practise the [20-second engineering answer](REPORT_DEMO.md#if-judges-ask-how-i-checked-the-coding-agents). Protect time for the publication audit and submission even if voice needs more tuning.
 
 ## Priorities
 
@@ -14,7 +14,7 @@
 | 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Verified live | Rehearse with the signed-in officer phone and the projected QR code. |
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | [Documented](AI_ENGINEERING.md) | Rehearse the yam example in the builder’s own words. |
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | [Ready for judges](../README.md) | Recheck public access after the repository audit. |
-| 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
+| 5 | Audit repository and demo data before making it public | Eligibility | Audited · publication on hold | Resolve history and demo privacy findings before changing visibility. |
 | 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
 | 7 | Prepare five finalist slides and rehearse | Presentation | Pending | Build the deck around one report and time the presentation. |
 | 8 | Submit early and verify the saved submission | Eligibility | Draft ready | Verify both public links signed out, save in the participant portal and reopen to confirm. |
@@ -51,8 +51,16 @@
 
 ### 5 · Eligibility and publication
 
-- [ ] Check all publishable commits, file history, screenshots, media, fixtures, contact fields and logs for secrets or personal data. Inspect demo responses, public uploads and map pins. Use fictional resident and provider data.
+- [x] Check all publishable commits, file history, screenshots, media, fixtures, contact fields and logs for secrets or personal data. Inspect demo responses, public uploads and map pins. Use fictional resident and provider data.
+- [x] Review all seven linked uploads, distinguish public area pins from precise residential coordinates and check the featured Tanke replay with a signed-out browser.
+- [ ] Retire or isolate test bookings, remove identifying metadata from the release history and reconcile test rows with sample labels. Preserve the complete Tanke replay, including its actual reminder.
 - [ ] Resolve findings before publishing. Verify repository and demo access in a clean signed-out browser. Keep officer credentials and the personal participant URL private.
+
+**Before changing visibility**
+
+Run `node scripts/publication-check.mjs` from the task worktree after staging changes. The script checks the Git index and compares against available local server values. A skipped comparison needs separate verification. Fetch current remote branches and tags, then run `node scripts/publication-check.mjs --history` to include prior build logs and commit metadata. Review any nonzero exit before release.
+
+The script covers common publication mistakes. Also scan history with Gitleaks in redacted mode, inspect media and public records, and check GitHub activity. Keep scan output outside Git. After any history change, recheck the engineering story’s commit links and its before-and-after test. Rehearse the replay again after any data cleanup.
 
 ### 6 · Two-minute demo
 
