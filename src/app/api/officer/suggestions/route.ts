@@ -1,4 +1,4 @@
-import { DEFAULT_PROXY_MODEL, getProviders } from "@/lib/llm";
+import { getProviders } from "@/lib/llm";
 import { STATUS, validStage, type ReportStatus } from "@/lib/report-lifecycle";
 import { getOfficerOffice } from "@/lib/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -35,9 +35,9 @@ export async function POST(request: Request) {
 	};
 	try {
 		const result = await provider.client.messages.create({
-			model: provider.name === "proxy" ? DEFAULT_PROXY_MODEL : DEFAULT_PROXY_MODEL.split("/")[1],
+			model: provider.model,
 			max_tokens: 220,
-			thinking: { type: "disabled" },
+			output_config: { effort: "low" },
 			system: prompt,
 			messages: [{ role: "user", content: JSON.stringify(context) }],
 		}, { timeout: 6000, maxRetries: 0 });

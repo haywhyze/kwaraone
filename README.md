@@ -88,7 +88,7 @@ cp .env.example .env.local
 2. In the Supabase SQL editor, apply the [migrations](supabase/migrations) in filename order, including both files starting with `20261218230000`. Then run [areas](supabase/seed/areas.sql), [places](supabase/seed/places.sql), [offices](supabase/seed/offices.sql) and [sample reports](supabase/seed/tracker_reports.sql). KW-8913 is hosted demo history. Try KW-90001 in a fresh seed.
 3. Run `pnpm dev` and open [localhost:3000](http://localhost:3000). To test a new report, try “There's a big pothole on Tanke road.” Open [the local officer console](http://localhost:3000/officer) in another browser and select the office on the receipt.
 
-For other workflows, load the matching [seeds](supabase/seed). Provider workflows also need [mini-app transitions](supabase/miniapps.sql). See [configuration notes](AGENTS.md) for the optional OpenRouter chat gateway and Anthropic fallback.
+For other workflows, load the matching [seeds](supabase/seed). Provider workflows also need [mini-app transitions](supabase/miniapps.sql). Production uses Claude Sonnet 5.5 directly through Anthropic for chat, letters, tracker summaries and officer suggestions. See [configuration notes](AGENTS.md) for the optional OpenRouter chat gateway.
 
 </details>
 

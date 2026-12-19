@@ -135,13 +135,13 @@ export async function explainLetter(image: { data: string; mediaType: LetterMedi
 					max_tokens: 1500,
 					system: SYSTEM,
 					tools: [TOOL],
-					tool_choice: { type: "tool", name: TOOL.name },
+					output_config: { effort: "low" },
 					messages: [
 						{
 							role: "user",
 							content: [
 								{ type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
-								{ type: "text", text: "Record what this letter says." },
+								{ type: "text", text: "Call record_letter once for this image, even if it is unreadable. Do not write a separate reply." },
 							],
 						},
 					],
@@ -149,7 +149,7 @@ export async function explainLetter(image: { data: string; mediaType: LetterMedi
 				{ signal },
 			);
 			if (message.stop_reason === "refusal") return { ok: false, status: 422, message: "Sorry, I can't help with that photo." };
-			const use = message.content.find((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+			const use = message.content.find((b): b is Anthropic.ToolUseBlock => b.type === "tool_use" && b.name === TOOL.name);
 			if (!use) return { ok: false, status: 502, message: "KwaraOne couldn't read the letter. Please try again." };
 			return { ok: true, text: formatLetter(use.input as Partial<LetterFields>) };
 		} catch (err) {
