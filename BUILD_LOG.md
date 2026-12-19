@@ -2,6 +2,8 @@
 
 > **Working rule (Yusuf, 19 Dec 2026): branches and worktrees.** Every session, Claude or Codex, works on its own branch in its own git worktree: `git worktree add ../kwaraone-<name> -b <name> origin/main`. Never commit or push to `main` from the shared checkout at /Users/yusuf/Documents/dev/kwaraone. Only the Claude Code session "KwaraOne app setup and deployment" merges into `main` and deploys, after tests pass and the 4 report phrases pass live. When your branch is ready, push it and tell that session the branch name. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+> **Times today (Yusuf, 19 Dec 2026, WAT):** new features merge until 10:50, each only after Yusuf's go-ahead. 10:50 to 11:30: fixes and live checks only. Code freeze at 11:30: nothing merges or deploys after that. The demo reset (dry run, then `--apply`) runs after the last feature deploy, around 10:50.
+
 ## Realistic seed summary (19 Dec, live 02:35 WAT, version b0e7539c)
 
 **Real and sourced** (no sample tag; each row keeps its source and date, and replies end "Published estimate, <source>, <date>."):
@@ -31,7 +33,7 @@
 
 **Failed or left unmerged:** nothing. Every test phrase and pre-merge check passed for each job (4 report phrases, artisan, label-once checks, kit SQL test 17/17, typecheck, lint).
 
-**Needs Yusuf before the Sat 11:15 freeze:**
+**Needs Yusuf before the Sat 11:30 freeze:**
 1. Decide whether to delete the test listings below. The two "Sales girl, Mama Tolu Stores" rows (left by a double-post bug, now fixed) are at the top of "Any work for Ilorin?".
 2. The harvest post (postHarvest) still lacks the double-post guard I added to jobs, buy and sell, and rent. A fast double "yes" could post twice. It's a small fix: reuse the inFlight and 10-minute check from classifieds.ts.
 3. Optional: say whether the demo should list sample listings below real ones. Right now they're mixed and sorted by match and distance.
