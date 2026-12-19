@@ -65,6 +65,14 @@ The first local checks used the chat model, an isolated PostgreSQL database with
 - “What's happening with KW-3896?” → Confirmed by staff or agent, then Reopened after the dispute, with the latest note and Lagos date and time.
 - “KW-3896 still no fix. How I fit dispute am?” → instructions for the report page, no duplicate filing. Replace the local code with the current report code.
 
+**Live verification · 19 Dec 2026, 05:05 WAT · Codex**
+
+Cloudflare served runtime commit `371d128` at 100% (Worker `83fe65dc`). Both migrations are recorded on Supabase, each applied after its code deployed. [KW-5265](https://app.kwaraone.workers.dev/r/KW-5265) is a closed, public sample. A 360px Chrome resident and a separate signed-in officer browser completed this check. Physical phones remain unchecked.
+
+- “Please file a report for a flickering public streetlight in Okelele, Ilorin” with a sample marker and photo reached IBEDC. Edited a Haiku suggestion, posted a custom connector update with photo and marked fixed. Both photos were 1280 × 720, 40,492 bytes and free of EXIF and XMP.
+- An anonymous dispute was rejected. The reporter supplied a note and video. The 13-second source became a silent 9.98-second clip of 254,139 bytes with no location tags. The officer saw the alert, evidence, increased unseen count and one reminder after two minutes.
+- “What's happening with KW-5265?” returned Reopened with the note, then “Retesting the repaired streetlight connector” after the officer chose that suggestion. The second fix retained the first fix and dispute. Nine Realtime broadcasts, seven timeline refreshes in 0.58–0.91 seconds from broadcast, zero page errors.
+
 **Two-phone checklist for the coordinated release**
 
 Refresh both phones after release. Use non-identifying test evidence because the timeline is public. The updates below are examples. Officers can post any number of updates and mark a report fixed whenever the work is done.
