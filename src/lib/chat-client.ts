@@ -1,5 +1,6 @@
 import type { SpeechTicket } from "./yoruba";
 import type { ChatEvent } from "@/app/api/chat/route";
+import type { PickupWalk } from "./pickup";
 
 export type ChatMessage = {
 	role: "user" | "assistant";
@@ -7,13 +8,14 @@ export type ChatMessage = {
 	sample?: boolean;
 	yoruba?: boolean;
 	voiceNote?: boolean;
+	pickup?: PickupWalk;
 	speech?: SpeechTicket;
 	attachment?: { code: string; error: string | null };
 	error?: boolean;
 };
 
 type Handlers = {
-	onText: (chunk: string) => void;
+	onText: (chunk: string, walk?: PickupWalk) => void;
 	onSample: () => void;
 	onSpeech?: (ticket: SpeechTicket) => void;
 	onFiled?: (code: string) => Promise<void>;
@@ -26,7 +28,13 @@ export async function sendChat(
 	signal?: AbortSignal,
 	role: "resident" | "provider" = "resident",
 ): Promise<void> {
-	const messages = history.filter((m) => !m.error && m.content.trim()).map(({ role, content }) => ({ role, content }));
+	const turns = history.filter((m) => !m.error && m.content.trim());
+	// Only adjacent clarification turns need the pickup. The walk geometry
+	// stays in this tab, including on retry and when opening a map.
+	const messages = turns.map(({ role, content, pickup }, i) => ({
+		role, content,
+		pickup: role === "user" && pickup && i >= turns.length - 5 ? { stop: pickup.stop, metres: pickup.metres } : undefined,
+	}));
 
 	const res = await fetch("/api/chat", {
 		method: "POST",
@@ -52,7 +60,7 @@ export async function sendChat(
 			buffer = buffer.slice(newline + 1);
 			if (!line) continue;
 			const event = JSON.parse(line) as ChatEvent;
-			if (event.type === "text") handlers.onText(event.text);
+			if (event.type === "text") handlers.onText(event.text, event.pickup ? turns.findLast(m => m.role === "user" && m.pickup)?.pickup : undefined);
 			else if (event.type === "speech") handlers.onSpeech?.(event.ticket);
 			else if (event.type === "filed") await handlers.onFiled?.(event.code);
 			else if (event.type === "sample") handlers.onSample();

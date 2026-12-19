@@ -37,6 +37,10 @@ Look for the sample badge and date. This question exposed a false claim about re
 **“Èló ni owó kẹ̀kẹ́ láti Tanke lọ sí Post Office?”**<br>
 Ask how much a keke ride costs. Listen for the fare and open the route on the [map](https://app.kwaraone.workers.dev/map). The screen keeps the source, date and sample label.
 
+Tap **Use my location** for a single trip and type just a destination such as “Tanke”. The phone finds a named pickup within a 1.5 km walk on mapped paths. Only the stop name and walking distance go to chat. You can remove the pickup or type both places instead. The map includes the walk, and the total time includes it too.
+
+The chat model reads every message before a lookup, including short trips and follow-ups. For directions it supplies the place names to the fare tool. The planner checks them against the resident’s words and the local data, then calculates the trip.
+
 ### Yoruba voice
 
 Tap **Speak Yorùbá**, record up to 20 seconds and tap **Stop**. Correct a place name or discard the draft. Only **Send** passes the text to chat. If audio doesn’t start automatically, tap **Listen in Yorùbá**. You can also select **Yorùbá** and type.

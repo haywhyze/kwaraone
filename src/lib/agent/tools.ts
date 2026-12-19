@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { findPlaceMention, matchArea } from "@/lib/areas";
 import { lookupFare } from "@/lib/fares";
+import { modelTrip, type Turn } from "@/lib/route-request";
 import { findHealthPlaces } from "@/lib/health";
 import { healthCheck } from "@/lib/healthcheck";
 import { findWorshipPlaces } from "@/lib/worship";
@@ -42,6 +43,7 @@ export const TOOLS: Anthropic.Tool[] = [
 				query: { type: "string", description: "What they are looking for, e.g. 'rice', 'Tanke to Post Office'." },
 				area: { type: "string", description: "Area or market in Kwara, if they gave one." },
 				from: { type: "string", description: "Fares only: where the trip starts, e.g. 'Post Office'." },
+				language: { type: "string", enum: ["yo", "en"], description: "Fares only. Use yo for Yorùbá." },
 				to: { type: "string", description: "Fares and motor parks: where the trip ends, e.g. 'Unity' or 'Lagos'." },
 				mode: { type: "string", enum: ["keke", "okada", "cab", "bus", "walk"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
 				unit: { type: "string", description: "Prices only: the unit they asked for as they said it (derica, mudu, paint bucket, 50kg bag, crate). Leave out if they didn't say." },
@@ -135,6 +137,7 @@ const LookupInput = z.object({
 	query: shortText,
 	area: z.string().trim().max(100).optional(),
 	from: z.string().trim().max(100).optional(),
+	language: z.enum(["yo", "en"]).optional(),
 	to: z.string().trim().max(100).optional(),
 	mode: z.string().trim().max(20).optional(),
 	unit: z.string().trim().max(40).optional(),
@@ -149,7 +152,7 @@ const HealthCheckInput = z.object({ symptoms: shortText, area: z.string().trim()
 const BoardPostInput = z.object({ area: z.string().trim().max(100).optional(), text: z.string().trim().min(1).max(600), kind: z.enum(["ask", "share"]).optional() });
 const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
 
-export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean; finalReply?: string };
+export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean; finalReply?: string; pickup?: boolean; yoruba?: boolean };
 
 function result(data: unknown, usedSample = false): ToolOutcome {
 	return { content: JSON.stringify(data), isError: false, usedSample };
@@ -214,13 +217,16 @@ async function withLandmarks(outcome: ToolOutcome, input: z.infer<typeof LookupI
 	}
 }
 
-type ToolContext = ReportContext & { yoruba?: boolean };
+type ToolContext = ReportContext & { history: Turn[]; yoruba?: boolean };
 
 async function lookup(input: z.infer<typeof LookupInput>, ctx: ToolContext): Promise<ToolOutcome> {
 	// The planner resolves both landmarks and writes the complete, priced itinerary.
 	if (input.job === "fares") {
-		const fare = await lookupFare({ ...input, query: ctx.lastUser || input.query, yoruba: ctx.yoruba });
-		return { ...result(fare, fare.usedSample), finalReply: fare.reply };
+		const trip = modelTrip(input, ctx.history);
+		if (!trip) return refuse("Supply the exact starting place and destination from the resident, including any selected pickup. Ask for the missing place if necessary.");
+		const yoruba = ctx.yoruba || trip.yoruba;
+		const fare = await lookupFare({ ...trip, yoruba });
+		return { ...result(fare, fare.usedSample), finalReply: fare.reply, pickup: trip.pickup ? true : undefined, yoruba };
 	}
 	return withLandmarks(await lookupRows(input, ctx), input);
 }

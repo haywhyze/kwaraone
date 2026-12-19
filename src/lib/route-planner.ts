@@ -6,6 +6,7 @@ import { range, sampleTotalRange, SAMPLE_DATE } from "@/lib/fare-model";
 import { FEEDBACK_QUESTION, formatDistance, mapId } from "@/lib/trip-map";
 import { belloWay, bestTrip, isTerminal, MAX_STEPS, metres, RESTRICTED_ROADS, roadTrip, transitGraph, type FareRow, type Leg } from "@/lib/transit";
 import { junctionLabel, readableJunctions } from "@/lib/junction-names";
+import { walkMinutes } from "@/lib/pickup";
 
 import { departure, hireType, isYorubaRoute, splitRoute, stopName, toMode, type FareInput } from "@/lib/route-request";
 export type { FareInput } from "@/lib/route-request";
@@ -81,13 +82,13 @@ function roads(yo: boolean) {
 	return `${yo ? "Àwọn ọ̀nà" : "Roads"} © OpenStreetMap contributors, ${roadDate}.`;
 }
 
-function sources(legs: Leg[], yo: boolean): string[] {
+function sources(legs: Leg[], yo: boolean, pickup = false): string[] {
 	const published = legs.filter((leg) => !leg.isSample);
 	const label = yo ? "Orísun: ìṣirò tí a tẹ̀ jáde" : "Published estimate";
 	const lines = [...new Set(published.map((leg) => `${label}, ${leg.source}, ${leg.date}.`))];
 	const samples = legs.filter((leg) => leg.isSample);
 	const fares = samples.some((leg) => leg.mode !== "walk");
-	const walks = samples.some((leg) => leg.mode === "walk");
+	const walks = pickup || samples.some((leg) => leg.mode === "walk");
 	const dates = [...new Set([SAMPLE_DATE, ...samples.map((leg) => leg.date)])].sort().join(", ");
 	if (yo) {
 		const items = [fares && "owó ọkọ", walks && "ìrìn ẹsẹ̀", "àkókò"].filter(Boolean).join(", ");
@@ -97,7 +98,12 @@ function sources(legs: Leg[], yo: boolean): string[] {
 		lines.push(`Source: sample ${items}, written ${dates}.`);
 	}
 	lines.push(roads(yo));
+	if (pickup) lines.push(yo ? "A díwọ̀n ìrìn ẹsẹ̀ láti ojú ọ̀nà tó sún mọ́ yín." : "Walking distance starts on the nearest mapped path.");
 	return lines;
+}
+
+function totalLine(total: string, minutes: number, yo: boolean) {
+	return yo ? `${YORUBA_TOTAL} ${total.replace(" to ", " sí ")} · nǹkan bí ìṣẹ́jú ${minutes}.` : `Total fare ${total} · about ${minutes} min.`;
 }
 
 export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], places: Place[], now = new Date()): RouteReply {
@@ -109,8 +115,16 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 }
 
 function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[], now: Date, yo: boolean): RouteReply {
-	const { text, minutes } = departure(input.query, now);
-	const ends = splitRoute(text) ?? (input.from && input.to ? [input.from, input.to] : null);
+	const { text, minutes: requestedTime } = departure(input.query, now);
+	const { pickup } = input;
+	const walk = pickup?.metres ?? 0;
+	const approach = walkMinutes(walk);
+	// Location trips leave now unless the rider specifies a time. Check
+	// curfew at boarding, including the time needed to walk to the stop.
+	const minutes = pickup ? (requestedTime ?? departure("now", now).minutes!) + approach : requestedTime;
+	const limit = MAX_STEPS - Number(walk > 0);
+	const ends = input.endpoints ?? splitRoute(text) ?? (input.from && input.to ? [input.from, input.to] : null);
+	if (pickup && (!ends || stopName(ends[0]!) !== pickup.stop)) return plain(yo ? "Ibo lẹ ń lọ sí?" : "Where would you like to go?", true);
 	if (!ends) return plain(yo ? "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?" : "Where are you travelling from and to?");
 	const requested = toMode(input.query) ?? toMode(input.mode);
 	const hire = hireType(input.query);
@@ -154,13 +168,23 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 		return warning ? plain(`${warning} ${question.reply}`, true) : question;
 	}
 	if (requested === "bus") return plain(yo ? "Mi ò rí bọ́ọ̀sì fún ìrìn àjò yìí. Ṣé ẹ fẹ́ wọ tákísì tàbí kẹ̀kẹ́?" : "I don’t have a confirmed bus service for this trip. Would you like a shared cab or keke?", true);
+	const origin = pickup && walk ? yo ? "Ibi tí ẹ wà" : "Current location" : junctionLabel(from, yo);
+	const heading = `${origin} → ${junctionLabel(to, yo)}`;
+	const firstStep = yo ? `Ẹ fi ẹsẹ̀ rìn nǹkan bí ${formatDistance(walk)} lọ sí ${from}.` : `Walk about ${formatDistance(walk)} to ${from}.`;
+	if (from === to && pickup) {
+		if (!walk) return plain([yo ? `Ẹ ti sún mọ́ ${from}.` : `You're already near ${from}.`, partial, roads(yo)].filter(Boolean).join("\n"));
+		return { usedSample: true, reply: [
+			heading, partial, "1. " + firstStep, totalLine("₦0", approach, yo), "/map?walk",
+			...sources([], yo, true), yo ? YORUBA_FEEDBACK : FEEDBACK_QUESTION,
+		].filter(Boolean).join("\n") };
+	}
 	if (from === to) return plain(yo ? `Ibì kan náà ni ${from}. Ibùdó mìíràn wo lẹ ní lọ́kàn?` : `Both places match ${from}. Which other landmark do you mean?`);
 
 	// Preserve listed fares, explicit corridors and their restrictions.
 	// At road junctions, prefer a single legal path to a detour through
 	// the nearest walking anchors. Elsewhere retain the known itinerary.
 	const junctionTrip = (isJunction(from) && isJunction(to)) || /^J\d+$/.test(from) || /^J\d+$/.test(to);
-	const listed = bestTrip(graph, from, to, blocked ? "cab" : mode, minutes);
+	const listed = bestTrip(graph, from, to, blocked ? "cab" : mode, minutes, limit);
 	const shortWalk = !mode && !hire && listed?.rides === 0 && listed.metres <= 1500;
 	const canInfer = !blocked && isTerminal(from) && isTerminal(to) && (!listed ||
 		(junctionTrip && !shortWalk && (listed.legs.length > 1 || !listed.rides)) ||
@@ -169,7 +193,7 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 	const inferred = infer(minutes);
 	const trip = inferred ?? listed;
 	const night = yo ? "Ní Kwara, a kò gba kẹ̀kẹ́ àti ọ̀kadà láàyè láti 9 alẹ́ sí 6 òwúrọ̀ (Kwara State, 15 Oct 2026)." : NIGHT;
-	if (minutes !== null && !trip && (bestTrip(graph, from, to, mode) || infer(null))) {
+	if (minutes !== null && !trip && (bestTrip(graph, from, to, mode, null, limit) || infer(null))) {
 		return plain(night + (yo ? " Mi ò rí ọkọ fún àsìkò yẹn. Ṣé ẹ lè yí àkókò padà?" : " I have no suitable route at that time. Could you travel earlier or later?"), true);
 	}
 	const accessStops = inferred ? [] : [from, to];
@@ -201,7 +225,8 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 		steps = [yo ? `Ẹ bá ${vehicles[last.mode]} náà kọjá ${last.via} lọ sí ${to}.`
 			: `Stay in the same ${last.mode} past ${last.via} to ${to}.`];
 	}
-	const notes = sources(trip.legs, yo);
+	if (walk && !input.confirmStop) steps.unshift(firstStep);
+	const notes = sources(trip.legs, yo, !!walk);
 	// Keep directions and conditional walks above the total. General notes
 	// go between the map and feedback so the chat can fold them together.
 	let fallback = "";
@@ -231,10 +256,10 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 	}
 	const total = trip.rides === 0 ? "₦0" : hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
 	const reply = [
-		`${junctionLabel(from, yo)} → ${junctionLabel(to, yo)}`, partial, warning,
+		heading, partial, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
 		fallback,
-		yo ? `${YORUBA_TOTAL} ${total.replace(" to ", " sí ")} · nǹkan bí ìṣẹ́jú ${trip.minutes}.` : `Total fare ${total} · about ${trip.minutes} min.`,
+		totalLine(total, trip.minutes + approach, yo),
 		"/map?trip=" + (typeof last.id === "string" ? last.id : roadVersion + "-" + trip.legs.map(mapId).join(".")),
 		...notes,
 		yo ? YORUBA_FEEDBACK : FEEDBACK_QUESTION,
