@@ -1,5 +1,7 @@
 # AGENTS.md
 
+> **Branches and worktrees first:** every session (Claude or Codex) works on its own branch in its own git worktree, never on `main` in the shared checkout. Only the Claude Code session "KwaraOne app setup and deployment" merges into `main` and deploys. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you start.
+
 KwaraOne: one chat app for everyday life in Kwara State, Nigeria. People type in English or Nigerian Pidgin, and the agent routes them to a job. Voice notes and Yoruba come last, as an add-on. The centrepiece is the report loop: the agent files a report, routes it to the right officer, chases it and tells the resident when it's fixed.
 
 ## Stack

@@ -55,3 +55,7 @@ next-env.d.ts
 
 # Supabase CLI link and local project metadata
 /supabase/.temp/
+
+# Local tool output (Codex attachments, Playwright MCP logs and scripts)
+/.codex-attachments/
+/.playwright-mcp/
