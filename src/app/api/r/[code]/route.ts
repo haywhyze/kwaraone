@@ -1,5 +1,5 @@
-import { getResidentSession } from "@/lib/session";
-import { filingFor, publicTimeline, submitReportUpdate } from "@/lib/report-updates";
+import { getResidentSession, newResidentSessionCookie } from "@/lib/session";
+import { reportActions, publicTimeline, submitReportUpdate } from "@/lib/report-updates";
 import type { ReportEvent } from "@/lib/report-lifecycle";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -24,12 +24,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 	const { id, lat, offices, report_events, ...rest } = data as typeof data & { offices: { source: string | null } | null; report_events: ReportEvent[] };
 	const events = publicTimeline(report_events);
 	const session = await getResidentSession();
-	const filing = session ? await filingFor(id, session) : null;
+	const actions = await reportActions(id, code, session, rest.status === "fixed");
+	// Establish a private session for shared links before the first tap. The
+	// follow itself never accepts an identity from a request body or URL.
+	const fresh = !session && actions.followButton ? newResidentSessionCookie() : null;
 	return Response.json(
-		{ report: { ...rest, pinned: lat != null, office_source: offices?.source ?? null }, events,
-			canAttach: !!filing && !filing.evidence_added && rest.status !== "fixed",
-			canDispute: !!filing && rest.status === "fixed" },
-		{ headers: { "Cache-Control": "private, no-store" } },
+		{ report: { ...rest, pinned: lat != null, office_source: offices?.source ?? null }, events, ...actions },
+		{ headers: { "Cache-Control": "private, no-store", ...(fresh && { "Set-Cookie": fresh.header }) } },
 	);
 }
 

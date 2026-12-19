@@ -10,7 +10,9 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
  * Pings carry no private data; `refresh` fetches through a server route. Pass topic null
  * until it is known: the first load and the polling still run.
  */
-export function useLive(topic: string | null, refresh: () => void | Promise<void>, fallbackMs = 10_000) {
+export function useLive(topic: string | string[] | null, refresh: () => void | Promise<void>, fallbackMs = 10_000) {
+	// Keep existing subscriptions when a refresh returns the same codes in a different order.
+	const topics = Array.isArray(topic) ? [...topic].sort().join("\n") : topic;
 	const latest = useRef(refresh);
 	useEffect(() => {
 		latest.current = refresh;
@@ -19,17 +21,15 @@ export function useLive(topic: string | null, refresh: () => void | Promise<void
 	useEffect(() => {
 		const tick = () => void latest.current();
 		tick();
-		const timer = setInterval(tick, fallbackMs);
-		if (!topic) return () => clearInterval(timer);
-
-		const supabase = createSupabaseBrowserClient();
-		const channel = supabase
-			.channel(topic, { config: { private: false } })
+		const timer = fallbackMs ? setInterval(tick, fallbackMs) : undefined;
+		const supabase = topics ? createSupabaseBrowserClient() : null;
+		const channels = supabase && topics ? topics.split("\n").map((name) => supabase
+			.channel(name, { config: { private: false } })
 			.on("broadcast", { event: "*" }, tick)
-			.subscribe();
+			.subscribe()) : [];
 		return () => {
 			clearInterval(timer);
-			void supabase.removeChannel(channel);
+			for (const channel of channels) void supabase?.removeChannel(channel);
 		};
-	}, [topic, fallbackMs]);
+	}, [topics, fallbackMs]);
 }
