@@ -80,6 +80,61 @@ export function stopName(label: string) {
 	return stopIndex.get(key) ?? (Object.hasOwn(junctionIds, code) ? junctionIds[code] : null);
 }
 
+// Edit distance with adjacent swaps, stopping early once it passes `max`.
+function distance(a: string, b: string, max: number) {
+	if (Math.abs(a.length - b.length) > max) return max + 1;
+	let prev2: number[] = [];
+	let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+	for (let i = 1; i <= a.length; i++) {
+		const row = [i];
+		let best = i;
+		for (let j = 1; j <= b.length; j++) {
+			const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+			let d = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + cost);
+			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2]! + 1);
+			row.push(d);
+			best = Math.min(best, d);
+		}
+		if (best > max) return max + 1;
+		prev2 = prev;
+		prev = row;
+	}
+	return prev[b.length]!;
+}
+
+/** The stop for a name, or the one closest to a misheard name ("Ojoba" → Oja Oba).
+ * Takes the single best match; a tie between two different stops matches nothing. */
+export function closestStop(label: string): string | null {
+	const exact = stopName(label);
+	if (exact) return exact;
+	const key = compact(label);
+	if (key.length < 4 || !/^[a-z]+$/.test(key)) return null;
+	const max = key.length <= 6 ? 1 : key.length <= 10 ? 2 : 3;
+	let best = max + 1;
+	let found: string | null = null;
+	for (const [alias, name] of stopIndex) {
+		if (alias.length < 4) continue;
+		const d = distance(key, alias, max);
+		if (d < best) { best = d; found = name; } else if (d === best && found !== name) found = null;
+	}
+	return best <= max ? found : null;
+}
+
+/** The most recent earlier trip in this chat whose two ends are known stops. */
+function carriedTrip(history: Turn[]): { query: string; ends: [string, string]; pickup?: Pickup } | null {
+	for (let i = history.length - 3; i >= Math.max(0, history.length - 9); i--) {
+		const turn = history[i]!;
+		if (turn.role !== "user") continue;
+		const query = tripQuery(turn);
+		const split = splitRoute(departure(query, new Date()).text);
+		const ends = split && ([turn.pickup?.stop ?? closestStop(split[0]), closestStop(split[1])] as const);
+		if (ends && ends[0] && ends[1]) return { query, ends: [ends[0], ends[1]], pickup: turn.pickup };
+	}
+	return null;
+}
+
+const MODE_WORD = /\b(keke(?: napep)?|napep|maruwa|marwa|tricycle|okada|achaba|bike|motorbike|cab|taxi|takisi|bus|danfo|korope|coaster)\b/gi;
+
 export function departure(query: string, now: Date) {
 	const nowInLagos = ((now.getUTCHours() + 1) % 24) * 60 + now.getUTCMinutes();
 	const nowInYoruba = isYorubaRoute(query) && /\b(?:nisin(?:sinyi)?|nisinyi|bayii?|lowolowo)$/.test(normalise(query));
@@ -107,20 +162,36 @@ export function modelTrip(fields: { from?: string; to?: string; mode?: string; l
 	if (last?.role !== "user") return null;
 	const prior = !last.pickup && history.length >= 3 && routeRequest(history);
 	if (prior && (prior.nearby || prior.confirmStop)) return prior;
+	const yoruba = fields.language === "yo" || isYorubaRoute(last.content);
+	const words = ` ${normalise(last.content)} `;
+	const tokens = normalise(last.content).split(" ").filter(Boolean);
+	// A stop named in this message, letter for letter or misheard ("Ojoba" → Oja Oba).
+	const named = (stop: string | null) => !!stop && (
+		[stop, ...(stopAliases[stop] ?? [])].some(s => !!normalise(s) && words.includes(` ${normalise(s)} `)) ||
+		tokens.some((_, i) => [1, 2, 3].some(n => i + n <= tokens.length && closestStop(tokens.slice(i, i + n).join(" ")) === stop)));
+	const supplied = (label: string) => words.includes(` ${normalise(label)} `) || named(closestStop(label));
 	const from = last.pickup?.stop ?? fields.from;
 	const to = fields.to;
-	if (!from || !to) return null;
-	const words = ` ${normalise(last.content)} `;
-	const supplied = (label: string) => {
-		const name = stopName(label);
-		return [label, ...(name ? [name, ...(stopAliases[name] ?? [])] : [])]
-			.some(s => !!normalise(s) && words.includes(` ${normalise(s)} `));
-	};
-	if (!supplied(to) || (!last.pickup && !supplied(from))) return null;
-	return {
-		query: last.content, endpoints: [from, to], mode: fields.mode, pickup: last.pickup,
-		yoruba: fields.language === "yo" || isYorubaRoute(last.content),
-	};
+	if (from && to && supplied(to) && (last.pickup || supplied(from))) {
+		const ends: [string, string] = [last.pickup ? from : closestStop(from) ?? from, closestStop(to) ?? to];
+		return { query: last.content, endpoints: ends, mode: fields.mode, pickup: last.pickup, yoruba };
+	}
+	// A short follow-up ("the roundabout", "Ojoba", "keke") refines the trip already asked
+	// for in this chat. Keep its start, destination and keke or bus; change only what this
+	// message names, and answer instead of asking again for anything already given.
+	const carried = !last.pickup && tokens.length <= 6 && carriedTrip(history);
+	if (!carried) return null;
+	// A new place this message names that no stop matches is a new question, not a refinement.
+	const unknown = (label?: string) => !!label && !closestStop(label) && words.includes(` ${normalise(label)} `);
+	if (unknown(fields.from) || unknown(fields.to)) return null;
+	const ends: [string, string] = [...carried.ends];
+	const fromStop = fields.from ? closestStop(fields.from) : null;
+	const toStop = fields.to ? closestStop(fields.to) : null;
+	if (toStop && toStop !== ends[0] && named(toStop)) ends[1] = toStop;
+	if (fromStop && fromStop !== ends[1] && named(fromStop)) ends[0] = fromStop;
+	const newMode = toMode(last.content);
+	const query = newMode ? `${carried.query.replace(MODE_WORD, " ").replace(/\s+/g, " ").trim()} by ${newMode}` : carried.query;
+	return { query, endpoints: ends, mode: newMode ?? fields.mode, pickup: carried.pickup, yoruba: yoruba || isYorubaRoute(carried.query) };
 }
 
 // A location attachment explicitly selects directions. Rebuild a normal
