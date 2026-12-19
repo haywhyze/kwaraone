@@ -13,7 +13,7 @@ import { junctionLabel } from "../src/lib/junction-names.ts";
 import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
-const { routeRequest, clarifiedTrip, modelTrip } = await import("../src/lib/route-request.ts");
+const { routeRequest, clarifiedTrip, modelTrip, closestStop, toMode } = await import("../src/lib/route-request.ts");
 const { speechText } = await import("../src/lib/yoruba.ts");
 const { planRoute, routeFeedback } = await import("../src/lib/route-planner.ts");
 const { bestTrip, transitGraph } = await import("../src/lib/transit.ts");
@@ -383,6 +383,32 @@ check(!mapLegs(network.version + "-" + network.paths.findIndex(p => p.from === "
 const structured = modelTrip({ from: "Post Office", to: "Tanke" }, turns("I dey Post Office, abeg wetin I fit enter to go Tanke?"));
 check(!!structured && planRoute(structured, rows, areas, places).reply.startsWith("Post Office → Tanke"), "use structured stops before parsing prose");
 check(!modelTrip({ from: "Tanke", to: "Fate" }, turns("How I go reach Atlantis from Tanke?")), "reject an invented model endpoint");
+// Yusuf's exchange, 19 Dec: short follow-ups keep the trip and answer with a fare, never re-asking.
+{
+	const first = "how much is keke from Adeta to Oja Oba";
+	const firstReply = "Where in Adeta are you starting from?";
+	const opening = modelTrip({ from: "Adeta", to: "Oja Oba", mode: "keke" }, turns(first));
+	check(opening && planRoute(opening, rows, areas, places, new Date("2026-12-19T08:00:00Z")).reply.startsWith("Adeta → Oja Oba\n1."), "Adeta to Oja Oba answers first");
+	const steps: [Record<string, string>, string][] = [
+		[{ from: "Adeta roundabout", to: "Oja Oba" }, "the roundabout"],
+		[{ to: "Ojoba" }, "Ojoba"],
+		[{}, "keke"],
+	];
+	const history = [first, firstReply];
+	for (const [fields, answer] of steps) {
+		history.push(answer);
+		const trip = modelTrip(fields, turns(...history));
+		const reply = trip ? planRoute(trip, rows, areas, places, new Date("2026-12-19T08:00:00Z")).reply : "";
+		check(trip?.endpoints?.join(" → ") === "Adeta → Oja Oba" && /^Adeta → Oja Oba\n1\./.test(reply) && /₦\d/.test(reply) && !/\?\s*$/.test(reply.split("\n")[0]!) && toMode(trip!.query) === "keke",
+			`"${answer}" keeps Adeta, Oja Oba and keke and gives a fare: ${reply.split("\n")[0]}`);
+		history.push(reply || "Where are you going?");
+	}
+	check(closestStop("Ojoba") === "Oja Oba", "misheard Ojoba matches Oja Oba");
+	const toBus = modelTrip({}, turns(first, firstReply, "bus"));
+	check(toBus && toMode(toBus.query) === "bus" && toBus.endpoints?.join(" → ") === "Adeta → Oja Oba", "a mode change keeps both ends");
+	check(!modelTrip({ to: "Atlantis" }, turns(first, firstReply, "Atlantis")), "a new unknown place is asked about, not replaced by the old trip");
+	check(!modelTrip({ from: "Adeta", to: "Oja Oba" }, turns("Report a pothole")), "no trip without an earlier trip");
+}
 const pickup = { stop: "Post Office", metres: 277 };
 const daytime = new Date("2026-12-19T08:00:00Z");
 function located(content: string, to: string, metres = pickup.metres, yo = false) {
