@@ -170,9 +170,9 @@ export default function TrackerPage() {
 	return (
 		<div className="min-h-dvh bg-neutral-50">
 			<header className="flex items-center gap-2 border-b border-neutral-200 bg-white px-4 py-3">
-				<Link href="/" className="flex items-center gap-2">
+				<Link href="/" aria-label="KwaraOne home" className="flex items-center gap-2">
 					<Logo />
-					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
+					<span className="hidden text-lg font-bold tracking-tight text-green-800 sm:inline">KwaraOne</span>
 				</Link>
 				<span className="text-sm text-neutral-400">/</span>
 				<h1 className="text-[15px] font-semibold text-neutral-900">Report tracker</h1>

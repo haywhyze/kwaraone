@@ -144,12 +144,27 @@ export function SignInSheet({ reason, onDone, onClose }: { reason?: string; onDo
 }
 
 /** Header control: "Sign in", or the signed-in name with a Sign out option. */
-export function AccountButton({ onSignIn }: { onSignIn: () => void }) {
+export function AccountButton({ onSignIn, stacked = false }: { onSignIn: () => void; stacked?: boolean }) {
 	const profile = useProfile();
 	const [open, setOpen] = useState(false);
 	if (!profile) {
 		return (
-			<button type="button" data-account="out" onClick={onSignIn} className="min-h-11 shrink-0 rounded-control border border-line px-3 text-sm font-semibold text-accent-strong">
+			<button
+				type="button"
+				data-account="out"
+				onClick={onSignIn}
+				className={
+					stacked
+						? "inline-flex min-h-[48px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-control px-[4px] text-xs font-semibold text-accent-strong hover:bg-sunken active:bg-line @xl:min-h-11 @xl:flex-row @xl:gap-2 @xl:border @xl:border-line @xl:px-3 @xl:text-sm"
+						: "min-h-11 shrink-0 rounded-control border border-line px-3 text-sm font-semibold text-accent-strong"
+				}
+			>
+				{stacked && (
+					<svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+						<circle cx="12" cy="8" r="3.5" />
+						<path d="M5 20a7 7 0 0 1 14 0" />
+					</svg>
+				)}
 				Sign in
 			</button>
 		);
@@ -188,7 +203,7 @@ export function HeaderAccount() {
 	const [open, setOpen] = useState(false);
 	return (
 		<>
-			<AccountButton onSignIn={() => setOpen(true)} />
+			<AccountButton stacked onSignIn={() => setOpen(true)} />
 			{open && <SignInSheet onClose={() => setOpen(false)} onDone={() => setOpen(false)} />}
 		</>
 	);

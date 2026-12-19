@@ -22,14 +22,15 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
 	);
 }
 
-/** Top bar: the KwaraOne mark (back to chat), an optional page title, and links on the right. */
+/** Top bar: the KwaraOne mark (back to chat; icon only on phones), an optional page title, and links on the right. */
 export function AppHeader({ title, subtitle, sticky, children }: { title?: string; subtitle?: ReactNode; sticky?: boolean; children?: ReactNode }) {
 	return (
 		<header className={`z-[1001] border-b border-line bg-surface ${sticky ? "sticky top-0" : ""}`}>
 			<div className="@container mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-1 px-3 py-2 min-[360px]:px-4 sm:gap-2 sm:px-8 sm:py-3">
 				<Link href="/" className="flex min-h-11 items-center gap-1.5 rounded-control min-[360px]:gap-2" aria-label="KwaraOne home">
 					<Logo className="size-8 min-[360px]:size-9" />
-					<span className="flex flex-col leading-tight">
+					{/* Phones show just the mark: the wordmark and subtitle come in from the sm breakpoint, so the links fit on one row. */}
+					<span className="hidden flex-col leading-tight sm:flex">
 						<span className="text-lg font-bold tracking-tight text-ink min-[360px]:text-xl">KwaraOne</span>
 						{subtitle}
 					</span>
@@ -43,7 +44,7 @@ export function AppHeader({ title, subtitle, sticky, children }: { title?: strin
 					</>
 				)}
 				{children && (
-					<nav aria-label="Main" className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 min-[360px]:gap-2">
+					<nav aria-label="Main" className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
 						{children}
 					</nav>
 				)}
