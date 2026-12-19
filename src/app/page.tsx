@@ -13,6 +13,7 @@ import { Answer } from "@/components/answer";
 import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 import { InboxBell } from "@/components/inbox";
+import { AccountAvatar } from "@/components/account-avatar";
 import { ReportCard } from "@/components/report-card";
 import { TabBar } from "@/components/tab-bar";
 import { ChatBar, ChatsSheet, LongChatNotice, RecentChats, ServicesSheet, useThreads } from "@/components/chat-nav";
@@ -284,6 +285,7 @@ export default function Home() {
 				{!welcome && <HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>}
 				<InboxBell />
 				<ManageLink />
+				{welcome && <AccountAvatar />}
 			</AppHeader>
 			{!welcome && <ChatBar onServices={() => setSheet("services")} onChats={() => setSheet("chats")} onNew={() => newChat()} disabled={blocked} />}
 
