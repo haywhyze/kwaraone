@@ -108,7 +108,7 @@ pnpm lint
 pnpm places:test
 pnpm routes:test
 pnpm roads:test
-node --test scripts/harvest-label-test.ts scripts/report-progress-test.ts scripts/yoruba-test.ts
+node --test scripts/chat-flow-test.ts scripts/harvest-label-test.ts scripts/report-progress-test.ts scripts/yoruba-test.ts
 ```
 
 Separate [database tests](supabase/tests) cover permissions, evidence, reminders and followers. Use your test project.
