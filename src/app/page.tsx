@@ -552,7 +552,7 @@ export default function Home() {
 					!review &&
 					!input &&
 					!busy && (
-						<p className="mx-auto mt-1 max-w-2xl px-1 text-xs text-balance text-ink-3">OpenRouter + Gemini · {MAX_VOICE_SECONDS}s · Review first</p>
+						<p className="mx-auto mt-1 max-w-2xl px-1 text-xs text-balance text-ink-3">{MAX_VOICE_SECONDS}s · Review first</p>
 					)
 				)}
 			</form>
