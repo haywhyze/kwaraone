@@ -1,0 +1,22 @@
+name,street,lat,lng,osm_ref,handles,guide
+Kwara State Ministry of Land and Housing,,8.48003,4.572921,node/13048286637,land|land matter|land matters|land document|land papers|c of o|certificate of occupancy|plot|housing|building plan|layout|survey plan|ministry of land,
+Kwara State Internal Revenue Service (KW-IRS),Ahmadu Bello Way,8.4797668,4.573697,node/13048286659,tax|kwirs|kw irs|internal revenue|tin|tax id|paye|levy,Pay Kwara State tax (KWIRS)
+Nigeria Immigration Service,Share-Oja Oba Road,8.5357728,4.6148742,node/13048286625,passport|immigration|international passport|nis,Apply for a standard passport (first time)
+Road Safety Office (FRSC),Offa Road,8.4868663,4.574584,node/13047975219,frsc|road safety|driver licence|drivers licence|driving licence|license|licence|plate number,Get a new driver's licence (first time)
+Joint Admissions and Matriculation Board (JAMB) office,,8.4581241,4.5630992,node/13048286667,jamb|utme|admission|jamb office,
+NYSC Kwara State Secretariat,Ahmadu Bello Way,8.4825143,4.5704324,node/13047974794,nysc|corper|corps member|youth service|service year,
+Ilorin South Local Government Secretariat,Gambari Road,8.4984548,4.5627794,node/13047974864,local government|local govt|council|lg secretariat|ilorin south,
+Kwara State Ministry of Works and Transport,,8.48215,4.5671173,node/13048286636,ministry of works|works|transport ministry|bridge|road construction,
+Kwara State Ministry of Health,Fate Roundabout,8.4945004,4.5958209,node/13048286638,ministry of health|health ministry,
+Kwara State Ministry of Education and Human Capital Development,Ilorin-Ajasse-Ipo Road,8.485907,4.569846,node/13047974831,ministry of education|education ministry|teacher posting|school transfer,
+Kwara State Ministry of Women and Social Welfare,Offa Road,8.4867088,4.5694119,node/13047974815,women affairs|social welfare|welfare|widow|orphan|child welfare,
+High Court of Justice,Offa Road,8.4857137,4.5690834,node/13047974870,high court|court|affidavit|court case|state high court,
+Federal High Court,Fate Road,8.4968061,4.5881736,node/13087626664,federal high court,
+Court of Appeal,Alimi Road,8.4772271,4.5745075,node/13048283359,court of appeal|appeal,
+Federal Secretariat,Fate Road,8.4958763,4.5906031,node/13087613549,federal secretariat|federal ministry|federal office,
+A Division Police Station,,8.4795096,4.5632524,node/13047975307,police|police station|police report|report crime|theft|robbery|missing,
+B Division Police Station (Surulere),,8.4805084,4.536168,node/13048286756,police|police station|police report|report crime|theft|robbery|missing,
+F Division Police Station,Tanke Road,8.4899357,4.6106657,node/13047975207,police|police station|police report|report crime|theft|robbery|missing,
+Kwara Agricultural Development Project (ADP),,8.5038563,4.5753848,node/13048286657,adp|agric office|agricultural office|extension officer|farm advice,
+Kwara State Government House,,8.480534,4.5810537,node/13047974832,government house|governor|governor office,
+General Post Office (NIPOST),,8.492731,4.5682003,way/1034383360,nipost|post office branch|parcel|send parcel|mail|letter post,
