@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { InboxBell } from "@/components/inbox";
+import { TabBar } from "@/components/tab-bar";
 import { AppHeader, HeaderLink } from "@/components/ui";
 
 // Leaflet reads `window` when imported, so the map only loads in the browser.
@@ -22,6 +23,7 @@ export default function MapPage() {
 				<InboxBell />
 			</AppHeader>
 			<MapView />
+			<TabBar current="map" inline />
 		</div>
 	);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TabBar } from "@/components/tab-bar";
 import { InboxBell } from "@/components/inbox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AccountButton, SignInSheet, VerifiedBadge } from "@/components/sign-in";
@@ -249,14 +250,7 @@ export default function BoardPage() {
 				</button>
 			)}
 
-			<nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface">
-				<div className="mx-auto grid max-w-xl grid-cols-4 text-center text-xs font-semibold text-ink-2">
-					<Link href="/" className="min-h-14 py-4">Chat</Link>
-					<span aria-current="page" className="min-h-14 border-t-2 border-accent py-4 text-accent-strong">Board</span>
-					<Link href="/map" className="min-h-14 py-4">Map</Link>
-					<Link href="/tracker" className="min-h-14 py-4">Tracker</Link>
-				</div>
-			</nav>
+			<TabBar current="board" />
 
 			{signIn && (
 				<SignInSheet

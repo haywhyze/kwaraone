@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TabBar } from "@/components/tab-bar";
 import { InboxBell } from "@/components/inbox";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "@/components/ui";
@@ -168,7 +169,7 @@ export default function TrackerPage() {
 	};
 
 	return (
-		<div className="min-h-dvh bg-neutral-50">
+		<div className="min-h-dvh bg-neutral-50 pb-24">
 			<header className="flex items-center gap-2 border-b border-neutral-200 bg-white px-4 py-3">
 				<Link href="/" className="flex items-center gap-2">
 					<Logo />
@@ -213,6 +214,7 @@ export default function TrackerPage() {
 					</p>
 				)}
 			</main>
+			<TabBar current="tracker" />
 		</div>
 	);
 }

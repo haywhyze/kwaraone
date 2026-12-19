@@ -133,7 +133,7 @@ export function Timeline({ children }: { children: ReactNode }) {
 export function TimelineItem({ tone = "accent", meta, children }: { tone?: "accent" | "sample"; meta: ReactNode; children: ReactNode }) {
 	return (
 		<li className="group relative pb-5 pl-6 last:pb-0">
-			<span aria-hidden className="absolute top-[18px] bottom-0 left-[5px] w-px bg-line group-last:hidden" />
+			<span aria-hidden className="thread-v absolute top-[18px] bottom-0 left-[1.5px] group-last:hidden" />
 			<span aria-hidden className={`absolute top-[7px] left-0 h-[11px] w-[11px] rounded-full ${tone === "sample" ? "bg-sample-ink" : "bg-accent"}`} />
 			<p className="text-base leading-normal break-words text-ink">{children}</p>
 			<p className="mt-0.5 text-sm text-ink-3">{meta}</p>
