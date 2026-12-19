@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 
 const TABS = [
@@ -48,7 +49,7 @@ export type Tab = (typeof TABS)[number]["id"];
 export function TabBar({ current, inline }: { current: Tab; inline?: boolean }) {
 	return (
 		<nav aria-label="Sections" className={`z-[1001] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] ${inline ? "shrink-0" : "fixed inset-x-0 bottom-0"}`}>
-			<div className="mx-auto grid max-w-xl grid-cols-4 px-2">
+			<div className="mx-auto grid max-w-xl grid-cols-[repeat(4,minmax(0,1fr))_44px] px-2">
 				{TABS.map((tab) => {
 					const active = tab.id === current;
 					return (
@@ -67,6 +68,7 @@ export function TabBar({ current, inline }: { current: Tab; inline?: boolean }) 
 						</Link>
 					);
 				})}
+				<ThemeToggle compact />
 			</div>
 		</nav>
 	);

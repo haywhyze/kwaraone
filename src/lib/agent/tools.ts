@@ -43,7 +43,7 @@ export const TOOLS: Anthropic.Tool[] = [
 				query: { type: "string", description: "What they are looking for, e.g. 'rice', 'Tanke to Post Office'." },
 				area: { type: "string", description: "Area or market in Kwara, if they gave one." },
 				from: { type: "string", description: "Fares only: where the trip starts, e.g. 'Post Office'." },
-				language: { type: "string", enum: ["yo", "en"], description: "Fares only. Use yo for Yorùbá." },
+				language: { type: "string", enum: ["yo", "en"], description: "For fares and prices, use yo for Yorùbá." },
 				to: { type: "string", description: "Fares and motor parks: where the trip ends, e.g. 'Unity' or 'Lagos'." },
 				mode: { type: "string", enum: ["keke", "okada", "cab", "bus", "walk"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
 				unit: { type: "string", description: "Prices only: the unit they asked for as they said it (derica, mudu, paint bucket, 50kg bag, crate). Leave out if they didn't say." },
@@ -240,8 +240,9 @@ async function lookupRows(input: z.infer<typeof LookupInput>, ctx: ReportContext
 		return result(found.data, found.usedSample);
 	}
 	if (job.id === "prices" || job.id === "marketprices") {
-		const price = await lookupPrice(input, { job: job.id === "marketprices" ? "marketprices" : "prices" });
-		return result(price.data, price.usedSample);
+		const yoruba = ctx.yoruba || input.language === "yo";
+		const price = await lookupPrice(input, { yoruba, job: job.id === "marketprices" ? "marketprices" : "prices" });
+		return { ...result(price.data, price.usedSample), yoruba };
 	}
 	if (isClassified(job.id)) {
 		const found = await findClassified(job.id, input);
@@ -356,7 +357,7 @@ async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutco
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "ask") return refuse(`"${job.id}" is not a guide job. Use lookup.`);
 	if (job.id === "letter") {
-		return result({ ok: true, message: "Letters are explained from a photo. Tell the person to tap the camera button beside the message box and send a clear photo of the whole letter." });
+		return result({ ok: true, message: "Letters are explained from a photo. Tell the person to tap the paperclip beside the message box, choose “Explain a photo of a letter instead”, then select a clear photo of the whole letter." });
 	}
 	if (job.id === "exams") {
 		const found = await practiceQuestions(input.topic);

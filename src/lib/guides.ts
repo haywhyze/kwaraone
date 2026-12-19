@@ -70,7 +70,7 @@ async function logDemand(text: string, job: string) {
  * For a filed report about electricity: who actually handles it. Power faults go to the distribution
  * company (IBEDC), not a government office, so the report reply carries this line from the outage guide.
  */
-export async function powerReportLine(): Promise<string | null> {
+export async function powerReportLine(yoruba = false): Promise<string | null> {
 	const { data, error } = await createSupabaseAdminClient()
 		.from("guides")
 		.select("topic, keywords, where_to_go, source_url, checked_on")
@@ -81,6 +81,7 @@ export async function powerReportLine(): Promise<string | null> {
 	}
 	const guide = bestGuide("report outage", (data ?? []) as Pick<Guide, "topic" | "keywords" | "where_to_go" | "source_url" | "checked_on">[]);
 	if (!guide?.where_to_go) return null;
+	if (yoruba) return `Fún ìṣòro iná mànàmáná, ẹ kàn sí IBEDC. ${guide.where_to_go}\nOrísun: ${guide.source_url} · A ṣàyẹ̀wò rẹ̀ ní ${guide.checked_on}.`;
 	return `For a power outage or electrical fault, IBEDC (the power company) is the one to tell: ${guide.where_to_go} Ask "who do I tell about no light?" for the steps.\n${sayLine("guide", { is_sample: false, source: guide.source_url, observed_on: guide.checked_on })}`;
 }
 

@@ -117,7 +117,7 @@ const cases: [string, string[], string | null][] = [
 		"3. Take another cab to Unity Junction", "4. Take another cab to Tanke Junction", "about 47 min."], "₦1,600 to ₦1,850"],
 	["Tanke to Airport", ["Take a cab", "Take another cab to Geri Alimi", "about 40 min."], "₦1,400 to ₦1,600"],
 	["Charter a keke from Airport to Tanke", ["Charter a keke to Tanke Junction", "whole vehicle", "about 50 min."], "₦1,500 to ₦1,600"],
-	["Keke from Airport to Tanke", ["I don't have a keke route"], null],
+	["Keke from Airport to Tanke", ["I don't have a keke route", "shared cab option", "Take a cab", "about 47 min."], "₦1,600 to ₦1,850"],
 ];
 
 for (const [query, phrases, total] of cases) {
@@ -350,7 +350,9 @@ for (const mode of ["keke", "okada", "cab"] as const) {
 	}
 }
 check(sampleFare("okada", 3500).min > sampleFare("keke", 3500).min, "bike vs shared seat");
-check(!route("Shared keke from Tanke to Airport").reply.includes("₦"), "no charter-only link billed as shared");
+const alternative = route("Shared keke from Tanke to Airport").reply;
+check(alternative.includes("shared cab option") && alternative.includes("Take a cab") && !/Take a keke|Charter/.test(alternative), "cab alternative without billing charter keke as shared");
+check(route("Keke only from Airport to Tanke").missing, "respect explicit vehicle-only requests");
 check(route("Offa Garage to Unilorin at 10 pm").reply.includes("Take another cab to Tipper Garage"), "after hours shared cab");
 check(!route("Offa Garage to Unilorin at 10 pm").reply.includes("Take a keke"), "no late keke");
 check(route("Post Office to Tanke by taxi").reply.includes("₦400 to ₦450"), "taxi synonym");

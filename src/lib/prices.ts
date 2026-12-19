@@ -1,7 +1,7 @@
 import "server-only";
 
 import { matchArea, normalise } from "@/lib/areas";
-import { sayAll } from "@/lib/sample-label";
+import { priceSource } from "@/lib/sample-label";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -22,7 +22,7 @@ type PriceRow = {
 
 export type PriceInput = { query: string; area?: string; unit?: string };
 /** job: which job is asking. 'marketprices' (produce prices by market) groups an item's prices market by market. */
-export type PriceOptions = { job?: "prices" | "marketprices" };
+export type PriceOptions = { yoruba?: boolean; job?: "prices" | "marketprices" };
 export type PriceResult = { data: Record<string, unknown>; usedSample: boolean };
 
 /** Everyday names, in English, Pidgin and Yoruba, for each item as stored. */
@@ -83,10 +83,10 @@ async function logDemand(text: string, job = "prices") {
  * Prices for the agent. When every row has the same label line, it comes once as `say` (to end the
  * reply with); otherwise each row carries its own.
  */
-function present(rows: PriceRow[]) {
+function present(rows: PriceRow[], yoruba?: boolean) {
 	return {
 		prices: rows.map(shape),
-		say: sayAll("price", rows),
+		say: priceSource(rows, yoruba),
 	};
 }
 
@@ -166,7 +166,7 @@ export async function lookupPrice(input: PriceInput, options: PriceOptions = {})
 					view: "one market",
 					market,
 					by_market: byMarket(atMarket),
-					say: sayAll("price", atMarket),
+					say: priceSource(atMarket, options.yoruba),
 					other_markets_we_have: markets.filter((m) => m !== market),
 					message: `Everything KwaraOne has for ${market}. List each item with its price and unit as sold, one line each. ${BY_MARKET_RULES}`,
 				},
@@ -216,7 +216,7 @@ export async function lookupPrice(input: PriceInput, options: PriceOptions = {})
 					market_asked: input.area,
 					markets_we_have: markets,
 					demand_logged: true,
-					other_markets: present(elsewhere),
+					other_markets: present(elsewhere, options.yoruba),
 					message: `No ${item} prices for ${area?.name ?? input.area} yet. Say so plainly first, then you may give the other markets below as other markets, with the say line word for word. Demand is already logged; don't call log_demand.`,
 				},
 				usedSample: elsewhere.some((r) => r.is_sample),
@@ -238,7 +238,7 @@ export async function lookupPrice(input: PriceInput, options: PriceOptions = {})
 				view: "one item, market by market",
 				item,
 				by_market: byMarket(shown),
-				say: sayAll("price", shown),
+				say: priceSource(shown, options.yoruba),
 				...(unitMissing ? { unit_note: `No ${item} price per ${unit}. The prices below are in the units they are sold in; don't convert them.` } : {}),
 				message: `${item} prices market by market. Give each market on its own line with its price and unit as sold (a market starting Ilorin or Kwara is a citywide or state figure: say so). ${BY_MARKET_RULES}`,
 			},
@@ -252,7 +252,7 @@ export async function lookupPrice(input: PriceInput, options: PriceOptions = {})
 			found: true,
 			item,
 			market: market ?? "all markets, cheapest first",
-			...present(shown),
+			...present(shown, options.yoruba),
 			...(unitMissing ? { unit_note: `No ${item} price per ${unit}. The prices below are in the units they are sold in; don't convert them.` } : {}),
 			message:
 				"For each price give the item, price, unit as sold and market (a market starting Ilorin or Kwara is a citywide or state figure: say so). When some prices are sample and some published, put (sample) after each sample price. Never call a sample price checked, and give no date beside a price: the say line carries the dates. End with the say line word for word, once (or each price's own say line if they differ). Never convert between units (derica, mudu, paint bucket, bag) or work out a price for another quantity.",

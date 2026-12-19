@@ -22,7 +22,7 @@ const ICONS = {
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
 	return (
-		<svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+		<svg aria-hidden viewBox="0 0 24 24" className="hidden size-5 shrink-0 min-[420px]:inline" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
 			{ICONS[name]}
 		</svg>
 	);
@@ -30,7 +30,7 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 
 /** The row under the header of an open chat. */
 export function ChatBar({ onServices, onChats, onNew, disabled }: { onServices: () => void; onChats: () => void; onNew: () => void; disabled: boolean }) {
-	const button = "flex h-11 min-w-0 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-control bg-sunken px-2 text-sm font-semibold text-ink hover:bg-accent-soft active:bg-accent-soft disabled:opacity-50";
+	const button = "flex min-h-11 min-w-0 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-control bg-sunken px-2 text-sm font-semibold text-ink hover:bg-accent-soft active:bg-accent-soft disabled:opacity-50";
 	return (
 		<nav aria-label="Chat" className="shrink-0 border-b border-line bg-surface">
 			<div className="mx-auto flex max-w-2xl gap-1.5 px-3 py-1.5">
@@ -43,6 +43,7 @@ export function ChatBar({ onServices, onChats, onNew, disabled }: { onServices: 
 				<button type="button" className={button} onClick={onNew} disabled={disabled}>
 					<Icon name="new" /> New chat
 				</button>
+				<ThemeToggle compact className="w-11 shrink-0" />
 			</div>
 		</nav>
 	);

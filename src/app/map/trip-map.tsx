@@ -150,7 +150,7 @@ function Itinerary({ legs, date, local }: { legs: MapLeg[]; date: string; local?
 									<span style={{ backgroundColor: colours[leg.mode] }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-on-dark">{i + 1}</span>
 									<span className="flex-1 text-sm">
 										<span className="block font-semibold">{stops[i]!.name}</span>
-										<span style={{ color: colours[leg.mode] }} className="font-medium">{modeLabel(leg, legs[i - 1])}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
+										<span className="font-semibold text-ink">{modeLabel(leg, legs[i - 1])}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
 										{leg.fare && <span className="block tabular-nums text-ink-2">{range(leg.fare.min, leg.fare.max)}</span>}
 									</span>
 									<span className="text-xs font-semibold text-accent-strong">{focus === i ? "Zoom out" : "Zoom in"}</span>

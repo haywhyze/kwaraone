@@ -16,6 +16,18 @@ export function sayLine(kind: "fare" | "price" | "listing" | "guide", row: Sourc
 		: `Published estimate, ${row.source ?? "source unknown"}, ${row.observed_on ?? "undated"}.`;
 }
 
+export function priceSource(rows: Sourced[], yoruba = false): string {
+	if (!yoruba) return sayAll("price", rows);
+	const samples = rows.filter(r => r.is_sample);
+	const published = rows.filter(r => !r.is_sample);
+	const date = (rs: Sourced[]) => rs.map(r => r.observed_on ?? "").sort().at(-1) || "ọjọ́ kò dájú";
+	const sources = [...new Set(published.map(r => r.source || "a kò mọ orísun"))].join(", ");
+	return [
+		samples.length && `Àwọn iye owó tí a sàmì sí “sample” jẹ́ àpẹẹrẹ tí a kò tíì ṣàyẹ̀wò. A kọ wọ́n sílẹ̀ ní ${date(samples)}.`,
+		published.length && `Orísun ìṣirò tí a tẹ̀ jáde: ${sources}. Ọjọ́ tuntun jù lọ: ${date(published)}.`,
+	].filter(Boolean).join(" ");
+}
+
 /**
  * One line for a whole result, so a reply never carries two label lines. Harvest searches can mix
  * sample listings and farmers' own posts; those get a single combined line.

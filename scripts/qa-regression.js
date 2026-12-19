@@ -34,6 +34,10 @@ async (page) => {
 	};
 	const visible = text => page.getByText(text, { exact: true }).first().waitFor({ timeout: 6000 });
 	const goto = path => page.goto(origin + path, { waitUntil: "domcontentloaded" });
+	await goto("/manage");
+	if (new URL(page.url()).pathname !== "/manage/login" || await page.locator("select").count()) throw Error("Provider directory visible before sign-in");
+	const directory = await page.request.get(origin + "/api/manage/login");
+	if (directory.status() !== 405) throw Error("Public provider list endpoint");
 	await page.route("**/api/**", api);
 	try {
 		await goto("/officer");

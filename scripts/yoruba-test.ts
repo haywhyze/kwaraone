@@ -1,7 +1,8 @@
 // Offline checks for the resident voice path. No recordings or API keys required.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { encodeWav, MAX_WAV_BYTES, VOICE_RATE, validVoiceWav, speechText } from "../src/lib/yoruba.ts";
+import { priceSource } from "../src/lib/sample-label.ts";
+import { readsAsYoruba, encodeWav, MAX_WAV_BYTES, VOICE_RATE, validVoiceWav, speechText } from "../src/lib/yoruba.ts";
 import { sendChat } from "../src/lib/chat-client.ts";
 
 await import("./alias-loader.mjs");
@@ -69,4 +70,14 @@ test("the first paragraph carries the answer, even when the report footer is fre
 	assert.equal(speechText("Ọ̀nà omi ti ṣí.\nÈyí jẹ́ àpẹẹrẹ (sample) data.\nỌjọ́ tí a ṣàyẹ̀wò rẹ̀ ni 19 Dec 2026."), "Ọ̀nà omi ti ṣí.");
 	assert.equal(speechText("Ẹ fẹ́ ra ìrẹsì.\n\nSource: sample\nShall I go ahead?"), "Ẹ fẹ́ ra ìrẹsì. Ṣé kí n tẹ̀ síwájú?");
 	assert.equal(speechText(planRoute({ query: "", yoruba: true }, [], [], []).reply), "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?");
+});
+
+test("typed Yoruba reports and market questions use localized source lines", () => {
+	assert.ok(readsAsYoruba("QA TEST — A kò ní iná mànàmáná fún ọjọ́ mẹ́ta ní Ipata."));
+	assert.ok(readsAsYoruba("Èló ni ìrẹsì ní ọjà lónìí?"));
+	assert.ok(!readsAsYoruba("How much is rice in Ilorin?"));
+	const source = priceSource([{ is_sample: true, observed_on: "2026-12-19", source: null },
+		{ is_sample: false, observed_on: "2026-12-18", source: "NBS" }], true);
+	for (const part of ["àpẹẹrẹ", "NBS", "2026-12-18", "2026-12-19"]) assert.ok(source.includes(part));
+	assert.doesNotMatch(source, /Source:|written|checked/);
 });

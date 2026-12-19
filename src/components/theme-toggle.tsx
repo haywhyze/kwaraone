@@ -27,14 +27,17 @@ function setTheme(theme: Theme) {
 }
 
 /** Switches between the light and dark theme and remembers the choice on this phone. */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+export function ThemeToggle({ className = "", compact = false }: { className?: string; compact?: boolean }) {
 	const theme = useSyncExternalStore<Theme | null>(subscribe, current, () => null);
 	const next: Theme = theme === "dark" ? "light" : "dark";
+	const label = theme === null ? "Theme" : theme === "dark" ? "Light mode" : "Dark mode";
 	return (
 		<button
 			type="button"
 			onClick={() => setTheme(next)}
-			className={`flex min-h-11 items-center gap-2 rounded-control px-2 font-semibold text-ink-2 hover:bg-sunken active:bg-line ${className}`}
+			aria-label={label}
+			title={label}
+			className={`flex min-h-11 items-center justify-center gap-2 rounded-control px-2 font-semibold text-ink-2 hover:bg-sunken active:bg-line ${className}`}
 		>
 			<svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
 				{theme === "dark" ? (
@@ -46,7 +49,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 					<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
 				)}
 			</svg>
-			{theme === null ? "Theme" : theme === "dark" ? "Light mode" : "Dark mode"}
+			{!compact && label}
 		</button>
 	);
 }

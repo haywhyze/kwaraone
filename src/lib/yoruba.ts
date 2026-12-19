@@ -37,6 +37,14 @@ export function validVoiceWav(bytes: Uint8Array) {
 
 export type SpeechTicket = { text: string; expires: number; signature: string };
 
+// Use multiple marked words so a single accented place name does not
+// change the language of an otherwise English or Pidgin request.
+export function readsAsYoruba(text: string) {
+	const words = text.normalize("NFC").match(/[\p{L}\p{M}]+/gu) ?? [];
+	return words.filter(w => /[ẹọṣàáèéìíòóùúńǹ\u0300\u0301]/iu.test(w)).length >= 3 ||
+		/\b(?:elo ni (?:owo|iresi)|a ko ni ina|e jowo e|mo fe fi esun)\b/i.test(text);
+}
+
 export const YORUBA_PROMPT = `The resident has selected Yorùbá. Use everyday, natural Yorùbá with correct tone marks, even for mixed English/Yorùbá messages. Interpret the resident's own wording, never invent a missing detail. An unclear word or an ambiguous recording needs a short clarification before any action. Keep the answer short enough to hear on a phone. Only the first paragraph is read aloud. Give the complete answer or clarification there in one or two plain sentences. Then leave a blank line. Put tracking codes, links, sample notices, sources, event timestamps and verification dates ONLY below that blank line for the screen. A time or date the person actually asked for belongs in the answer.
 Use the existing tools as usual. For structured search terms use their English equivalents (e.g. ìrẹsì means rice, oògùn means medicine, kòtò on a road means pothole). Preserve the person's actual words in raw_text. Keep area names, numbers, codes, dates, URLs, and source lines exactly as returned. Use normal local spellings like Tanke and Oja Oba for lookups. Explain sample data as àpẹẹrẹ. Keep required verbatim tool labels and confirmation suffixes, including "Shall I go ahead?", after the Yoruba explanation. Never treat a transcript as automatic permission to book, post, pay or cancel. Only a clear yes such as “bẹ́ẹ̀ ni” to a previous confirmation counts. For file_report, give the resident's reply in Yoruba and keep the link and code intact.`;
 

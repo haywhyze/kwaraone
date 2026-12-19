@@ -191,12 +191,21 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 		(mode === "walk" && listed.legs.length > 1));
 	const infer = (at: number | null) => canInfer ? roadTrip(from, to, mode, hire, at, onRoute) : null;
 	const inferred = infer(minutes);
-	const trip = inferred ?? listed;
+	const requestedTrip = inferred ?? listed;
 	const night = yo ? "Ní Kwara, a kò gba kẹ̀kẹ́ àti ọ̀kadà láàyè láti 9 alẹ́ sí 6 òwúrọ̀ (Kwara State, 15 Oct 2026)." : NIGHT;
-	if (minutes !== null && !trip && (bestTrip(graph, from, to, mode, null, limit) || infer(null))) {
+	if (minutes !== null && !requestedTrip && (bestTrip(graph, from, to, mode, null, limit) || infer(null))) {
 		return plain(night + (yo ? " Mi ò rí ọkọ fún àsìkò yẹn. Ṣé ẹ lè yí àkókò padà?" : " I have no suitable route at that time. Could you travel earlier or later?"), true);
 	}
-	const accessStops = inferred ? [] : [from, to];
+	// A cab is a separate itinerary. Never reprice a charter-only keke.
+	const offerCab = !requestedTrip && mode === "keke" && hire !== "charter" && !blocked &&
+		!/(?:\bonly\b|\b(?:no|without) (?:a )?(?:cab|taxi)s?\b)/i.test(input.query);
+	const listedCab = offerCab ? bestTrip(graph, from, to, "cab", minutes, limit) : null;
+	const cab = offerCab
+		? listedCab ?? roadTrip(from, to, "cab", "shared", minutes, onRoute)
+		: null;
+	const alternative = cab?.rides && cab.legs.every(l => l.mode === "walk" || (l.mode === "cab" && l.basis === "shared seat")) ? cab : null;
+	const trip = requestedTrip ?? alternative;
+	const accessStops = inferred || (alternative && !listedCab) ? [] : [from, to];
 	for (const stop of accessStops) {
 		const hub = accessWalks[stop];
 		if (!hub) continue;
@@ -272,6 +281,8 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 	const total = trip.rides === 0 ? "₦0" : range(trip.min, trip.max);
 	const reply = [
 		heading, partial, warning,
+		alternative && (yo ? "Mi ò rí ọ̀nà kẹ̀kẹ́ fún ìrìn àjò yìí. Ẹ lè pín tákísì pẹ̀lú àwọn ẹlòmíràn." :
+			"I don't have a keke route for this trip. Here’s a shared cab option."),
 		...steps.map((s, i) => `${i + 1}. ${s}`),
 		fallback,
 		totalLine(total, trip.minutes + approach, yo),

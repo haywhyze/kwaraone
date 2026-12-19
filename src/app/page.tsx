@@ -402,7 +402,7 @@ export default function Home() {
 				<div className="mx-auto flex w-full max-w-2xl items-end gap-1 rounded-control focus-within:ring-2 focus-within:ring-accent sm:gap-2">
 					<button
 						type="button"
-						aria-label="Attach photo or video to a problem report"
+						aria-label="Attach evidence or explain a letter"
 						title="Attach evidence or explain a letter"
 						aria-expanded={attaching}
 						disabled={blocked || !!media.file || !!pickup.walk}

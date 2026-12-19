@@ -1,7 +1,7 @@
 // Run with node --test scripts/report-progress-test.ts
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evidenceAt, progressLabel, reminderDeadline, reportMoments, validStage, type ReportEvent } from "../src/lib/report-lifecycle.ts";
+import { reportText, evidenceAt, progressLabel, reminderDeadline, reportMoments, validStage, type ReportEvent } from "../src/lib/report-lifecycle.ts";
 
 const entry: ReportEvent = {
 	id: 1, actor: "officer", kind: "in_progress", created_at: "2026-12-19T04:00:00Z",
@@ -57,4 +57,14 @@ test("replay keeps actual reminders and stages without duplicate messages or fut
 	assert.deepEqual(reportMoments(["filed", "routed", "notified", "replied", "merged", "chased", "in_progress", "in_progress", "fixed", "reopened"]
 		.map(kind => ({ ...entry, kind }))).map(e => e.kind), ["filed", "routed", "merged", "chased", "in_progress", "in_progress", "fixed", "reopened"]);
 	assert.deepEqual(reportMoments([]), []);
+});
+
+test("QA TEST survives paraphrasing without publishing private text", () => {
+	const original = "QA TEST — blocked drain, private details";
+	const input = { summary: "Blocked drain", raw_text: "blocked drain" };
+	assert.deepEqual(reportText(input, original), { summary: "QA TEST — Blocked drain", raw_text: original });
+	assert.equal(reportText(input, "blocked drain"), input);
+	const saved = reportText({ ...input, summary: "QA TEST: " + "a".repeat(110) }, original);
+	assert.equal(saved.summary.length, 120);
+	assert.equal(saved.summary.match(/QA TEST/g)?.length, 1);
 });

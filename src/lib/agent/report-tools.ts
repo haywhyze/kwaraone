@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { reportActions } from "@/lib/report-updates";
 import { STATUS, type ReportStatus } from "@/lib/report-lifecycle";
+import { reportText } from "@/lib/report-lifecycle";
 import { powerReportLine } from "@/lib/guides";
 
 // Job 1a: the report loop's tools. The model extracts the category, the area as written and a
@@ -16,6 +17,7 @@ export const REPORT_CATEGORIES = ["road", "drainage", "waste", "power", "water",
 
 export type ReportContext = {
 	residentSession: string;
+	yoruba?: boolean;
 	onFiled?: (code: string) => void;
 	origin: string;
 	/** Everything the person typed in this chat, so tools can keep only details they gave themselves (a phone number). */
@@ -112,12 +114,13 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 		const parsed = FileReportInput.safeParse(rawInput);
 		if (!parsed.success) return fail(`Invalid input: ${z.prettifyError(parsed.error)}`);
 		const input = parsed.data;
+		const saved = reportText(input, ctx.lastUser);
 		const { data, error } = await createSupabaseAdminClient().rpc("file_report", {
 			p_category: input.category,
 			p_area_text: input.area_text,
 			p_landmark: input.landmark || null,
-			p_summary: input.summary,
-			p_raw_text: input.raw_text,
+			p_summary: saved.summary,
+			p_raw_text: saved.raw_text,
 			p_session: ctx.residentSession,
 		});
 		if (error) {
@@ -134,10 +137,11 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 		}
 		if (result.ok && result.code) ctx.onFiled?.(result.code);
 		// Electricity is IBEDC's to fix, so a power report also points to the electricity guide (job "power").
-		const powerLine = result.ok && input.category === "power" ? await powerReportLine() : null;
+		const powerLine = result.ok && input.category === "power" ? await powerReportLine(ctx.yoruba) : null;
 		return ok({
 			...result,
 			link: `${ctx.origin}/r/${result.code}`,
+			...(ctx.yoruba ? { language: "Use Yorùbá for reply_to_resident and the final answer. Keep the office name, tracking code and link unchanged." } : {}),
 			checked: "Office list from KwaraOne's data notes (directory leads, not verified routing).",
 			...(powerLine ? { say: powerLine, electricity_help: "The app appends the IBEDC line itself. Don't write IBEDC contacts and don't mention that a line is added." } : {}),
 		});

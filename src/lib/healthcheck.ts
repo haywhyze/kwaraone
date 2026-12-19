@@ -59,8 +59,7 @@ export async function healthCheck(input: HealthCheckInput): Promise<HealthCheckR
 		parts.push(pidgin ? WATCH_PCM : WATCH_EN);
 	}
 
-	// The disclaimer is always given in both languages, the person's own first.
-	parts.push(pidgin ? `${DISCLAIMER_PCM}\n${DISCLAIMER_EN}` : `${DISCLAIMER_EN}\n${DISCLAIMER_PCM}`);
+	parts.push(pidgin ? DISCLAIMER_PCM : DISCLAIMER_EN);
 	const sources = [
 		places.length || chemist ? `${care.source ?? pharmacy?.source ?? ""} KwaraOne hasn't visited these places.`.trim() : "",
 		`Emergency number 112: source ${n112.source_url}, checked ${n112.checked_on}.`,

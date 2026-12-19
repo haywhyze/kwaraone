@@ -1,5 +1,5 @@
 import { getIdentity, signInLink } from "@/lib/auth/server";
-import { YORUBA_FEEDBACK, YORUBA_PROMPT, type SpeechTicket } from "@/lib/yoruba";
+import { readsAsYoruba, YORUBA_FEEDBACK, YORUBA_PROMPT, type SpeechTicket } from "@/lib/yoruba";
 import { issueSpeech } from "@/lib/voice-server";
 import { MAX_PICKUP_WALK } from "@/lib/pickup";
 import { pickupStops } from "@/lib/pickups.generated";
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
 	const messages: Anthropic.MessageParam[] = history.map(m => ({
 		role: m.role, content: m.pickup ? `[Selected pickup: ${m.pickup.stop}]\n${m.content}` : m.content,
 	}));
-	let yoruba = resident && parsed.data.language === "yo";
+	let yoruba = resident && (parsed.data.language === "yo" || readsAsYoruba(history.at(-1)!.content));
 	const system = [buildSystemPrompt(todayInKwara()), mini.prompt, yoruba && YORUBA_PROMPT].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
 	const reportCtx = {

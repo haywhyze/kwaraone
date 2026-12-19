@@ -57,3 +57,10 @@ export function evidenceAt(events: ReportEvent[]) {
 	if (latest.actor === "officer" && before) return [before, latest];
 	return [latest];
 }
+
+// The model can paraphrase away a test label. Keep private details out of the public summary.
+export function reportText(input: { summary: string; raw_text: string }, lastUser = "") {
+	if (!/\bQA TEST\b/i.test(lastUser)) return input;
+	const summary = input.summary.replace(/\bQA TEST\b/gi, "").replace(/^[\s:—-]+/, "");
+	return { raw_text: lastUser, summary: `QA TEST — ${summary}`.slice(0, 120).trimEnd() };
+}

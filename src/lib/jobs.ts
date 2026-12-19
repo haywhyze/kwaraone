@@ -187,7 +187,7 @@ export const JOBS: Job[] = [
 		planned: "stretch",
 		title: "Explain a government letter",
 		description:
-			"Explains a government letter or notice from a photo: who sent it, what it says, what to do, and the deadline and cost as printed. It works from a photo only, not from this chat's tools: tell the person to tap the camera button beside the message box and send a clear photo of the whole letter. Don't call a tool for that. A reply of yours that starts with \"From:\" after \"Photo of a letter\" is that explanation: answer follow-up questions from it only, never add a link, account or phone number, and remind them to check with the office named on the letter before they pay or sign anything.",
+			"Explains a government letter or notice from a photo: who sent it, what it says, what to do, and the deadline and cost as printed. It works from a photo only, not from this chat's tools: tell the person to tap the paperclip beside the message box, choose “Explain a photo of a letter instead”, then select a clear photo of the whole letter. Don't call a tool for that. A reply of yours that starts with \"From:\" after \"Photo of a letter\" is that explanation: answer follow-up questions from it only, never add a link, account or phone number, and remind them to check with the office named on the letter before they pay or sign anything.",
 		examples: [
 			"Can you explain this letter from KWIRS?",
 			"I get notice from council, wetin e mean?",
