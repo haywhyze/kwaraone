@@ -1,11 +1,12 @@
 // A fare listing is one ride, in either direction. Even two successive kekes
 // require a change: we have no evidence they are the same through service.
+import { sampleFare, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
 import { accessWalks, roadIndex } from "@/lib/roads.generated";
 import { sampleCorridors } from "@/lib/sample-corridors";
 import { normalise, type Area } from "@/lib/areas";
 import type { Place } from "@/lib/places";
 
-export const MODES = ["keke", "okada", "bus"] as const;
+export const MODES = ["keke", "okada", "cab"] as const;
 export type Mode = (typeof MODES)[number];
 type Vehicle = Mode | "ride"; // Daily Trust did not identify the vehicle.
 
@@ -20,7 +21,7 @@ export const RESTRICTED_ROADS = [
 export type FareRow = {
 	price_min: number | null;
 	price_max: number | null;
-	attrs: { from: string; to: string; mode: Vehicle; basis: string; via?: string[] };
+	attrs: { from: string; to: string; mode: Vehicle | "bus"; basis: string; via?: string[] };
 	source: string | null;
 	observed_on: string | null;
 	is_sample: boolean;
@@ -41,7 +42,6 @@ export type Leg = {
 	date: string;
 };
 
-export const SAMPLE_DATE = "2026-12-19";
 export const MAX_STEPS = 4;
 
 type Point = { lat: number | null; lng: number | null };
@@ -58,14 +58,25 @@ type Graph = Map<string, Leg[]>;
 export type Preference = Mode | "walk" | null;
 export const belloWay = (text: string) => /\ba[hm]*[ao]du bello (way|road|rd)\b/.test(normalise(text));
 
-export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], endpoints: string[] = [], walking = false): Graph {
+export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], endpoints: string[] = [], walking = false, hire: Hire = null): Graph {
 	const graph: Graph = new Map();
 	function add(leg: Omit<Leg, "id" | "metres" | "minutes">) {
+		const shareable = leg.mode === "cab" || leg.mode === "keke";
+		const charterOnly = /charter|whole vehicle/i.test(leg.basis);
+		if (leg.mode !== "walk" && hire) {
+			if (!shareable || (hire === "shared" && charterOnly)) return;
+			// A source for one seat cannot support a whole-vehicle quote.
+			if (!leg.isSample && hire === "charter" && !charterOnly) return;
+		}
 		for (const direction of [leg, { ...leg, from: leg.to, to: leg.from }]) {
 			const road = roadIndex[[direction.from, direction.to, leg.mode].join("|")];
 			if (!road) continue; // No verified road geometry for this service.
 			const [id, metres, minutes] = road;
 			const edge = { ...direction, id, metres, minutes };
+			// One-ways and vehicle restrictions can change the length on the return trip.
+			if (leg.isSample && leg.mode !== "walk" && leg.mode !== "ride") {
+				Object.assign(edge, sampleFare(leg.mode, metres, charterOnly || hire === "charter"), { date: SAMPLE_DATE });
+			}
 			const edges = graph.get(edge.from) ?? [];
 			const previous = edges.findIndex(e => e.to === edge.to && e.mode === edge.mode);
 			const old = edges[previous];
@@ -79,18 +90,22 @@ export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], en
 	const known = new Set(areas.map(a => a.name));
 	for (const p of places) if (p.confidence !== "low") known.add(p.name);
 	for (const row of rows) {
-		const { from, to, mode, via = [], basis } = row.attrs;
+		const { from, to, via = [], basis } = row.attrs;
+		// Older demo databases still have the four seed links labelled bus.
+		// Only compiled sample cab paths are usable. Never relabel a published fare.
+		const mode = row.is_sample && row.attrs.mode === "bus" ? "cab" : row.attrs.mode;
+		if (mode === "bus") continue;
 		const { price_min: min, price_max: max, source, observed_on: date } = row;
 		if (!known.has(from) || !known.has(to) || !source || !date || min == null || max == null || min < 0 || max < min) continue;
 		if (mode !== "ride" && !MODES.includes(mode)) continue;
-		if (mode !== "bus" && [from, ...via, to].some(belloWay)) continue;
+		if (mode !== "cab" && [from, ...via, to].some(belloWay)) continue;
 		add({ from, to, mode, basis, min, max, isSample: row.is_sample, source, date });
 	}
-	function sample(from: string, to: string, mode: Mode | "walk", min = 0, max = 0) {
+	function sample(from: string, to: string, mode: Mode | "walk") {
 		// A restricted or incomplete listing cannot be replaced with a demo fare.
 		if (mode !== "walk" && rows.some(({ attrs }) => attrs.mode === mode &&
 			((attrs.from === from && attrs.to === to) || (attrs.from === to && attrs.to === from)))) return;
-		add({ from, to, mode, min, max, basis: mode === "walk" ? "" : "shared seat", isSample: true, source: "sample", date: SAMPLE_DATE });
+		add({ from, to, mode, min: 0, max: 0, basis: "", isSample: true, source: "sample", date: SAMPLE_DATE });
 	}
 	for (const link of sampleCorridors) sample(...link);
 	// Keep the hundreds of junction access paths off unrelated requests.
@@ -108,7 +123,7 @@ function cheaper(a: Trip, b: Trip): boolean {
 // Minutes after Lagos midnight. A ride must finish by the start of the ban.
 // Treat a report with no vehicle specified conservatively on timed journeys.
 function available(leg: Leg, departure: number | null, elapsed: number) {
-	if (departure == null || leg.mode === "bus" || leg.mode === "walk") return true;
+	if (departure == null || leg.mode === "cab" || leg.mode === "walk") return true;
 	const start = (departure + elapsed) % 1440;
 	return start >= 360 && start + leg.minutes <= 1260;
 }

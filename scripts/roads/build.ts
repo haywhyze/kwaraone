@@ -25,7 +25,7 @@ function connected(mode: Mode) {
 	return new Set(vertices.filter(v => out.has(v) && back.has(v)));
 }
 
-const motor = connected("bus");
+const motor = connected("cab");
 const keke = connected("keke");
 const okada = connected("okada");
 const anchors = new Map<string, Vertex>();
@@ -51,7 +51,7 @@ for (const [name, point] of points) {
 		const d = distance(point, v);
 		if (d < near) { near = d; chosen = v; }
 	}
-	// A university polygon centre is not a bus stop. Use the nearest connected
+	// A university polygon centre is not a boarding point. Use the nearest connected
 	// campus road and tell users the map shows approximate boarding points.
 	if (!chosen || near > (name === "University of Ilorin" ? 850 : 220)) throw Error("No boarding point: " + name);
 	addStop(name, chosen, point.aliases);
@@ -86,10 +86,10 @@ function both(from: string, to: string, mode: Mode) {
 for (const f of fares) {
 	if (f.via) {
 		if (f.via !== "Ahmadu Bello Way" || f.from !== "Post Office" || f.to !== "GRA") throw Error("Review new via road");
-		if (f.mode === "bus") {
+		if (f.mode === "cab") {
 			const post = anchors.get(f.from)!, gra = anchors.get(f.to)!;
-			services.push({ from: f.from, to: f.to, mode: "bus", path: viaBello(post, gra, nodes.get(2296178351)!) },
-				{ from: f.to, to: f.from, mode: "bus", path: viaBello(gra, post, nodes.get(5579984202)!) });
+			services.push({ from: f.from, to: f.to, mode: "cab", path: viaBello(post, gra, nodes.get(2296178351)!) },
+				{ from: f.to, to: f.from, mode: "cab", path: viaBello(gra, post, nodes.get(5579984202)!) });
 		}
 		continue;
 	}

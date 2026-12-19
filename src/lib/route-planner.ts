@@ -1,27 +1,36 @@
 import { findArea, findPlaceMention, normalise, type Area } from "@/lib/areas";
 import { landmarksNear, type Place } from "@/lib/places";
 import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion, stopAliases } from "@/lib/roads.generated";
-import { formatDistance } from "@/lib/trip-map";
-import { belloWay, bestTrip, MAX_STEPS, metres, RESTRICTED_ROADS, SAMPLE_DATE, transitGraph, type FareRow, type Leg, type Preference } from "@/lib/transit";
+import { range, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
+import { formatDistance, mapId } from "@/lib/trip-map";
+import { belloWay, bestTrip, MAX_STEPS, metres, RESTRICTED_ROADS, transitGraph, type FareRow, type Leg, type Preference } from "@/lib/transit";
 
 export type FareInput = { query: string; from?: string; to?: string; mode?: string };
 export type RouteReply = { reply: string; usedSample: boolean; missing?: boolean };
 export const FEEDBACK_QUESTION = "Did I get this right?";
 
-export function toMode(text: string | undefined): Preference {
+export function toMode(text: string | undefined): Preference | "bus" {
 	const t = normalise(text ?? "").replace(/\bbus (stop|terminal)\b/g, "");
 	if (/\b(keke|napep|maruwa|tricycle|marwa)\b/.test(t)) return "keke";
 	if (/\b(okada|achaba|bike|motorbike|motorcycle|inaga)\b/.test(t)) return "okada";
+	if (/\b(cab|taxi|taxicab)\b/.test(t)) return "cab";
 	if (/\b(bus|danfo|korope|coaster)\b/.test(t)) return "bus";
 	if (/\b(walk|walking|on foot|trek)\b/.test(t)) return "walk";
+	return null;
+}
+
+function hireType(text: string): Hire {
+	const words = normalise(text);
+	if (/\b(cha[rt]ter(?:ed|ing)?|private|whole (?:car|vehicle)|hire|a drop)\b/.test(words)) return "charter";
+	if (/\b(shared?|per seat|per person)\b/.test(words)) return "shared";
 	return null;
 }
 
 /** Split before matching names. In "how I go reach Y from X", X is the origin. */
 export function splitRoute(text: string): [string, string] | null {
 	const t = text.trim().replace(/[?.!]+$/, "").replace(/^(?:abeg|please)\b[ ,]*/i, "")
-		.replace(/\s+(?:(?:na )?how much|please|abeg|on foot|(?:by )?(?:keke|okada|bus)(?: fare)?)$/i, "")
-		.replace(/^(?:(?:how much(?: is)?|wetin be|the|transport|fare|price|cost|of|by|keke(?: napep)?|okada|bus|route|directions|walk|walking|trek)\s+)+/i, "");
+		.replace(/\s+(?:(?:na )?how much|please|abeg|on foot|(?:(?:by|in|with|on) )?(?:a )?(?:(?:shared|private|cha[rt]ter(?:ed)?) )?(?:keke|okada|bike|cab|taxi|bus)(?: fare)?|(?:by )?cha[rt]ter(?:ed)?)$/i, "")
+		.replace(/^(?:(?:how much(?: is)?|wetin be|the|transport|fare|price|cost|of|by|keke(?: napep)?|okada|bus|cab|taxi|bike|shared|private|cha[rt]ter(?:ed|ing)?|hire|a(?= (?:cab|bike|keke|taxi|shared|private|cha[rt]ter))|route|directions|walk|walking|trek)\s+)+/i, "");
 	const [before, after] = t.split(/\bfrom\s+/i);
 	if (before && after && !/\b(to|go|reach)\b/i.test(after)) {
 		const destination = before.replace(/^.*\b(?:to|reach|go)\s+/i, "").trim();
@@ -75,7 +84,6 @@ export function clarifiedTrip(query: string, prompt: string, answer: string): Fa
 	return { query: query.slice(0, at) + answer.trim() + query.slice(at + missing.length) };
 }
 
-const range = (low: number, high: number) => `₦${low.toLocaleString("en-NG")} to ₦${high.toLocaleString("en-NG")}`;
 const plain = (reply: string, missing = false): RouteReply => ({ reply, usedSample: false, missing });
 
 // The general matcher allows a partial name inside a sentence. For boarding,
@@ -114,7 +122,8 @@ function clarify(end: ReturnType<typeof endpoint>, side: string, graph: Map<stri
 function step(leg: Leg, destination: string, mixed: boolean): string {
 	const length = formatDistance(leg.metres);
 	if (leg.mode === "walk") return `Walk to ${destination} (${length}, about ${leg.minutes} min).`;
-	const action = leg.mode === "ride" ? "Get a ride" : `Take ${leg.mode === "okada" ? "an" : "a"} ${leg.mode}`;
+	const action = leg.mode === "ride" ? "Get a ride" : leg.mode === "okada" ? "Take an okada"
+		: leg.basis.includes("charter") ? `Charter a ${leg.mode}` : `Take a ${leg.mode}`;
 	const basis = leg.mode === "ride" ? "vehicle unspecified" : leg.basis;
 	const sample = mixed && leg.isSample ? "sample " : "";
 	return `${action} to ${destination} (${sample}${range(leg.min, leg.max)}, ${basis}, ${length}, about ${leg.minutes} min).`;
@@ -137,13 +146,15 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const { text, minutes } = departure(input.query, now);
 	const ends = splitRoute(text) ?? (input.from && input.to ? [input.from, input.to] : null);
 	if (!ends) return plain("Where are you travelling from and to?");
-	const mode = toMode(input.query) ?? toMode(input.mode);
+	const requested = toMode(input.query) ?? toMode(input.mode);
+	const hire = hireType(input.query);
+	const mode = requested === "bus" ? null : requested;
 	const start = endpoint(ends[0]!, areas, places);
 	const finish = endpoint(ends[1]!, areas, places);
 	const from = start.name;
 	const to = finish.name;
 	const endpoints = [from, to].filter((s): s is string => !!s);
-	const graph = transitGraph(rows, areas, places, endpoints, mode === "walk");
+	const graph = transitGraph(rows, areas, places, endpoints, mode === "walk", hire);
 	const onRoute = rows.filter(({ attrs }) => (attrs.from === from && attrs.to === to) || (attrs.from === to && attrs.to === from));
 	const blocked = mode && mode !== "walk" && RESTRICTED_ROADS.find((r) => r.modes.includes(mode) && (
 		belloWay(input.query) || start.place?.name === r.road || finish.place?.name === r.road ||
@@ -155,6 +166,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 		const question = clarify(missingStart ? start : finish, missingStart ? "starting point" : "destination", graph, areas, places);
 		return warning ? plain(`${warning} ${question.reply}`, true) : question;
 	}
+	if (requested === "bus") return plain("I don’t have a confirmed bus service for this trip. Would you like a shared cab or keke?", true);
 	if (from === to) return plain(`Both places match ${from}. Which other landmark do you mean?`);
 
 	for (const stop of endpoints) {
@@ -165,8 +177,8 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 			return plain(`The nearest mapped boarding point to ${stop} is ${hub}, ${formatDistance(distance)} on foot. Could you use that stop?\nRoads © OpenStreetMap contributors, ${roadDate}.`, true);
 		}
 	}
-	// On a restricted corridor offer only a listed, direct bus.
-	const trip = bestTrip(graph, from, to, blocked ? "bus" : mode, minutes);
+	// On a restricted corridor offer only a listed, direct cab.
+	const trip = bestTrip(graph, from, to, blocked ? "cab" : mode, minutes);
 	const restrictedAtDeparture = minutes !== null && !trip && bestTrip(graph, from, to, mode);
 	if (restrictedAtDeparture) return plain(NIGHT + " I have no suitable route at that time. Could you travel earlier or later?", true);
 	if (blocked && trip?.legs.length !== 1) return plain(warning, true);
@@ -176,9 +188,12 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
 	const steps = trip.legs.map((leg) => step(leg, display(leg.to), hasPublishedFare));
 	const notes = sources(trip.legs);
+	if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
+		notes.push("Sample prices use road distance with a ₦200 minimum per ride. Confirm locally.");
+	}
 	if (trip.legs.some(l => l.mode === "keke" || l.mode === "okada" || l.mode === "ride")) {
 		notes.push((minutes === null ? "Daytime plan. " : "") + NIGHT);
-	} else if (minutes !== null && trip.rides) notes.push("Check bus availability before leaving.");
+	} else if (minutes !== null && trip.rides) notes.push("Check cab availability before leaving.");
 	const arrival = areas.find((a) => a.name === to);
 	if (arrival && !["Olunlade", "Geri Alimi", "Ilorin International Airport", "Kwara State Polytechnic"].includes(arrival.name) && steps.length < MAX_STEPS && trip.legs.at(-1)?.mode !== "walk") {
 		const name = landmarksNear(arrival, places, 1, from)[0];
@@ -194,7 +209,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const reply = [
 		`${from} → ${to}`, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
-		`/map?trip=${roadVersion}-${trip.legs.map(l => l.id).join(".")}`,
+		`/map?trip=${roadVersion}-${trip.legs.map(mapId).join(".")}`,
 		...notes,
 		`Total fare ${range(trip.min, trip.max)} · ${formatDistance(trip.metres)} · ${trip.minutes} min.`,
 		FEEDBACK_QUESTION,
