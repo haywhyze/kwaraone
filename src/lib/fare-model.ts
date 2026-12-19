@@ -1,23 +1,34 @@
-// Demo estimates in naira. Apply only to sample rides. Listings with a
-// published price keep the original amount and basis, in either direction.
+// Demo estimates only. Published fares retain their quoted amount and basis.
 const rates = {
-	keke: { low: 60, high: 80, seats: 3 },
-	cab: { low: 80, high: 100, seats: 4 },
-	okada: { low: 100, high: 150, seats: 1 },
+	keke: { firstKm: 150, seats: 3 },
+	cab: { firstKm: 150, seats: 4 },
+	okada: { firstKm: 200, seats: 1 },
 };
 export type PaidMode = keyof typeof rates;
 export type Hire = "shared" | "charter" | null;
 export const SAMPLE_DATE = "2026-12-19";
+const retention = 0.8;
+
+// Each new kilometre costs 80% of the previous one's price. Sum the
+// geometric series, then charge the last fraction at that kilometre's rate.
+// Each boarding includes the first kilometre. Walking is priced separately.
+export function distancePrice(firstKm: number, metres: number) {
+	const km = Math.max(1, metres / 1000);
+	const full = Math.floor(km);
+	const next = retention ** full;
+	return firstKm * ((1 - next) / (1 - retention) + (km - full) * next);
+}
 
 export function sampleFare(mode: PaidMode, metres: number, charter = false) {
-	const { low, high, seats } = rates[mode];
-	const price = (rate: number) => Math.ceil(metres * rate / 50_000) * 50;
-	const floor = Math.max(200, price(low));
+	const { firstKm, seats } = rates[mode];
+	// Round the complete ride once. Allow ₦50 above the estimate per seat
+	// (or per bike) for the displayed sample range.
+	const estimate = Math.round(distancePrice(firstKm, metres) / 10) * 10;
 	const whole = charter && mode !== "okada";
 	const multiplier = whole ? seats : 1;
 	return {
-		min: floor * multiplier,
-		max: Math.max(floor + 50, price(high)) * multiplier,
+		min: estimate * multiplier,
+		max: (estimate + 50) * multiplier,
 		basis: mode === "okada" ? "whole vehicle" : whole ? "charter, whole vehicle" : "shared seat",
 	};
 }
