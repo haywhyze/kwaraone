@@ -114,9 +114,12 @@ export default function OfficerPage() {
 						{unseen.length}
 					</span>
 				)}
+				<Link href="/tracker" className="ml-auto text-sm text-neutral-600 underline">
+					Tracker
+				</Link>
 				<button
 					type="button"
-					className="ml-auto text-sm text-neutral-600 underline"
+					className="text-sm text-neutral-600 underline"
 					onClick={async () => {
 						await fetch("/api/officer/login", { method: "DELETE" }).catch(() => null);
 						setView(null);

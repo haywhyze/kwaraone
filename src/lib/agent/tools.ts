@@ -6,6 +6,7 @@ import { lookupFare } from "@/lib/fares";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
 import { askGuide as askHowtoGuide } from "@/lib/guides";
+import { lookupTracker } from "@/lib/tracker";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -127,7 +128,7 @@ function likeTerm(value: string): string {
 	return value.replace(/[^\p{L}\p{N}\s'-]/gu, " ").trim().slice(0, 100);
 }
 
-async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> {
+async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): Promise<ToolOutcome> {
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "lookup" && job.shape !== "post") return refuse(`"${job.id}" is not a lookup job. Use ask_guide.`);
@@ -142,6 +143,10 @@ async function lookup(input: z.infer<typeof LookupInput>): Promise<ToolOutcome> 
 	if (job.id === "fares") {
 		const fare = await lookupFare(input);
 		return result(fare.data, fare.usedSample);
+	}
+	if (job.id === "tracker") {
+		const found = await lookupTracker(input, ctx.origin);
+		return result(found.data, found.usedSample);
 	}
 
 	const supabase = await createSupabaseServerClient();
@@ -240,7 +245,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ReportContex
 		switch (name) {
 			case "lookup": {
 				const parsed = LookupInput.safeParse(rawInput);
-				return parsed.success ? await lookup(parsed.data) : invalid(parsed.error);
+				return parsed.success ? await lookup(parsed.data, ctx) : invalid(parsed.error);
 			}
 			case "post": {
 				const parsed = PostInput.safeParse(rawInput);

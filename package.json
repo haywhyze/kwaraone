@@ -16,7 +16,8 @@
 		"fares:sql": "node --no-warnings scripts/fares-sql.ts > supabase/seed/fares.sql",
 		"prices:sql": "node --no-warnings scripts/prices-sql.ts > supabase/seed/prices.sql",
 		"harvest:sql": "node --no-warnings scripts/harvest-sql.ts > supabase/seed/harvest.sql",
-		"guides:sql": "node --no-warnings scripts/guides-sql.ts > supabase/seed/guides.sql"
+		"guides:sql": "node --no-warnings scripts/guides-sql.ts > supabase/seed/guides.sql",
+		"tracker:sql": "node --no-warnings scripts/tracker-sql.ts > supabase/seed/tracker_reports.sql"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.22.0",
