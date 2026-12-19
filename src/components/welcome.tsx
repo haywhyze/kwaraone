@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, SectionLabel } from "@/components/ui";
 
 const LIVE_COUNT = JOBS.filter(isLive).length;
@@ -154,11 +153,10 @@ export function Suggestions({ onPick, disabled }: { onPick: (text: string) => vo
 				</summary>
 				<ServiceList className="mt-3" disabled={disabled} onPick={onPick} />
 			</details>
-			<p className="mt-3 flex items-center justify-between gap-2 border-t border-line px-2 pt-2 text-sm">
+			<p className="mt-3 flex justify-center gap-2 border-t border-line px-2 pt-2 text-sm">
 				<Link href="/demand" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">
 					What people ask for
 				</Link>
-				<ThemeToggle />
 			</p>
 		</section>
 	);
