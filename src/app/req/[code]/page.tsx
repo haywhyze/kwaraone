@@ -1,5 +1,7 @@
 "use client";
 
+import { VerifiedBadge } from "@/components/sign-in";
+import { splitReview } from "@/lib/auth/types";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useParams } from "next/navigation";
@@ -88,7 +90,12 @@ export default function RequestPage() {
 				{r.rating != null && (
 					<Card className="mt-3 px-4 py-3 text-base text-ink">
 						<span className="text-sample-ink" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
-						{r.review ? <span className="ml-2">{r.review}</span> : null}
+						{splitReview(r.review).text ? <span className="ml-2">{splitReview(r.review).text}</span> : null}
+						{splitReview(r.review).author && (
+							<span className="mt-1 block text-sm text-ink-3">
+								{[splitReview(r.review).author!.name, splitReview(r.review).author!.area].filter(Boolean).join(" · ")} <VerifiedBadge />
+							</span>
+						)}
 					</Card>
 				)}
 				<p className="mt-3 text-sm leading-normal text-ink-3">Payment goes directly to the {page.miniapp?.providerNoun ?? "provider"} for now. KwaraOne records the agreed price.</p>

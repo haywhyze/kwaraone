@@ -1,3 +1,4 @@
+import type { Identity } from "@/lib/auth/types";
 import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
@@ -49,6 +50,9 @@ export type MiniAppContext = {
 	providerId?: string | null;
 	/** The agent's previous reply in this conversation, so a tool can check it asked for confirmation. */
 	lastAssistant?: string;
+	/** The signed-in resident (demo identity) and where to send a signed-out one. */
+	identity?: Identity | null;
+	signInUrl?: string;
 };
 
 const ALL_TOOL_NAMES = new Set([...RESIDENT_TOOLS, ...PROVIDER_TOOLS, ...ARTISAN_RESIDENT_TOOLS, ...ARTISAN_PROVIDER_TOOLS, ...TUTOR_TOOL_NAMES, ...CLINIC_TOOL_NAMES, ...HALL_TOOL_NAMES]);

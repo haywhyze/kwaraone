@@ -1,3 +1,4 @@
+import type { Identity } from "@/lib/auth/types";
 import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
@@ -22,6 +23,8 @@ export type ReportContext = {
 	/** The message being answered, and the reply before it: lets a post tool see a plain "yes" to its own confirmation. */
 	lastUser?: string;
 	lastAssistant?: string;
+	/** The signed-in resident (demo identity), or null. */
+	identity?: Identity | null;
 };
 
 export const REPORT_TOOLS: Anthropic.Tool[] = [

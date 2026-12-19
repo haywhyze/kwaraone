@@ -1,6 +1,7 @@
 import "server-only";
 
 import { loadAreas, matchArea, normalise } from "@/lib/areas";
+import { authorLabel, parseAuthor, type Identity } from "@/lib/auth/types";
 import { SAMPLE_POSTS } from "@/lib/board-samples";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -16,6 +17,9 @@ export type BoardCard = {
 	type: "post" | "report" | "fix" | "buysell" | "job" | "gig" | "hall";
 	tag: string;
 	who: string;
+	/** A signed-in poster's home area, and whether their phone was verified (demo). */
+	whoArea?: string | null;
+	verified?: boolean;
 	area: string;
 	at: string;
 	text: string;
@@ -25,7 +29,7 @@ export type BoardCard = {
 	canFlag: boolean;
 	likes: number;
 	liked: boolean;
-	comments: { id: string; author: string; body: string; at: string; isSample: boolean }[];
+	comments: { id: string; author: string; authorArea: string | null; verified: boolean; body: string; at: string; isSample: boolean }[];
 };
 export type BoardFeed = { area: string; areas: string[]; cards: BoardCard[]; postsReady: boolean };
 export type FlaggedPost = { id: string; area: string; kind: string; author: string; body: string; flaggedAt: string | null; createdAt: string };
@@ -34,6 +38,12 @@ type PostRow = { id: string; area: string; kind: string; author: string; body: s
 type CommentRow = { id: string; item_key: string; author: string; body: string; is_sample: boolean; created_at: string };
 
 export class BoardError extends Error {}
+/** Posting and commenting need a signed-in resident. */
+export class SignInNeeded extends BoardError {
+	constructor() {
+		super("Sign in to post or comment.");
+	}
+}
 
 const CONTACT = /(\+?\d[\d\s().-]{7,}\d)|([\w.+-]+@[\w-]+\.[\w.]+)|(https?:\/\/|www\.)|(\b[\w-]+\.(com|ng|org|net|me|ly)\b)|(@\w{3,})/i;
 /** Tidy text for a post or comment; throws if it carries a phone number, email, link or handle. */
@@ -49,11 +59,11 @@ export function cleanText(raw: unknown, max: number): string {
 
 interface Store {
 	posts(area: string): Promise<PostRow[]>;
-	addPost(row: { area: string; kind: string; body: string; session: string }): Promise<PostRow>;
+	addPost(row: { area: string; kind: string; body: string; session: string; author: string }): Promise<PostRow>;
 	likes(keys: string[]): Promise<{ item_key: string; session: string }[]>;
 	like(key: string, session: string): Promise<void>;
 	comments(keys: string[]): Promise<CommentRow[]>;
-	addComment(row: { item_key: string; body: string; session: string }): Promise<void>;
+	addComment(row: { item_key: string; body: string; session: string; author: string }): Promise<void>;
 	flag(id: string): Promise<boolean>;
 	flagged(): Promise<PostRow[]>;
 	review(id: string, status: "visible" | "removed", office: string): Promise<boolean>;
@@ -131,14 +141,14 @@ function memoryStore(): Store {
 	return {
 		posts: async (area) => db.posts.filter((p) => p.area === area && p.status === "visible").sort((a, b) => b.created_at.localeCompare(a.created_at)),
 		addPost: async (row) => {
-			const post: PostRow = { id: crypto.randomUUID(), area: row.area, kind: row.kind, author: "Resident", body: row.body, status: "visible", is_sample: false, flagged_at: null, created_at: new Date().toISOString() };
+			const post: PostRow = { id: crypto.randomUUID(), area: row.area, kind: row.kind, author: row.author, body: row.body, status: "visible", is_sample: false, flagged_at: null, created_at: new Date().toISOString() };
 			db.posts.push(post);
 			return post;
 		},
 		likes: async (keys) => db.likes.filter((l) => keys.includes(l.item_key)),
 		like: async (key, session) => void (db.likes.some((l) => l.item_key === key && l.session === session) || db.likes.push({ item_key: key, session })),
 		comments: async (keys) => db.comments.filter((c) => keys.includes(c.item_key)),
-		addComment: async (row) => void db.comments.push({ id: crypto.randomUUID(), item_key: row.item_key, author: "Resident", body: row.body, is_sample: false, created_at: new Date().toISOString() }),
+		addComment: async (row) => void db.comments.push({ id: crypto.randomUUID(), item_key: row.item_key, author: row.author, body: row.body, is_sample: false, created_at: new Date().toISOString() }),
 		flag: async (id) => {
 			const post = db.posts.find((p) => p.id === id && p.status === "visible");
 			if (post) Object.assign(post, { status: "flagged", flagged_at: new Date().toISOString() });
@@ -206,7 +216,10 @@ export async function getFeed(areaText: string | null, session: string | null): 
 
 	const base = { area, likes: 0, liked: false, comments: [] as BoardCard["comments"] };
 	const cards: BoardCard[] = [
-		...posts.map((p): BoardCard => ({ ...base, key: `post:${p.id}`, type: "post", tag: p.kind === "ask" ? "Ask" : "Share", who: p.author, at: p.created_at, text: p.body, isSample: p.is_sample, canFlag: true })),
+		...posts.map((p): BoardCard => {
+			const by = parseAuthor(p.author);
+			return { ...base, key: `post:${p.id}`, type: "post", tag: p.kind === "ask" ? "Ask" : "Share", who: by.name, whoArea: by.area, verified: by.verified && !p.is_sample, at: p.created_at, text: p.body, isSample: p.is_sample, canFlag: true };
+		}),
 		...(reports.data ?? []).map((r): BoardCard => {
 			const fixed = r.status === "fixed";
 			const others = r.report_count > 1 ? `${r.report_count} people reported this. ` : "";
@@ -265,7 +278,10 @@ export async function getFeed(areaText: string | null, session: string | null): 
 			const mine = likes.filter((l) => l.item_key === c.key);
 			c.likes = mine.length;
 			c.liked = Boolean(session) && mine.some((l) => l.session === session);
-			c.comments = comments.filter((m) => m.item_key === c.key).map((m) => ({ id: m.id, author: m.author, body: m.body, at: m.created_at, isSample: m.is_sample }));
+			c.comments = comments.filter((m) => m.item_key === c.key).map((m) => {
+				const by = parseAuthor(m.author);
+				return { id: m.id, author: by.name, authorArea: by.area, verified: by.verified && !m.is_sample, body: m.body, at: m.created_at, isSample: m.is_sample };
+			});
 		}
 	}
 	return { area, areas, cards, postsReady };
@@ -279,11 +295,12 @@ function checkKey(key: unknown): string {
 	return key;
 }
 
-export async function addPost(input: { area: unknown; kind: unknown; body: unknown }, session: string): Promise<{ id: string; area: string; body: string }> {
+export async function addPost(input: { area: unknown; kind: unknown; body: unknown }, session: string, who: Identity | null): Promise<{ id: string; area: string; body: string }> {
+	if (!who) throw new SignInNeeded();
 	const area = await resolveArea(String(input.area ?? ""));
 	if (!area) throw new BoardError("Pick an area first.");
 	const body = cleanText(input.body, 500);
-	const post = await store().addPost({ area, kind: input.kind === "ask" ? "ask" : "share", body, session });
+	const post = await store().addPost({ area, kind: input.kind === "ask" ? "ask" : "share", body, session, author: authorLabel(who) });
 	return { id: post.id, area, body };
 }
 
@@ -300,9 +317,20 @@ export type ChatPost = { posted: boolean; reply: string; data: Record<string, un
  * person named and the text is their own words as typed; otherwise shows the post and asks
  * "Post this?" first, and posts on their yes.
  */
-export async function postFromChat(input: { area?: string; text: string; kind?: string }, ctx: { session: string; origin: string; said: string; lastUser: string; lastAssistant: string }): Promise<ChatPost> {
+export async function postFromChat(input: { area?: string; text: string; kind?: string }, ctx: { session: string; origin: string; said: string; lastUser: string; lastAssistant: string; identity: Identity | null }): Promise<ChatPost> {
 	const pidgin = PIDGIN.test(ctx.lastUser) || PIDGIN.test(input.text) || /Make I post am\?/.test(ctx.lastAssistant);
 	const stop = (reply: string, why: string): ChatPost => ({ posted: false, reply, data: { ok: false, posted: false, message: why } });
+	const who = ctx.identity;
+	if (!who) {
+		const signIn = `${ctx.origin}/signin`;
+		return stop(
+			pidgin
+				? `You need sign in first before you fit post for the board, so neighbours go see your name. Sign in here: ${signIn}\nAfter that, send the post again. (Na demo sign-in: no SMS go come.)`
+				: `Sign in first to post on the board, so neighbours see your name. Sign in here: ${signIn}\nThen send the post again. (It's a demo sign-in: no SMS is sent.)`,
+			"Not signed in. The person has been given the sign-in link.",
+		);
+	}
+	const as = authorLabel(who);
 	const said = ` ${normalise(ctx.said)} `;
 
 	// The area must be one the person named themselves, never a guess.
@@ -347,8 +375,8 @@ export async function postFromChat(input: { area?: string; text: string; kind?: 
 	if (!clear && !(shown && yes)) {
 		return stop(
 			pidgin
-				? `Na this one I go put for ${area} board as "Resident":\n\n"${body}"\n\nMake I post am? (Post this?)`
-				: `Here is the post for the ${area} board, shown as "Resident":\n\n"${body}"\n\nPost this?`,
+				? `Na this one I go put for ${area} board as "${as}":\n\n"${body}"\n\nMake I post am? (Post this?)`
+				: `Here is the post for the ${area} board, shown as "${as}":\n\n"${body}"\n\nPost this?`,
 			"Not posted yet. The person has been shown the post and asked to confirm. When they say yes, call post_to_board again with the same area and text.",
 		);
 	}
@@ -366,13 +394,13 @@ export async function postFromChat(input: { area?: string; text: string; kind?: 
 			};
 		}
 		const kind = input.kind === "ask" || (input.kind !== "share" && body.endsWith("?")) ? "ask" : "share";
-		const post = await addPost({ area, kind, body }, ctx.session);
+		const post = await addPost({ area, kind, body }, ctx.session, who);
 		const postLink = `${link}&post=${post.id}`;
 		return {
 			posted: true,
 			reply: pidgin
-				? `I don put am for ${area} board as "Resident":\n\n"${body}"\n\nSee am here: ${postLink}\nAnybody fit flag post make ward officer check am. Private message no dey for the board.`
-				: `Posted on the ${area} board as "Resident":\n\n"${body}"\n\nSee it here: ${postLink}\nAnyone can flag a post for a ward officer to review. The board has no private messages.`,
+				? `I don put am for ${area} board as "${as}":\n\n"${body}"\n\nSee am here: ${postLink}\nAnybody fit flag post make ward officer check am. Private message no dey for the board.`
+				: `Posted on the ${area} board as "${as}":\n\n"${body}"\n\nSee it here: ${postLink}\nAnyone can flag a post for a ward officer to review. The board has no private messages.`,
 			data: { ok: true, posted: true, area, link: postLink },
 		};
 	} catch (err) {
@@ -388,10 +416,11 @@ export async function likeCard(key: unknown, session: string): Promise<void> {
 	await store().like(checkKey(key), session);
 }
 
-export async function addComment(key: unknown, body: unknown, session: string): Promise<void> {
+export async function addComment(key: unknown, body: unknown, session: string, who: Identity | null): Promise<void> {
+	if (!who) throw new SignInNeeded();
 	const itemKey = checkKey(key);
 	if (itemKey.startsWith("post:") && !(await store().hasPost(itemKey.slice(5)))) throw new BoardError("That post is no longer on the board.");
-	await store().addComment({ item_key: itemKey, body: cleanText(body, 300), session });
+	await store().addComment({ item_key: itemKey, body: cleanText(body, 300), session, author: authorLabel(who) });
 }
 
 /** Hides a post from everyone until an officer reviews it. */
