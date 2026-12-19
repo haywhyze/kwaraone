@@ -26,8 +26,9 @@ export function toMode(text: string | undefined): Preference | "bus" {
 
 export function hireType(text: string): Hire {
 	const words = normalise(text);
-	if (/\b(cha[rt]ter(?:ed|ing)?|private|whole (?:car|vehicle)|hire|a drop)\b/.test(words)) return "charter";
-	if (/\b(shared?|per seat|per person)\b/.test(words)) return "shared";
+	if (/\b(shared?|per seat|per person)\b/.test(words) ||
+		/\b(?:no|not|without|don t|do not|never|avoid)(?: (?:want|wan|need|to|a|the|any))* (?:cha[rt]ter\w*|private|hire|whole|drop)\b/.test(words)) return "shared";
+	if (/\b(cha[rt]ter(?:ed|ing)?|private (?:cab|taxi|ride|keke|car|vehicle)|whole (?:car|vehicle|keke|cab|taxi)|hire (?:a |the )?(?:cab|keke|taxi|car|vehicle)|a drop|ya (?:keke|takisi))\b/.test(words)) return "charter";
 	return null;
 }
 

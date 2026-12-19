@@ -39,6 +39,8 @@ Ask how much a keke ride costs. Listen for the fare and open the route on the [m
 
 Tap **Use my location** for a single trip and type just a destination such as “Tanke”. The phone finds a named pickup within a 1.5 km walk on mapped paths. Only the stop name and walking distance go to chat. You can remove the pickup or type both places instead. The map includes the walk, and the total time includes it too.
 
+Trips default to shared cabs and kekes. Ask for a charter or an okada explicitly. On sample shared rides, change at the first of [20 major stops](src/lib/shared-rides.ts) on your route or the first mapped pickup or junction at or beyond 5 km, whichever comes first. Fares and boarding time restart with each ride. Confirm stops and fares with the driver.
+
 The chat model reads every message before a lookup, including short trips and follow-ups. For directions it supplies the place names to the fare tool. The planner checks them against the resident’s words and the local data, then calculates the trip.
 
 ### Yoruba voice

@@ -1,5 +1,9 @@
 import type { PaidMode } from "./fare-model.ts";
 import { pop, push, type Entry } from "./road-queue.ts";
+import { sharedParts, type RidePoint } from "./shared-rides.ts";
+import { pickupStops } from "./pickups.generated.ts";
+
+const pickups = new Set(pickupStops);
 
 export type JunctionMode = PaidMode | "walk";
 export type Link = [to: number, milliseconds: number, millimetres: number, shape: number];
@@ -40,15 +44,32 @@ export function junctionPath(index: JunctionIndex, from: number, to: number, mod
 		}
 	}
 	if (previous[to] === -1) return null;
-	const shapes: number[] = [];
+	const route: Link[] = [];
 	let mm = 0;
 	for (let node = to; node !== from; node = previous[node]!) {
 		const edge = chosen[node]!;
-		shapes.push(edge[3]);
+		route.push(edge);
 		mm += edge[2];
 	}
 	const metres = Math.round(mm / 1000);
 	if (mode === "walk" && metres > 5000) return null;
 	const minutes = Math.max(1, Math.ceil(best[to]! / 60000) + (mode === "walk" ? 0 : 3));
-	return { shapes: shapes.reverse(), metres, minutes };
+	route.reverse();
+	return { shapes: route.map(edge => edge[3]), route, metres, minutes };
+}
+
+// Keep the actual chosen links, including their direction. Searching again
+// between transfer points could produce a different road or a different fare.
+export function junctionParts(index: JunctionIndex, route: Link[]) {
+	let mm = 0, ms = 0;
+	const points: RidePoint[] = [];
+	for (const [i, [node, time, distance]] of route.entries()) {
+		mm += distance;
+		ms += time;
+		const name = index.names[node]!;
+		if (i === route.length - 1 || /^J\d+$/.test(name) || pickups.has(name)) {
+			points.push({ name, end: i + 1, metres: mm / 1000, seconds: ms / 1000 });
+		}
+	}
+	return sharedParts(points);
 }

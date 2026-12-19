@@ -216,8 +216,19 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 
 	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction")) ?? name;
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
-	const last = trip.legs.at(-1)!;
-	let steps = trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]));
+	const legs = trip.legs.flatMap(leg => leg.parts?.map(part => ({ ...leg, ...part })) ?? [leg]);
+	const last = legs.at(-1)!;
+	let steps = legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, legs[i - 1]));
+	// Keep all change points visible even when the pickup walk or a long
+	// journey would exceed four numbered steps. Each boarding stays on the map.
+	if (steps.length > limit) {
+		steps = trip.legs.map((leg, i) => {
+			if (!leg.parts) return step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]);
+			const changes = leg.parts.slice(0, -1).map(p => display(p.to)).join(", ");
+			return step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]) +
+				(yo ? ` Ẹ pààrọ̀ ọkọ ní ${changes}.` : ` Change at ${changes}.`);
+		});
+	}
 	if (trip.rides > 0 && last.mode === "walk" && input.confirmStop === last.from) {
 		steps = [yo ? `Ẹ sọ̀ kalẹ̀ ní ${last.from}, kí ẹ sì fi ẹsẹ̀ rìn ${formatDistance(last.metres)} lọ sí ${to}.`
 			: `Get off at ${last.from} and walk ${formatDistance(last.metres)} to ${to}.`];
