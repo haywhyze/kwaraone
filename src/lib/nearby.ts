@@ -54,6 +54,14 @@ export const NEARBY_JOBS: Record<string, NearbyJob> = {
 	},
 };
 
+NEARBY_JOBS.fuel = {
+	labels: { fuel: "filling station" },
+	toKinds: () => null,
+	rules:
+		"KwaraOne can't see whether a station has fuel, is open, has a queue, or what its pump price is today. Never say or suggest that a station has fuel or is selling, and never state or guess a price, an opening time or a phone number. Say plainly, once, that KwaraOne can't see fuel availability or today's pump price, so they should ask someone nearby or check at the station (don't tell them to call: KwaraOne has no phone numbers).",
+	note: () => "The list comes from OpenStreetMap and is not complete: a station can be missing, closed or renamed.",
+};
+
 export const isNearbyJob = (job: string) => job in NEARBY_JOBS;
 
 function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {

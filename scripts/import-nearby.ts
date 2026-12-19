@@ -36,6 +36,10 @@ const SETS: Record<string, SetConfig> = {
 	},
 };
 
+// A fuel station's name must say it is one: some OSM names here are only an address near a station.
+const FUELISH = /\b(fuel\w*|filling|petrol\w*|oil|station|energy|nnpc|total|conoil|bovas|rain ?oil|oando|eterna|mobil|ardova|mrs|gas)\b/i;
+SETS.fuel = { amenities: ["fuel"], kinds: ["fuel"], kindOf: (_t, name) => (FUELISH.test(name) ? "fuel" : null) };
+
 const set = process.argv[2] ?? "";
 const config = SETS[set];
 if (!config) throw new Error(`Usage: node scripts/import-nearby.ts <${Object.keys(SETS).join("|")}>`);

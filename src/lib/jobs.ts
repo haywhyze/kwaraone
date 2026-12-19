@@ -267,6 +267,16 @@ export const JOBS: Job[] = [
 		],
 	},
 	{
+		id: "fuel",
+		shape: "lookup",
+		plannedShape: "lookup",
+		group: "around",
+		title: "Filling station finder",
+		description:
+			"Find the nearest filling stations (petrol, fuel) to an area in Ilorin, from OpenStreetMap, with distance in km. KwaraOne can't see whether a station has fuel or its pump price today. Call lookup with job fuel, their words as query and the area if they gave one.",
+		examples: ["Filling station near Unity", "Where I fit buy fuel for Fate?", "Petrol station close to Tanke"],
+	},
+	{
 		id: "farmtips",
 		shape: "ask",
 		plannedShape: "ask",
