@@ -2,7 +2,7 @@ import { YORUBA_FEEDBACK, YORUBA_TOTAL } from "@/lib/yoruba";
 import { findArea, findPlaceMention, normalise, type Area } from "@/lib/areas";
 import { landmarksNear, type Place } from "@/lib/places";
 import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion } from "@/lib/roads.generated";
-import { range, sampleTotalRange, SAMPLE_DATE } from "@/lib/fare-model";
+import { range, SAMPLE_DATE } from "@/lib/fare-model";
 import { FEEDBACK_QUESTION, formatDistance, mapId } from "@/lib/trip-map";
 import { belloWay, bestTrip, isTerminal, MAX_STEPS, metres, RESTRICTED_ROADS, roadTrip, transitGraph, type FareRow, type Leg } from "@/lib/transit";
 import { junctionLabel, readableJunctions } from "@/lib/junction-names";
@@ -269,7 +269,7 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 			}
 		}
 	}
-	const total = trip.rides === 0 ? "₦0" : hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
+	const total = trip.rides === 0 ? "₦0" : range(trip.min, trip.max);
 	const reply = [
 		heading, partial, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),

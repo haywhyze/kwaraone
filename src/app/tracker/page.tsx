@@ -134,12 +134,11 @@ function LgaCard({ s }: { s: LgaStats }) {
 			</div>
 
 			<div className="mt-4 rounded-xl bg-neutral-50 p-3">
-				<h3 className="text-sm font-semibold text-neutral-900">
-					This week{" "}
-					<span className="font-normal text-neutral-500">
-						· {s.thisWeek.filed} filed ({s.thisWeek.stillOpen} still open), {s.thisWeek.fixed} fixed
-					</span>
-				</h3>
+				<h3 className="text-sm font-semibold text-neutral-900">This week</h3>
+				<p className="text-sm text-neutral-600">
+					{s.thisWeek.filed} new reports · {s.thisWeek.filed - s.thisWeek.stillOpen} fixed · {s.thisWeek.stillOpen} still open
+				</p>
+				<p className="text-sm text-neutral-600">{s.thisWeek.fixed} fixed in total, including older reports</p>
 				<div className="mt-1.5">
 					<WeekSummary lga={s.lga} />
 				</div>

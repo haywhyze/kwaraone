@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "@/components/ui";
 
-type Demand = { days: number; total: number; jobs: { id: string; title: string; live: boolean; count: number }[] };
+type Demand = { checkedAt: string; days: number; total: number; jobs: { id: string; title: string; live: boolean; count: number }[] };
 
 export default function DemandPage() {
 	const [data, setData] = useState<Demand | null>(null);
@@ -82,6 +82,11 @@ export default function DemandPage() {
 								</li>
 							))}
 						</ul>
+						{data.checkedAt && (
+							<p className="mt-4 text-xs text-neutral-600">
+								KwaraOne request log · Checked {new Date(data.checkedAt).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", dateStyle: "medium" })}
+							</p>
+						)}
 					</section>
 				)}
 			</main>

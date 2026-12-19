@@ -42,7 +42,3 @@ export function sampleFare(mode: PaidMode, metres: number, charter = false) {
 export function range(low: number, high: number) {
 	return "₦" + low.toLocaleString("en-NG") + " to ₦" + high.toLocaleString("en-NG");
 }
-
-export function sampleTotalRange(low: number, high: number) {
-	return range(roundFare(low), roundFare(high));
-}

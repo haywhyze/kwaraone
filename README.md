@@ -10,7 +10,7 @@
 
 In this demo, two neighbours report a blocked drain outside a tailor’s shop in Tanke. The office clears the inlet. The next time it rains, water still pools at the door. Who gets the last word?
 
-**[Open KW-8913](https://app.kwaraone.workers.dev/r/KW-8913/present)** and press **Replay history**. Ten events take about 40 seconds. No account needed.
+**[Open KW-8913](https://app.kwaraone.workers.dev/r/KW-8913/present)** and press **Replay history**. No account needed.
 
 [![KwaraOne’s live demo showing two reports on one issue, the resident’s dispute evidence and the officer’s second repair. Open the case to replay it.](docs/readme/tanke-report.png)](https://app.kwaraone.workers.dev/r/KW-8913/present)
 

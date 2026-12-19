@@ -5,7 +5,7 @@ import type { Area } from "../src/lib/areas.ts";
 import type { Place } from "../src/lib/places.ts";
 import type { FareRow } from "../src/lib/transit.ts";
 import type { JunctionMap } from "../src/lib/junction-graph.ts";
-import { sampleTotalRange } from "../src/lib/fare-model.ts";
+import { range } from "../src/lib/fare-model.ts";
 import { junctionIds } from "../src/lib/roads.generated.ts";
 import { sharedParts, TRANSFER_HUBS } from "../src/lib/shared-rides.ts";
 import { sharedStops } from "../src/lib/shared-stops.generated.ts";
@@ -64,7 +64,7 @@ for (const id of Object.keys(sharedStops)) {
 console.log("PASS 20 major stops, distance boundaries and", Object.keys(sharedStops).length, "compiled shared paths");
 const cases: [string, string[], string | null][] = [
 	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction (₦400 to ₦450)."], "₦400 to ₦450"],
-	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Gaa Akanbi Roundabout", "2. Take another keke to Tipper Garage", "3. Take another keke to Oke-Odo", "4. Take a cab to University of Ilorin", "about 58 min."], "₦1,300 to ₦1,500"],
+	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Gaa Akanbi Roundabout", "2. Take another keke to Tipper Garage", "3. Take another keke to Oke-Odo", "4. Take a cab to University of Ilorin", "about 58 min."], "₦1,250 to ₦1,500"],
 	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦250"],
 	["How much is keke from Post Office to Unity?", ["Take a keke to Unity Junction", "2026-12-19", "Coca-Cola Junction"], "₦150 to ₦200"],
 	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦400 to ₦450"],
@@ -72,20 +72,21 @@ const cases: [string, string[], string | null][] = [
 	["Olunlade to Offa Garage", ["vehicle unspecified", "Daily Trust, 2025-12-29"], "₦200 to ₦250"],
 	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦300"], "₦650 to ₦750"],
 	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a cab"], "₦350 to ₦400"],
-	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction (535 m).", "2. Take a keke to Unity Junction", "3. Take another keke to Offa Garage", "4. Take another keke to Gaa Akanbi Junction", "about 40 min."], "₦600 to ₦800"],
+	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction (535 m).", "2. Take a keke to Unity Junction", "3. Take another keke to Offa Garage", "4. Take another keke to Gaa Akanbi Junction", "about 40 min."], "₦600 to ₦750"],
 	["How I go reach Atlantis from Tanke?", ["destination", "landmark"], null],
 	["Mystery Lane near Oja Oba to Sango", ["starting point", "Ilorin Central Mosque"], null],
-	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Gaa Akanbi Roundabout (₦250 to ₦300).", "Take another cab to Tipper Garage (₦400 to ₦450)."], "₦700 to ₦800"],
+	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Gaa Akanbi Roundabout (₦250 to ₦300).", "Take another cab to Tipper Garage (₦400 to ₦450)."], "₦650 to ₦750"],
 	["How much to charter a cab from Offa Garage to Tipper Garage?", ["Charter a cab", "whole vehicle"], "₦2,000 to ₦2,200"],
 	["Offa Garage to Tipper Garage by chattered keke", ["Charter a keke", "whole vehicle"], "₦1,000 to ₦1,100"],
 	["Abeg, bike from Offa Garage to Tipper Garage na how much?", ["Take an okada", "whole vehicle"], "₦700 to ₦800"],
 	["Keke from Offa Garage to Tipper Garage", ["Take a keke to Gaa Akanbi Roundabout (₦150 to ₦200).", "Take another keke to Tipper Garage (₦250 to ₦300)."], "₦400 to ₦500"],
-	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab to Oke-Odo", "Take another cab to University of Ilorin"], "₦1,000 to ₦1,100"],
+	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab to Oke-Odo", "Take another cab to University of Ilorin"], "₦950 to ₦1,100"],
 	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150)."], "₦100 to ₦150"],
-	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400).", "2. Take another keke to Ipata (₦200 to ₦250).", "Total fare ₦600 to ₦700 · about 28 min."], "₦600 to ₦700"],
-	["Tanke to Ojagboro", ["Tanke → Ojagboro Market", "2. Take another keke to Ojagboro Market via Ipata (₦200 to ₦250).", "If the ride ends at Ipata, walk 253 m.", "about 29 min."], "₦600 to ₦700"],
+	["Tanke to Oja Oba", ["Take a keke to Post Office", "Take another keke to Oja Oba"], "₦550 to ₦650"],
+	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400).", "2. Take another keke to Ipata (₦200 to ₦250).", "Total fare ₦550 to ₦650 · about 28 min."], "₦550 to ₦650"],
+	["Tanke to Ojagboro", ["Tanke → Ojagboro Market", "2. Take another keke to Ojagboro Market via Ipata (₦200 to ₦250).", "If the ride ends at Ipata, walk 253 m.", "about 29 min."], "₦550 to ₦650"],
 	["Post Office to Oja Gboro", ["1. Take a keke to Ojagboro Market via Ipata", "extra fare before boarding", "about 10 min."], "₦200 to ₦250"],
-	["Abeg, how I go reach Ojagboro from Tanke?", ["Take another keke to Ojagboro Market via Ipata", "about 29 min."], "₦600 to ₦700"],
+	["Abeg, how I go reach Ojagboro from Tanke?", ["Take another keke to Ojagboro Market via Ipata", "about 29 min."], "₦550 to ₦650"],
 	["Charter a keke from Post Office to Ojagboro", ["Charter a keke to Ojagboro Market via Ipata", "about 10 min."], "₦600 to ₦700"],
 	["Keke from Post Office to Ojagboro at 8:51 pm", ["Take a keke to Ipata", "2. Walk to Ojagboro Market (253 m).", "about 13 min."], "₦200 to ₦250"],
 	["Offa Garage to Stella Obasanjo Hall", ["Take a keke to Stella Obasanjo Hall via Gaa Akanbi", "If the ride ends at Gaa Akanbi, walk 146 m."], "₦200 to ₦250"],
@@ -93,27 +94,27 @@ const cases: [string, string[], string | null][] = [
 	["Oja Oba to Ilorin South Local Government Secretariat by okada", ["Take an okada to Ilorin South Local Government Secretariat via Ipata", "walk 149 m."], "₦400 to ₦450"],
 	["Post Office to Ilorin South Local Government Secretariat", ["Take a keke to Ipata", "2. Walk to Ilorin South Local Government Secretariat (149 m)."], "₦200 to ₦250"],
 	["Post Office to J5727312297", ["Take a keke to the junction near Ojagboro Market via Ipata", "walk 322 m."], "₦200 to ₦250"],
-	["How I go reach Tanke from Oja Gbooro?", ["Ojagboro Market → Tanke", "1. Walk to Ipata (253 m)."], "₦600 to ₦700"],
+	["How I go reach Tanke from Oja Gbooro?", ["Ojagboro Market → Tanke", "1. Walk to Ipata (253 m)."], "₦550 to ₦650"],
 	["Ipata to Oja Gboro", ["Walk to Ojagboro Market (253 m).", "about 4 min."], "₦0"],
 	["Kwara State Library to Tanke", ["1. Walk to Post Office (259 m).", "Take a cab to Tanke Junction"], "₦400 to ₦450"],
-	["Tanke to Baboko Market", ["4. Walk to Baboko Market (654 m)."], "₦800 to ₦900"],
+	["Tanke to Baboko Market", ["4. Walk to Baboko Market (654 m)."], "₦750 to ₦900"],
 	["Walk from Post Office to Tanke", ["Walk to Tanke Junction (3.2 km).", "about 43 min."], "₦0"],
 	["J1818779405 to J3460498828", ["Take a keke to the junction near Ilorin Train Station", "about 18 min."], "₦350 to ₦400"],
 	["Abeg, how I go reach J3460498828 from J1818779405?", ["Near Pakata Roundabout → Near Ilorin Train Station", "Confirm fares locally"], "₦350 to ₦400"],
 	["Charter a cab from J1818779405 to J3460498828", ["Charter a cab"], "₦2,100 to ₦2,300"],
 	["J1818779405 to J3460498828 tonight", ["Take a cab", "about 15 min."], "₦500 to ₦600"],
 	["Bike from J1818779405 to J937788438", ["Take an okada"], "₦1,000 to ₦1,100"],
-	["Cab from J937788438 to Tanke", ["Near Oko-Olowo Junction → Tanke", "then change for", "4. Take another cab to Tanke Junction", "about 90 min."], "₦3,300 to ₦3,900"],
+	["Cab from J937788438 to Tanke", ["Near Oko-Olowo Junction → Tanke", "then change for", "4. Take another cab to Tanke Junction", "about 90 min."], "₦3,300 to ₦3,850"],
 	["J937788438 to Sobi Hill", ["Take a keke", "4. Take another keke to Sobi Hill"], "₦1,400 to ₦1,600"],
 	["Walk from J3460498828 to Tanke", ["Walk to Tanke Junction (3.5 km)."], "₦0"],
 	["Walk from J1818779405 to J3460498828", ["Which other stop"], null],
-	["J2139319513 to J2477691202", ["Offa Garage → Fate", "Take a cab to Gaa Akanbi Roundabout", "Take another cab to Fate"], "₦800 to ₦900"],
+	["J2139319513 to J2477691202", ["Offa Garage → Fate", "Take a cab to Gaa Akanbi Roundabout", "Take another cab to Fate"], "₦750 to ₦900"],
 	["CBN Junction to Stadium Road Junction", ["Take a keke to Stadium Road Junction"], "₦350 to ₦400"],
 	["Tanke to Fate tonight", ["Take a cab"], "₦250 to ₦300"],
 	["J3460498828 to Post Office by keke", ["Take a keke"], "₦100 to ₦150"],
 	["Okada from J3460498828 to Tanke", ["Which other stop"], null],
 	["Airport to Tanke", ["1. Take a cab to the junction near Geri Alimi", "2. Take another cab to General Roundabout",
-		"3. Take another cab to Unity Junction", "4. Take another cab to Tanke Junction", "about 47 min."], "₦1,600 to ₦1,900"],
+		"3. Take another cab to Unity Junction", "4. Take another cab to Tanke Junction", "about 47 min."], "₦1,600 to ₦1,850"],
 	["Tanke to Airport", ["Take a cab", "Take another cab to Geri Alimi", "about 40 min."], "₦1,400 to ₦1,600"],
 	["Charter a keke from Airport to Tanke", ["Charter a keke to Tanke Junction", "whole vehicle", "about 50 min."], "₦1,500 to ₦1,600"],
 	["Keke from Airport to Tanke", ["I don't have a keke route"], null],
@@ -136,7 +137,7 @@ for (const [query, phrases, total] of cases) {
 			check(reply.startsWith(junctionLabel(leg.from) + " → " + junctionLabel(legs.at(-1)!.to)), detail);
 			const sum = (key: "min" | "max") => legs.reduce((s, l) => s + (l.fare?.[key] ?? 0), 0);
 			check(leg.mode === "walk" || (legs.every(l => l.fare) && reply.includes("Confirm fares locally.") &&
-				total === sampleTotalRange(sum("min"), sum("max"))), detail);
+				total === range(sum("min"), sum("max"))), detail);
 			check(legs.length === 1 || (token.endsWith(".x") && legs.slice(0, -1).every(l =>
 				(l.metres >= 5000 || TRANSFER_HUBS.has(l.to)) && l.fare?.basis === "shared seat" && reply.includes(junctionLabel(l.to, false, true)))), detail);
 		}
@@ -319,8 +320,8 @@ for (const [amount, expected] of [
 ] as const) {
 	check(roundFare(amount) === expected, "round to nearest for " + amount);
 }
-check(sampleTotalRange(850, 950) === "₦900 to ₦1,000", "round transfer totals without a label");
-check(sampleTotalRange(1200, 1400) === "₦1,200 to ₦1,400", "exact transfer totals");
+check(range(850, 950) === "₦850 to ₦950", "never round the sum again");
+check(range(1200, 1400) === "₦1,200 to ₦1,400", "exact transfer totals");
 for (const [km, keke, cab, bike] of [
 	[1, 100, 150, 200], [2, 200, 250, 350], [3, 250, 350, 500],
 	[5, 350, 500, 700], [10, 450, 700, 900],
@@ -430,10 +431,10 @@ check(!/\bJ\d{6,}\b|Àpẹẹrẹ ọ̀nà/.test(inferredYo) && inferredYo.inclu
 	routeFeedback(inferredYo, "Rárá")?.vote === "no" && !speechText(inferredYo).includes("trip="), inferredYo);
 check(yoruba.startsWith("Tanke → Ojagboro Market\n1. Ẹ wọ kẹ̀kẹ́ lọ sí Post Office") &&
 	yoruba.includes("2. Ẹ wọ kẹ̀kẹ́ mìíràn kọjá Ipata lọ sí Ojagboro Market") && !yoruba.includes("\n3. ") &&
-	yoruba.includes("Àpapọ̀ owó ọkọ ₦600 sí ₦700 · nǹkan bí ìṣẹ́jú 29.") && yoruba.endsWith("Ṣé ó tọ́?"), yoruba);
+	yoruba.includes("Àpapọ̀ owó ọkọ ₦550 sí ₦650 · nǹkan bí ìṣẹ́jú 29.") && yoruba.endsWith("Ṣé ó tọ́?"), yoruba);
 check(!/Take |Walk |Total fare|Source:|e?ach extra km|shared seat|rounded| km\b/i.test(yoruba), yoruba);
 const spoken = speechText(yoruba);
-check(/Post Office.*kọjá Ipata.*Ojagboro Market.*owó àfikún.*mítà 253.*₦600 sí ₦700.*ìṣẹ́jú 29/.test(spoken) && !/trip=|Orísun|Ṣé ó tọ́|2026/.test(spoken), spoken);
+check(/Post Office.*kọjá Ipata.*Ojagboro Market.*owó àfikún.*mítà 253.*₦550 sí ₦650.*ìṣẹ́jú 29/.test(spoken) && !/trip=|Orísun|Ṣé ó tọ́|2026/.test(spoken), spoken);
 check(routeFeedback(yoruba, "Bẹ́ẹ̀ ni")?.vote === "yes" && routeFeedback(yoruba, "Rárá")?.vote === "no", yoruba);
 check(!routeFeedback(yoruba, yesAfter), "A landmark clarification is not a vote");
 for (const text of [original.normalize("NFD"), "Elo ni won n gbe oko lati Tanke lo si Ojagboro nisin?", "Èló ni owó ọkọ láti Tanke sí Ọjàgbórò nísinsìnyí?"]) {
@@ -444,7 +445,7 @@ for (const reply of [yesAfter, "Ipata", "Yes", "Yes, it's just past Ipata.", "B�
 }
 check(replay(original, oldQuestion, yesAfter, oldRepeat, "Ipata") === yoruba, "recover from legacy repeated prompt");
 const confirmed = replay(original, yoruba, yesAfter);
-check(confirmed.includes("Ẹ bá kẹ̀kẹ́ náà kọjá Ipata lọ sí Ojagboro Market") && confirmed.includes("₦600 sí ₦700"), confirmed);
+check(confirmed.includes("Ẹ bá kẹ̀kẹ́ náà kọjá Ipata lọ sí Ojagboro Market") && confirmed.includes("₦550 sí ₦650"), confirmed);
 const englishTrip = replay("Tanke to Ojagboro");
 check(replay("Tanke to Ojagboro", englishTrip, yesAfter).includes("Stay in the same keke past Ipata to Ojagboro Market"), englishTrip);
 const noExtension = rows.filter(r => !(r.attrs.from === "Post Office" && r.attrs.to === "Ipata"));

@@ -25,6 +25,12 @@ for (const anchors of [
 		for (const b of labels.slice(i + 1)) assert(Math.hypot(a.x - b.x, a.y - b.y) >= 33);
 	}
 }
+const overview = [{ x: 312, y: 142 }, { x: 155, y: 129 }, { x: 49, y: 76 }];
+const arrival = placeStopLabels(overview, 360, true)[2]!;
+assert(arrival.x >= 68 || arrival.y >= 108);
+const topRight = { x: 308, y: 48 };
+assert(placeStopLabels([topRight], 360, true)[0]!.y >= 74);
+assert.equal(placeStopLabels([topRight], 360, false)[0], topRight);
 const focusedWalk = [{ x: 120, y: 318 }, { x: 250, y: 323 }];
 assert.deepEqual(placeStopLabels(focusedWalk), focusedWalk);
 console.log("PASS crowded trip markers, coincident stops and zoomed-in walk");

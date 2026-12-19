@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BoardQueue } from "@/components/board-queue";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLive } from "@/lib/use-live";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 import { Evidence, ReportUpdate } from "@/components/report-update";
@@ -13,10 +13,72 @@ type View = { office: string; reports: Report[]; minutes: number };
 const when = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
+// Only a pending logout flag is stored. A refresh or another tab must not
+// reopen the desk while the server still has the officer cookie.
+const logoutKey = "kwaraone.officer.logout";
+let locked = false;
+function pendingLogout() {
+	try { return locked || localStorage.getItem(logoutKey) === "1"; }
+	catch { return locked; }
+}
+function setPendingLogout(value: boolean) {
+	locked = value;
+	try {
+		if (value) localStorage.setItem(logoutKey, "1");
+		else localStorage.removeItem(logoutKey);
+		locked = false;
+	} catch { /* Keep the in-memory lock if storage is unavailable. */ }
+	window.dispatchEvent(new Event(logoutKey));
+}
+function subscribeLogout(update: () => void) {
+	window.addEventListener("storage", update);
+	window.addEventListener(logoutKey, update);
+	return () => {
+		window.removeEventListener("storage", update);
+		window.removeEventListener(logoutKey, update);
+	};
+}
+
 export default function OfficerPage() {
+	const pending = useSyncExternalStore(subscribeLogout, pendingLogout, () => null);
+	const [signedOut, setSignedOut] = useState(false);
+	const showLogin = useCallback(() => setSignedOut(true), []);
+	if (pending === null) return null;
+	if (pending) return <SignOut onDone={showLogin} />;
+	if (signedOut) return <OfficerLogin onDone={() => setSignedOut(false)} />;
+	return <OfficerDesk onUnauthorized={showLogin} />;
+}
+
+function SignOut({ onDone }: { onDone: () => void }) {
+	const [failed, setFailed] = useState(false);
+	const retry = useCallback(() => setFailed(false), []);
+	useEffect(() => {
+		if (failed) {
+			window.addEventListener("online", retry);
+			return () => window.removeEventListener("online", retry);
+		}
+		let current = true;
+		async function signOut() {
+			const res = await fetch("/api/officer/login", { method: "DELETE", signal: AbortSignal.timeout(10000) }).catch(() => null);
+			if (!current) return;
+			if (!res?.ok) return setFailed(true);
+			onDone();
+			setPendingLogout(false);
+		}
+		void signOut();
+		return () => { current = false; };
+	}, [failed, onDone, retry]);
+	return (
+		<main className="mx-auto max-w-md p-6 text-ink">
+			<p role="status">{failed ? "Desk locked. Sign-out is pending. Reconnect to finish signing out." : "Signing out…"}</p>
+			{failed && <button type="button" className="min-h-12 font-semibold underline" onClick={retry}>Retry sign-out</button>}
+		</main>
+	);
+}
+
+function OfficerDesk({ onUnauthorized }: { onUnauthorized: () => void }) {
 	const [view, setView] = useState<View | null>(null);
 	const [search, setSearch] = useState("");
-	const [signedOut, setSignedOut] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [notices, setNotices] = useState<string[]>([]);
 	const [flash, setFlash] = useState<Set<string>>(new Set());
@@ -27,12 +89,7 @@ export default function OfficerPage() {
 		const mine = ++latest.current;
 		const res = await fetch("/api/officer", { cache: "no-store" }).catch(() => null);
 		if (!res || mine !== latest.current) return;
-		if (res.status === 401) {
-			known.current = null;
-			setNotices([]);
-			setSignedOut(true);
-			return;
-		}
+		if (res.status === 401) return onUnauthorized();
 		const body = (await res.json().catch(() => null)) as View | null;
 		if (mine !== latest.current) return;
 		if (!res.ok || !body) {
@@ -40,7 +97,6 @@ export default function OfficerPage() {
 			return;
 		}
 		setError(null);
-		setSignedOut(false);
 
 		// In-app notices: a report that arrived, merged, reopened or was chased since the last load.
 		const prev = known.current;
@@ -65,12 +121,12 @@ export default function OfficerPage() {
 		}
 		known.current = next;
 		setView(body);
-	}, []);
+	}, [onUnauthorized]);
 
-	useLive(signedOut ? null : "officer", load);
+	useLive("officer", load);
 
 	// Follow-ups: every 30 seconds while this page is open (the cron Worker also runs them every minute).
-	const active = !signedOut && !!view;
+	const active = !!view;
 	const runFollowups = useCallback(async () => {
 		await fetch("/api/followups/run", { method: "POST" }).catch(() => null);
 	}, []);
@@ -80,7 +136,6 @@ export default function OfficerPage() {
 		return () => clearInterval(timer);
 	}, [active, runFollowups]);
 
-	if (signedOut) return <OfficerLogin onDone={() => { setSignedOut(false); void load(); }} />;
 	if (!view) return <div className="flex min-h-dvh items-center justify-center bg-neutral-50 text-neutral-500">{error ?? "Loading…"}</div>;
 
 	const open = view.reports.filter((r) => r.status !== "fixed");
@@ -137,14 +192,7 @@ export default function OfficerPage() {
 					<button
 						type="button"
 						className="ml-auto min-h-11 text-sm text-ink-2 underline"
-						onClick={async () => {
-							await fetch("/api/officer/login", { method: "DELETE" }).catch(() => null);
-							known.current = null;
-							setNotices([]);
-							setView(null);
-							setSearch("");
-							setSignedOut(true);
-						}}
+						onClick={() => setPendingLogout(true)}
 					>
 						Sign out
 					</button>

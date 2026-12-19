@@ -61,7 +61,7 @@ async (page) => {
 		await check("portrait");
 		reply = [
 			"Tanke → Ipata", "1. Take a keke to Post Office.", "2. Take another keke to Ipata.",
-			"Total fare ₦600 to ₦700 · about 28 min.", "/map?trip=8a2c37f2d18f-29s.8s",
+			"Total fare ₦550 to ₦650 · about 28 min.", "/map?trip=8a2c37f2d18f-29s.8s",
 			"Source: sample fares and times, written 2026-12-19.", "Roads © OpenStreetMap contributors, 2026-12-19.",
 			"Confirm fares locally.", "Daytime plan. Keke and okada are restricted from 9 pm to 6 am in Kwara.",
 			"Did I get this right?",
