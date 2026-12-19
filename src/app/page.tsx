@@ -280,12 +280,12 @@ export default function Home() {
 
 	return (
 		<div ref={chatRef} className={welcome ? "min-h-dvh bg-paper pb-24" : "fixed inset-x-0 top-0 flex h-dvh flex-col overflow-clip bg-paper"}>
-			<AppHeader subtitle={<span className="text-xs whitespace-nowrap text-ink-3">{yoruba ? "Yorùbá" : "English or Pidgin"}</span>}>
+			<AppHeader compact={!welcome} subtitle={<span className="text-xs whitespace-nowrap text-ink-3">{yoruba ? "Yorùbá" : "English or Pidgin"}</span>}>
 				{!welcome && <HeaderLink href="/map" icon="map">Map</HeaderLink>}
 				{!welcome && <HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>}
 				<InboxBell />
 				<ManageLink />
-				{welcome && <AccountAvatar />}
+				<AccountAvatar />
 			</AppHeader>
 			{!welcome && <ChatBar onServices={() => setSheet("services")} onChats={() => setSheet("chats")} onNew={() => newChat()} disabled={blocked} />}
 
