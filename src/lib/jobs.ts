@@ -165,16 +165,16 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "tracker",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "civic",
 		planned: "stretch",
 		title: "Public report tracker",
-		description: "See reported problems by area and their status, plus a weekly summary for officials.",
+		description: "Counts of reported problems per local government (Ilorin West, East, South): open vs fixed, days open, top categories, this week.",
 		examples: [
-			"What problems have been reported in Ilorin South?",
-			"Dem don fix the road wey I report?",
-			"Show me open reports for Tanke this week",
+			"How many reports for Ilorin South this week?",
+			"What problems have been reported in Ilorin West?",
+			"How many reports don fix for Ilorin East?",
 		],
 	},
 	{
