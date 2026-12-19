@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLive } from "@/lib/use-live";
-import { AppHeader, Card, HeaderLink, PageError, PageLoading, Pill, SampleTag, SectionLabel, Timeline, TimelineItem } from "@/components/ui";
+import { AppHeader, Card, HeaderLink, PageError, PageLoading, Pill, SampleTag, SectionLabel, Steps, Timeline, TimelineItem } from "@/components/ui";
 
 type Page = {
 	report: {
@@ -19,6 +19,8 @@ type Page = {
 		report_count: number;
 		created_at: string;
 		updated_at: string;
+		seen_at?: string | null;
+		fixed_at?: string | null;
 		fix_note: string | null;
 		fix_photo_url: string | null;
 		is_sample: boolean;
@@ -30,6 +32,7 @@ type Page = {
 const when = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const WHO = { agent: "KwaraOne", officer: "Officer", resident: "Resident" } as const;
+const day = (iso?: string | null) => (iso ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short" }).format(new Date(iso)) : null);
 const STATUS = { new: "New", seen: "Seen by office", in_progress: "In progress", fixed: "Fixed" } as const;
 const KIND = { filed: "Filed", routed: "Routed", merged: "Merged", notified: "Listed", chased: "Chased", seen: "Seen", fixed: "Fixed", replied: "Reply" } as Record<string, string>;
 
@@ -59,6 +62,13 @@ export default function ReportPage() {
 	if (!page) return error ? <PageError message={error} /> : <PageLoading label="Loading…" />;
 
 	const r = page.report;
+	// The report's journey in three steps, in the same words as its status.
+	const steps = [
+		{ label: STATUS.new, note: day(r.created_at) },
+		{ label: r.status === "in_progress" ? STATUS.in_progress : STATUS.seen, note: day(r.seen_at) },
+		{ label: STATUS.fixed, note: day(r.fixed_at) },
+	];
+	const current = r.status === "fixed" ? 2 : r.status === "new" ? 0 : 1;
 	return (
 		<div className="min-h-dvh bg-paper">
 			<AppHeader>
@@ -74,8 +84,10 @@ export default function ReportPage() {
 					{r.area ?? "Area not placed"}
 					{r.lga ? `, ${r.lga}` : ""} · <span className="capitalize">{r.category}</span>
 				</p>
-				<div className="mt-4 flex flex-wrap items-center gap-2">
-					<Pill tone={r.status === "fixed" ? "accent" : "ink"}>{STATUS[r.status]}</Pill>
+				<Card className="mt-5 px-4 pt-4 pb-3.5">
+					<Steps steps={steps} current={current} />
+				</Card>
+				<div className="mt-3 flex flex-wrap items-center gap-2">
 					<Pill>
 						{r.report_count} {r.report_count === 1 ? "report" : "reports"}
 					</Pill>

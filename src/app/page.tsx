@@ -6,7 +6,7 @@ import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { shrinkPhoto } from "@/lib/photo";
 import { ManageLink } from "@/components/manage-link";
-import { AppHeader, Card, HeaderLink, SampleTag } from "@/components/ui";
+import { AppHeader, Card, HeaderLink, SampleTag, SectionLabel } from "@/components/ui";
 
 const SUGGESTIONS = [
 	"There's a big pothole on Tanke road",
@@ -273,10 +273,12 @@ function Dot({ delay }: { delay: string }) {
 function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
 	return (
 		<section>
-			<h1 className="text-2xl font-bold tracking-tight text-ink">KwaraOne</h1>
-			<p className="mt-1 text-base leading-normal text-ink-2">Ask me anything about getting things done in Kwara</p>
+			<h1 className="mt-2 text-3xl leading-[1.15] font-bold tracking-tight text-balance text-ink">Ask me anything about getting things done in Kwara</h1>
 
-			<Card className="mt-5 divide-y divide-line overflow-hidden">
+			<div className="mt-8">
+				<SectionLabel>Try asking</SectionLabel>
+			</div>
+			<Card className="mt-2 divide-y divide-line overflow-hidden">
 				{SUGGESTIONS.map((s) => (
 					<button
 						key={s}
@@ -293,41 +295,54 @@ function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disable
 				))}
 			</Card>
 
-			<Card className="mt-8 divide-y divide-line overflow-hidden">
-				{GROUPS.map((group) => {
-					const jobs = JOBS.filter((j) => j.group === group.id);
-					const live = jobs.filter(isLive);
-					const soon = jobs.filter((j) => !isLive(j));
-					return (
-						<div key={group.id} className="px-4 pt-3.5 pb-2">
-							<p className="text-base font-semibold text-ink">{group.title}</p>
-							{live.length > 0 && (
-								<ul className="mt-1.5 space-y-1 text-base text-ink">
-									{live.map((j) => (
-										<li key={j.id} className="flex items-baseline gap-2.5">
-											<span aria-hidden className="h-2 w-2 shrink-0 -translate-y-px rounded-full bg-accent" />
-											{j.title}
-										</li>
-									))}
-								</ul>
-							)}
-							{soon.length > 0 && (
-								<details className="group mt-0.5">
-									<summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-ink-3 select-none [&::-webkit-details-marker]:hidden">
-										<span className="group-open:hidden">Coming soon ({soon.length}) ▸</span>
-										<span className="hidden group-open:inline">Coming soon ({soon.length}) ▾</span>
-									</summary>
-									<ul className="mb-2 space-y-1 text-sm text-ink-2">
-										{soon.map((j) => (
-											<li key={j.id}>{j.title}</li>
+			<details className="group/all mt-6">
+				<summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 rounded-control bg-sunken px-4 py-3 text-base font-semibold text-ink select-none active:bg-line [&::-webkit-details-marker]:hidden">
+					<span className="flex flex-1 flex-col">
+						See everything KwaraOne can do
+						<span className="text-sm font-normal text-ink-3">
+							{LIVE_COUNT} live · {JOBS.length - LIVE_COUNT} soon
+						</span>
+					</span>
+					<svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-ink-3 transition-transform group-open/all:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+						<path d="M6 9l6 6 6-6" />
+					</svg>
+				</summary>
+				<Card className="mt-3 divide-y divide-line overflow-hidden">
+					{GROUPS.map((group) => {
+						const jobs = JOBS.filter((j) => j.group === group.id);
+						const live = jobs.filter(isLive);
+						const soon = jobs.filter((j) => !isLive(j));
+						return (
+							<div key={group.id} className="px-4 pt-3.5 pb-2">
+								<p className="text-base font-semibold text-ink">{group.title}</p>
+								{live.length > 0 && (
+									<ul className="mt-1.5 space-y-1 text-base text-ink">
+										{live.map((j) => (
+											<li key={j.id} className="flex items-baseline gap-2.5">
+												<span aria-hidden className="h-2 w-2 shrink-0 -translate-y-px rounded-full bg-accent" />
+												{j.title}
+											</li>
 										))}
 									</ul>
-								</details>
-							)}
-						</div>
-					);
-				})}
-			</Card>
+								)}
+								{soon.length > 0 && (
+									<details className="group mt-0.5">
+										<summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-ink-3 select-none [&::-webkit-details-marker]:hidden">
+											<span className="group-open:hidden">Coming soon ({soon.length}) ▸</span>
+											<span className="hidden group-open:inline">Coming soon ({soon.length}) ▾</span>
+										</summary>
+										<ul className="mb-2 space-y-1 text-sm text-ink-2">
+											{soon.map((j) => (
+												<li key={j.id}>{j.title}</li>
+											))}
+										</ul>
+									</details>
+								)}
+							</div>
+						);
+					})}
+				</Card>
+			</details>
 			<p className="mt-3 flex gap-5 text-base">
 				<Link href="/demand" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">
 					What people ask for
