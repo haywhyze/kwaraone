@@ -208,22 +208,23 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "buysell",
-		shape: "soon",
+		shape: "post",
 		plannedShape: "post",
 		group: "money",
 		planned: "stretch",
 		title: "Buy and sell",
 		description: "List an item for sale or find something to buy locally.",
 		examples: [
-			"I want to sell my used fridge",
-			"Who dey sell second-hand phone for Ilorin?",
-			"Looking for a cheap generator around Tanke",
+			"I wan sell my fridge for Tanke",
+			"Who dey sell used phone?",
+			"Looking for a cheap generator around Ipata",
 		],
 		fields: [
 			{ key: "item", label: "Item", required: true },
+			{ key: "condition", label: "Condition", required: false },
 			{ key: "area", label: "Area", required: true },
 			{ key: "price", label: "Price", required: false },
-			{ key: "contact", label: "Phone number", required: false },
+			{ key: "contact_name", label: "Contact name", required: true },
 		],
 	},
 	{

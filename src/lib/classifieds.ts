@@ -6,7 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 // Post-and-find jobs built on the harvest pattern (Job 4): a listing is a row in listings with a
 // map pin from its area; a phone number goes to listing_private only if the person typed it, and is
 // returned only to someone searching that job. Posting needs a one-line confirmation first.
-// Each job is a config below: the job board ('jobs'). Buy and sell and rent add their own.
+// Each job is a config below: the job board ('jobs') and buy and sell ('buysell').
 
 export type ClassifiedResult = { data: Record<string, unknown>; usedSample: boolean };
 export type ClassifiedContext = { residentSession: string; userText: string };
@@ -86,7 +86,43 @@ const JOBS: Config = {
 	resultHint: "For each: job, employer, area, pay if given, how to apply, and phone only if given. End with the say line word for word; don't add your own warning.",
 };
 
-const CONFIGS: Record<string, Config> = { jobs: JOBS };
+// ---- Buy and sell ----
+
+const BUYSELL: Config = {
+	job: "buysell",
+	noun: "item",
+	nouns: "items",
+	poster: "seller",
+	posters: "sellers",
+	fields: [
+		{ key: "item", label: "Item", required: true, ask: "what they're selling" },
+		{ key: "condition", label: "Condition", required: false, ask: "new or used" },
+		{ key: "area", label: "Area", required: true, ask: "where it is" },
+		{ key: "price", label: "Price", required: false, ask: "the price" },
+		{ key: "contact_name", label: "Contact name", required: true, ask: "a name buyers can ask for" },
+	],
+	titleKey: "item",
+	priceKey: "price",
+	nearKm: 15,
+	synonyms: {
+		phone: ["phone", "handset", "smartphone", "android", "iphone", "tecno", "infinix", "itel", "samsung", "galaxy", "nokia"],
+		fridge: ["fridge", "refrigerator", "freezer", "deep freezer"],
+		generator: ["generator", "gen", "genset"],
+		tv: ["tv", "television", "telly", "led tv", "flat screen"],
+		laptop: ["laptop", "computer", "notebook", "pc"],
+		cooker: ["gas cooker", "cooker", "gas cylinder", "stove", "burner", "burners"],
+		fan: ["standing fan", "ceiling fan", "fan"],
+		sofa: ["sofa", "couch", "settee", "chair", "chairs"],
+		motorcycle: ["motorcycle", "motorbike", "okada", "bajaj", "bike"],
+		mattress: ["mattress", "foam", "bed"],
+	},
+	generic: ["sell", "selling", "seller", "sellers", "buy", "buying", "buyer", "sale", "sales", "used", "new", "fairly", "second", "hand", "secondhand", "tokunbo", "cheap", "brand", "item", "items", "thing", "things", "price", "how", "much"],
+	describe: (f, area) => `${f.item}${f.condition ? ` (${f.condition})` : ""} in ${area}, ${f.price ? f.price : "price not given"}, contact ${f.contact_name}`,
+	searchWarning: "KwaraOne doesn't handle payment or delivery: meet in a public place and see the item before you pay.",
+	resultHint: "For each: item, condition, area, price if given, contact name, and phone only if given. End with the say line word for word; don't add your own warning.",
+};
+
+const CONFIGS: Record<string, Config> = { jobs: JOBS, buysell: BUYSELL };
 
 export function isClassified(job: string): boolean {
 	return job in CONFIGS;

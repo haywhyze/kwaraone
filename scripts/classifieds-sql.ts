@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 /** Which CSV column is the title, which holds a naira amount, and the unit for that amount. */
 const JOBS: Record<string, { title: string; price?: string; unit?: string }> = {
 	jobs: { title: "title", price: "pay" },
+	buysell: { title: "item", price: "price" },
 };
 const META = new Set(["area", "observed_on", "source", "is_sample"]);
 
