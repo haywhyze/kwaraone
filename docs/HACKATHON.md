@@ -2,9 +2,9 @@
 
 **Saturday 19 December 2026 · All times WAT · Submission closes at 13:20.**
 
-[Replay the live Tanke demo](https://app.kwaraone.workers.dev/r/KW-8913/present) · [Two-minute run](REPORT_DEMO.md) · [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
+[Replay the live Tanke demo](https://app.kwaraone.workers.dev/r/KW-8913/present) · [Two-minute run](REPORT_DEMO.md) · [AI engineering story](AI_ENGINEERING.md) · [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
 
-**Next work:** Rehearse the Yoruba report on a physical phone and prepare the AI-assisted build story. Protect time for the publication audit and submission even if voice needs more tuning.
+**Next work:** Rehearse the Yoruba report on a physical phone and practise the [20-second engineering answer](REPORT_DEMO.md#if-judges-ask-how-i-checked-the-coding-agents). Protect time for the publication audit and submission even if voice needs more tuning.
 
 ## Priorities
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 1 | Yoruba and voice interaction | Impact, innovation, accessibility | Verified live | Rehearse the report and a mixed-language request on a physical phone. |
 | 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Verified live | Rehearse with the signed-in officer phone and the projected QR code. |
-| 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | Evidence recorded | Prepare a short explanation of one decision, one failed test and its verified correction. |
+| 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | [Documented](AI_ENGINEERING.md) | Rehearse the yam example in the builder’s own words. |
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | Pushed to main | Reconcile claims with the final demo and check GitHub rendering. |
 | 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
 | 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
@@ -38,6 +38,8 @@
 
 ### 3 · AI-assisted engineering
 
+- [x] Link the [engineering story](AI_ENGINEERING.md) from the README. Show the two-phone check, the yam listing error and the voice decision with linked commits and tests.
+- [x] Replay the same five harvest tests on both revisions. One passed before the fix and all five passed after it. Add an engineering line to the [two-minute demo](REPORT_DEMO.md) and a separate Q&A answer.
 - [x] [Build log](../BUILD_LOG.md) records instructions, test phrases, corrections and live checks. [Harvest regression tests](../scripts/harvest-label-test.ts) cover the incorrect farmer attribution found during live testing.
 - [ ] Rehearse the example in the builder's own words. Explain how different sample dates produced a false claim, how the failure was reproduced, and why sample status now controls attribution.
 

@@ -8,6 +8,8 @@ KwaraOne lets residents describe the problem in English, Nigerian Pidgin or Yor�
 
 Kwara AI Summit 2.0 · Individual hackathon prototype · December 2026
 
+**[How I built and tested KwaraOne with AI agents](docs/AI_ENGINEERING.md)** · [Replay a disputed repair](https://app.kwaraone.workers.dev/r/KW-8913/present) · [Reproduce a bug](docs/AI_ENGINEERING.md#the-yam-test)
+
 ## Try it without signing in
 
 | Ask in chat | What to look for |
@@ -32,14 +34,15 @@ The same chat handles local journeys, market prices, service providers and publi
 
 ## How I built and tested it with AI agents
 
-I used Claude Code and OpenAI Codex to implement small tasks, review failures and rerun checks. I specified the behaviour in everyday phrases and checked the results on phones as well as in code. The [build log](BUILD_LOG.md) records the tasks, agents, test phrases and fixes.
+My end-to-end check needed two phones. I filed a report on one, left the other untouched and waited for KwaraOne to chase the officer. Then I marked it fixed and checked that the resident saw the reply.
 
-| Decision | Evidence |
-| --- | --- |
-| Test the entire report loop across two phones. | I confirmed a report appeared in the officer queue, a reminder arrived and marking it fixed updated the resident's screen. See the 18 December two-phone check in the build log. |
-| Keep source labels under program control. | A yam search incorrectly suggested some sample listings came from real farmers because their dates differed. Codex reproduced it, grouped records by sample status and verified the fix on the live site. [Regression tests](scripts/harvest-label-test.ts) |
-| Let an officer describe the actual work. | A fixed sequence of stages could not represent every repair. Officers can now publish successive, editable updates. [Progress tests](scripts/report-progress-test.ts) and [database checks](supabase/tests/report_lifecycle_test.sql) cover the lifecycle. |
-| Test voice separately before enabling it. | I compared local recordings and rated generated voices blind. In one test a model heard a request for medicine as a request for a gown. That is why the experimental [Yoruba voice flow](#yoruba-voice) lets the resident edit every transcript before sending it. |
+The [engineering story](docs/AI_ENGINEERING.md) traces the work I gave Claude Code and OpenAI Codex, the failures I checked and the decisions I made.
+
+- **[The silent officer](docs/AI_ENGINEERING.md#the-silent-officer)** — A failed reminder, a two-phone check and a resident who challenged a repair.
+- **[The yam test](docs/AI_ENGINEERING.md#the-yam-test)** — Two sample dates led to a false claim about farmers. Run the same five tests before and after the fix.
+- **[When the best model heard a gown](docs/AI_ENGINEERING.md#when-the-best-model-heard-a-gown)** — A medicine request changed how residents review voice notes.
+
+The [build log](BUILD_LOG.md) records the briefs, test phrases and results as they happened.
 
 ## Tools, APIs and data
 
