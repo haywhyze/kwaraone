@@ -126,9 +126,10 @@ function ProviderConsole() {
 					<Logo />
 				</Link>
 				<div className="min-w-0 flex-1">
-					<p className="truncate text-sm font-semibold text-neutral-900">
-						{provider.name}
-						{provider.is_sample && <SampleTag />}
+					{/* The name gives way first, so the sample tag is never cut off on a narrow phone. */}
+					<p className="flex items-center gap-1 text-sm font-semibold text-neutral-900">
+						<span className="truncate">{provider.name}</span>
+						{provider.is_sample && <span className="shrink-0"><SampleTag /></span>}
 					</p>
 					<p className="truncate text-xs text-neutral-500">
 						{app.title} · console
