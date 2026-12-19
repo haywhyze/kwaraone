@@ -143,8 +143,14 @@ export function routeRequest(history: Turn[]): FareInput | null {
 	const query = last.content;
 	if (isYorubaRoute(query)) return { query, yoruba: true };
 	const ends = splitRoute(departure(query, new Date()).text);
-	// The agent resolves more complex intent. Only shortcut plain "X to Y"
-	// here so we don't claim reports that mention two places.
+	// A junction code is an exact pin reference. Handle common travel
+	// phrases locally, including unknown codes, without claiming reports
+	// that happen to mention two junctions.
+	if (ends?.some(end => /^J\d+$/i.test(end)) && ends.every(end => /^J\d+$/i.test(end) || stopName(end))) {
+		const words = normalise(query).replace(/^(abeg|please) /, "");
+		if (/^(?:j\d+ |how (?:do i get to|i (?:fit )?go reach|much)|from |(?:shared |private |charter (?:a )?)?(?:cab|taxi|keke|okada|bike|walk|trek) )/.test(words)) return { query };
+	}
+	// Otherwise shortcut plain "X to Y" and leave more complex intent to the agent.
 	if (ends && ends.every(stopName) && normalise(query).startsWith(normalise(ends[0]) + " to ")) return { query };
 	const prompt = history.at(-2);
 	const original = history.at(-3);

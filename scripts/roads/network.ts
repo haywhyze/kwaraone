@@ -1,6 +1,7 @@
 // Offline only. The Worker reads the compiled legs, never the full road graph.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { pop, push, type Entry } from "../../src/lib/road-queue.ts";
 
 type Tags = Record<string, string>;
 type Extract = {
@@ -91,46 +92,26 @@ export function speed(from: Vertex, edge: Edge, mode: Mode) {
 	return Math.min(limit, speeds[kind] ?? 0, rough ? 10 : mode === "keke" ? 22 : mode === "okada" ? 30 : 45);
 }
 
-type Entry = { node: Vertex; seconds: number };
-function push(heap: Entry[], item: Entry) {
-	let i = heap.length;
-	while (i > 0) {
-		const parent = (i - 1) >> 1;
-		if (heap[parent]!.seconds <= item.seconds) break;
-		heap[i] = heap[parent]!;
-		i = parent;
-	}
-	heap[i] = item;
-}
-function pop(heap: Entry[]) {
-	const first = heap[0]!;
-	const last = heap.pop()!;
-	if (heap.length) {
-		let i = 0;
-		while (2 * i + 1 < heap.length) {
-			let child = 2 * i + 1;
-			if (heap[child + 1] && heap[child + 1]!.seconds < heap[child]!.seconds) child++;
-			if (heap[child]!.seconds >= last.seconds) break;
-			heap[i] = heap[child]!;
-			i = child;
-		}
-		heap[i] = last;
-	}
-	return first;
-}
-
 // One Dijkstra search serves all destinations from this hub. Multiple origins
 // give the nearest connected boarding point by walking time in a single pass.
-export function search(origin: Vertex | Vertex[], mode: Mode, targets: Set<Vertex>, maxSeconds = Infinity) {
+export function search(origin: Vertex | Vertex[], mode: Mode, targets: Set<Vertex>, maxSeconds = Infinity, firstStopsOnly = false) {
 	const origins = Array.isArray(origin) ? origin : [origin];
-	const heap: Entry[] = origins.map(node => ({ node, seconds: 0 }));
+	const heap: Entry<Vertex>[] = origins.map(node => ({ node, cost: 0 }));
 	const best = new Map<Vertex, number>(origins.map(node => [node, 0]));
 	const before = new Map<Vertex, Vertex>();
 	const pending = new Set(targets);
-	while (heap.length && pending.size) {
-		const { node, seconds } = pop(heap);
+	// For the junction graph, keep only shortest paths that reach their
+	// first stop. Paths beyond stops still compete on cost, but do not
+	// need to be stored. They can be composed from shorter links.
+	const active = firstStopsOnly ? new Set(origins) : null;
+	const reached = new Set<Vertex>();
+	while (heap.length && pending.size && (!active || active.size)) {
+		const { node, cost: seconds } = pop(heap);
 		if (seconds !== best.get(node)) continue;
 		pending.delete(node);
+		const direct = active?.delete(node);
+		const isStop = node !== origin && targets.has(node);
+		if (direct && isStop) reached.add(node);
 		for (const e of node.edges) {
 			const kph = speed(node, e, mode);
 			if (!kph) continue;
@@ -138,11 +119,15 @@ export function search(origin: Vertex | Vertex[], mode: Mode, targets: Set<Verte
 			if (cost > maxSeconds || cost >= (best.get(e.to) ?? Infinity)) continue;
 			best.set(e.to, cost);
 			before.set(e.to, node);
-			push(heap, { node: e.to, seconds: cost });
+			if (active) {
+				if (direct && !isStop) active.add(e.to);
+				else active.delete(e.to);
+			}
+			push(heap, { node: e.to, cost });
 		}
 	}
 	return (end: Vertex) => {
-		if (!before.has(end)) return null;
+		if (!before.has(end) || (active && !reached.has(end))) return null;
 		const path = [end];
 		let metres = 0;
 		for (let v = end; before.has(v);) {

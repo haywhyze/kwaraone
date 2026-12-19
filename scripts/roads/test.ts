@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkJunctions } from "./junctions-test.ts";
 import { readFileSync } from "node:fs";
 import { readNetwork, restrictedRoad, speed, continuesOnMainRoad, type Vertex } from "./network.ts";
 import { junctionIds, roadIndex, roadVersion, stopAliases, accessWalks, continuations } from "../../src/lib/roads.generated.ts";
@@ -171,3 +172,4 @@ assert.equal(mapLegs(roadVersion + "-" + key("Ilorin Train Station|Challenge|wal
 assert(!speed(v, segment({ taxi: "no" }), "cab"));
 assert(!speed(v, segment({ motorcar: "no" }), "cab"));
 console.log("PASS Pipeline transfer, cab access and sample map pricing");
+checkJunctions(nodes);
