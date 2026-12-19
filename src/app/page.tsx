@@ -24,7 +24,9 @@ export default function Home() {
 	const [input, setInput] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [slow, setSlow] = useState(false);
-	const endRef = useRef<HTMLDivElement>(null);
+	const chatRef = useRef<HTMLDivElement>(null);
+	const threadRef = useRef<HTMLElement>(null);
+	const conversationRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLTextAreaElement>(null);
 	const welcome = messages.length === 0;
 	const [attaching, setAttaching] = useState(false);
@@ -50,10 +52,62 @@ export default function Home() {
 		return () => clearTimeout(t);
 	}, [busy]);
 
-	// Follow the conversation down; the welcome screen stays at the top.
+	// The keyboard can resize or pan the visible viewport without changing 100dvh.
+	// Only the active chat fills it. Leave the welcome page and pinch zoom alone.
 	useEffect(() => {
-		if (messages.length > 0) endRef.current?.scrollIntoView({ block: "end" });
-	}, [messages]);
+		const chat = chatRef.current;
+		const viewport = window.visualViewport;
+		if (welcome || !chat || !viewport) return;
+
+		const fit = () => {
+			const zoomed = Math.abs(viewport.scale - 1) > 0.01;
+			chat.style.top = zoomed ? "" : `${viewport.offsetTop}px`;
+			chat.style.height = zoomed ? "" : `${viewport.height}px`;
+		};
+
+		fit();
+		viewport.addEventListener("resize", fit);
+		viewport.addEventListener("scroll", fit);
+		window.addEventListener("pageshow", fit);
+		return () => {
+			viewport.removeEventListener("resize", fit);
+			viewport.removeEventListener("scroll", fit);
+			window.removeEventListener("pageshow", fit);
+			chat.style.top = "";
+			chat.style.height = "";
+		};
+	}, [welcome]);
+
+	// Keep the last line in view as replies stream, the composer grows or the
+	// keyboard opens. Only scroll the thread, and respect people reading further up.
+	useEffect(() => {
+		const thread = threadRef.current;
+		const conversation = conversationRef.current;
+		if (!thread || !conversation) return;
+
+		let follow = true;
+		let bottom = 0;
+		const onScroll = () => {
+			// Rotation can change the scroll position before ResizeObserver fires.
+			// Only a scroll within the same range means the reader moved.
+			if (bottom === thread.scrollHeight - thread.clientHeight) {
+				follow = bottom - thread.scrollTop <= 24;
+			}
+		};
+		const keepEndVisible = () => {
+			bottom = thread.scrollHeight - thread.clientHeight;
+			if (follow) thread.scrollTop = bottom;
+		};
+		keepEndVisible();
+		thread.addEventListener("scroll", onScroll);
+		const observer = new ResizeObserver(keepEndVisible);
+		observer.observe(thread);
+		observer.observe(conversation);
+		return () => {
+			observer.disconnect();
+			thread.removeEventListener("scroll", onScroll);
+		};
+	}, [messages.length]);
 
 	function updateLast(change: (m: Message) => Message) {
 		setMessages((prev) => [...prev.slice(0, -1), change(prev[prev.length - 1]!)]);
@@ -159,7 +213,7 @@ export default function Home() {
 	}
 
 	return (
-		<div className={welcome ? "min-h-dvh bg-paper" : "flex h-dvh flex-col overflow-hidden bg-paper"}>
+		<div ref={chatRef} className={welcome ? "min-h-dvh bg-paper" : "fixed inset-x-0 top-0 flex h-dvh flex-col overflow-clip bg-paper"}>
 			<AppHeader subtitle={<span className="text-xs whitespace-nowrap text-ink-3">{yoruba ? "Yorùbá" : "English or Pidgin"}</span>}>
 				<HeaderLink href="/map">
 					<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -177,10 +231,10 @@ export default function Home() {
 				<ManageLink />
 			</AppHeader>
 
-			<main aria-label="KwaraOne chat" className={welcome ? "mx-auto max-w-6xl px-3 pt-4 sm:px-8 sm:pt-8" : "min-h-0 flex-1 overflow-y-auto"}>
+			<main ref={threadRef} aria-label="KwaraOne chat" className={welcome ? "mx-auto max-w-6xl px-3 pt-4 sm:px-8 sm:pt-8" : "min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
 				{welcome && <Invitation />}
 				{!welcome && (
-					<div className="mx-auto max-w-2xl px-4 py-5">
+					<div ref={conversationRef} className="mx-auto max-w-2xl px-4 py-5">
 						<FollowedReports />
 						<ol className="flex flex-col gap-4" aria-live="polite">
 							{messages.map((m, i) => {
@@ -254,7 +308,6 @@ export default function Home() {
 								);
 							})}
 						</ol>
-						<div ref={endRef} />
 					</div>
 				)}
 			</main>
@@ -264,7 +317,7 @@ export default function Home() {
 				className={
 					welcome
 						? "relative mx-auto -mt-8 w-[calc(100%-3rem)] max-w-3xl sm:w-[calc(100%-6rem)] rounded-bubble bg-surface p-2 shadow-float sm:p-3"
-						: "max-h-[65dvh] shrink-0 overflow-auto border-t border-line bg-surface px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-4 sm:pb-4"
+						: "max-h-[65%] shrink-0 overflow-auto overscroll-contain border-t border-line bg-surface px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-4 sm:pb-4"
 				}
 				onSubmit={(e) => {
 					e.preventDefault();
