@@ -235,12 +235,18 @@ export async function listRequestsForResident(residentSession: string): Promise<
 	});
 }
 
-/** The public view of a request for /req/[code]: anyone with the code can follow it. */
-export async function getRequestPage(code: string) {
+/** Scope the nested timeline too. A provider can also book as a resident on the same phone. */
+export async function getRequestPage(code: string, resident: string | null, provider: string | null) {
+	const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+	const owners = [];
+	if (resident && uuid.test(resident)) owners.push(`resident_session.eq.${resident}`);
+	if (provider && uuid.test(provider)) owners.push(`provider_id.eq.${provider}`);
+	if (!owners.length) return null;
 	const { data, error } = await db()
 		.from("requests")
 		.select(`${REQUEST_COLUMNS}, providers(name, area, contact_label, is_sample), offerings(title), request_events(created_at, actor, kind, text, data)`)
 		.eq("code", code.toUpperCase())
+		.or(owners.join(","))
 		.order("created_at", { referencedTable: "request_events", ascending: true })
 		.maybeSingle();
 	if (error) throw error;

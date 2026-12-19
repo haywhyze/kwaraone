@@ -33,6 +33,10 @@ const AGREED = new Set(["accepted", "in_progress", "done", "reviewed"]);
 
 export default function RequestPage() {
 	const { code } = useParams<{ code: string }>();
+	return <RequestDetails key={code} code={code} />;
+}
+
+function RequestDetails({ code }: { code: string }) {
 	const [page, setPage] = useState<Page | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
@@ -41,6 +45,7 @@ export default function RequestPage() {
 		if (!res) return;
 		const body = (await res.json().catch(() => null)) as (Page & { error?: string }) | null;
 		if (!res.ok || !body) {
+			setPage(null);
 			setError(body?.error ?? "Couldn't load this request.");
 			return;
 		}

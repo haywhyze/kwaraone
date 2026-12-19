@@ -14,7 +14,7 @@
 | 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Verified live | Rehearse with the signed-in officer phone and the projected QR code. |
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | [Documented](AI_ENGINEERING.md) | Rehearse the yam example in the builder’s own words. |
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | [Ready for judges](../README.md) | Recheck public access after the repository audit. |
-| 5 | Audit repository and demo data before making it public | Eligibility | Audited · publication on hold | Resolve history and demo privacy findings before changing visibility. |
+| 5 | Audit repository and demo data before making it public | Eligibility | Cleanup prepared · publication on hold | Use the [release checklist](PUBLICATION.md) after merge. Keep development history private. |
 | 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
 | 7 | Prepare five finalist slides and rehearse | Presentation | Pending | Build the deck around one report and time the presentation. |
 | 8 | Submit early and verify the saved submission | Eligibility | Draft ready | Verify both public links signed out, save in the participant portal and reopen to confirm. |
@@ -53,7 +53,8 @@
 
 - [x] Check all publishable commits, file history, screenshots, media, fixtures, contact fields and logs for secrets or personal data. Inspect demo responses, public uploads and map pins. Use fictional resident and provider data.
 - [x] Review all seven linked uploads, distinguish public area pins from precise residential coordinates and check the featured Tanke replay with a signed-out browser.
-- [ ] Retire or isolate test bookings, remove identifying metadata from the release history and reconcile test rows with sample labels. Preserve the complete Tanke replay, including its actual reminder.
+- [x] Prepare an isolated export, require booking ownership and protect the Tanke reminder in demo resets.
+- [ ] Deploy booking protection, review and label the matched fixtures, then confirm the Tanke replay and the clean release copy again.
 - [ ] Resolve findings before publishing. Verify repository and demo access in a clean signed-out browser. Keep officer credentials and the personal participant URL private.
 
 **Before changing visibility**

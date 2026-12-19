@@ -54,14 +54,16 @@ if (process.argv.includes("--history")) {
 	check("Commits with a non-masked author or committer address", metadata.filter(row => row.split("\0").some(email => !masked.test(email))).length);
 	const paths = git("log", "--format=", "--name-only", "-z", "--full-history", "-m", ...refs).split("\0");
 	check("Local-only paths in history", new Set(paths.filter(isPrivate)).size);
-	const logVersions = new Set(git("rev-list", "--objects", ...refs, "--", "BUILD_LOG.md").split("\n")
-		.filter(line => line.endsWith(" BUILD_LOG.md")).map(line => line.split(" ")[0]));
+	check("Commit messages with publication flags", git("log", "--format=%B%x00", ...refs).split("\0").filter(reviewText).length);
+	check("Booking screenshots in history", new Set(paths.filter(path => /^docs\/screenshots\/design-pass\/(before|after)-request\.png$/.test(path))).size);
+	const docVersions = new Set(git("rev-list", "--objects", ...refs, "--", "*.md").split("\n")
+		.filter(line => line.endsWith(".md")).map(line => line.split(" ")[0]));
 	let risky = 0;
-	for (const hash of logVersions) {
+	for (const hash of docVersions) {
 		const text = git("cat-file", "blob", hash);
 		if (reviewText(text)) risky++;
 	}
-	check("Build log versions containing publication flags", risky);
+	check("Markdown versions containing publication flags", risky);
 }
 console.log("Also check secret scanner results, images, public demo records and GitHub activity.");
 if (issues) process.exitCode = 1;

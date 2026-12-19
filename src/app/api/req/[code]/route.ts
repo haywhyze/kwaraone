@@ -1,12 +1,16 @@
 import { getRequestPage } from "@/lib/miniapp/server";
+import { getProviderId, getResidentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-/** A request and its timeline for /req/[code]. Anyone with the code can follow it; no private fields. */
+const headers = { "Cache-Control": "private, no-store" };
+
+/** Bookings can include names and clinic details. A short reference is only a lookup key. */
 export async function GET(_request: Request, { params }: { params: Promise<{ code: string }> }) {
 	const code = (await params).code;
-	if (!/^RQ-\d{4,6}$/i.test(code)) return Response.json({ error: "Not a request code." }, { status: 400 });
-	const page = await getRequestPage(code);
-	if (!page) return Response.json({ error: "No request with that code." }, { status: 404 });
-	return Response.json(page, { headers: { "Cache-Control": "no-store" } });
+	if (!/^RQ-\d{4,6}$/i.test(code)) return Response.json({ error: "Not a request code." }, { status: 400, headers });
+	const [resident, provider] = await Promise.all([getResidentSession(), getProviderId()]);
+	const page = await getRequestPage(code, resident, provider);
+	if (!page) return Response.json({ error: "Open this request in the browser you used to book or sign in as its provider." }, { status: 404, headers });
+	return Response.json(page, { headers });
 }

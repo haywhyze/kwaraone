@@ -153,6 +153,8 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 // fields may leave the server, even if more columns are added to report_events.
 export function publicTimeline(rows: ReportEvent[]) {
 	return rows.map(({ id, actor, kind, text, created_at, media_url, stage_label }) => ({
-		id, actor, kind, text, created_at, media_url, stage_label: stage_label ?? null,
+		id, actor, kind, created_at, media_url, stage_label: stage_label ?? null,
+		// Keep the handoff in the timeline without publishing a private chat reply.
+		text: kind === "replied" ? null : text,
 	})).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
 }
