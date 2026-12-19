@@ -237,7 +237,7 @@ function PinsMap({ report }: { report: string | null }) {
 							}
 						>
 							{pin.count && (focused || pin.count > 1) ? (
-								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-xs !font-bold !text-white !shadow-none before:!hidden">
+								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-xs !font-bold !text-on-dark !shadow-none before:!hidden">
 									{pin.count}
 								</Tooltip>
 							) : null}

@@ -78,15 +78,93 @@
 	--shadow-card: 0 0 0 1px #08282a0d, 0 4px 16px -8px #08282a20;
 	--shadow-float: 0 1px 2px oklch(0.23 0.012 155 / 0.1), 0 8px 24px -8px oklch(0.23 0.012 155 / 0.22);
 
-	/* Screens not yet restyled use Tailwind's green and neutral names: point the ones they use
-	   at the tokens so every page shares one green and one background. */
+	/* Fixed in both themes: the logo tile, and text that sits on a photo or a coloured map pin. */
+	--color-brand: #08694C;
+	--color-on-dark: #ffffff;
+
+	--color-accent-line: #9CCFB7;
+	--color-sample-line: oklch(0.86 0.09 88);
+	--color-danger-line: oklch(0.86 0.06 27);
+
+	/* Screens not yet restyled use Tailwind's green, neutral, amber and red names: point the ones
+	   they use at the tokens so every page shares one palette and follows the theme. */
+	--color-green-50: var(--color-accent-soft);
+	--color-green-100: var(--color-accent-soft);
+	--color-green-300: var(--color-accent-line);
+	--color-green-500: var(--color-accent);
+	--color-green-600: var(--color-accent);
 	--color-green-700: var(--color-accent);
 	--color-green-800: var(--color-accent-strong);
-	--color-green-50: var(--color-accent-soft);
+	--color-green-900: var(--color-accent-strong);
 	--color-neutral-50: var(--color-paper);
+	--color-neutral-100: var(--color-sunken);
+	--color-neutral-200: var(--color-line);
+	--color-neutral-300: var(--color-line);
+	--color-neutral-400: var(--color-ink-3);
+	--color-neutral-500: var(--color-ink-3);
+	--color-neutral-600: var(--color-ink-2);
+	--color-neutral-700: var(--color-ink-2);
+	--color-neutral-800: var(--color-ink);
+	--color-neutral-900: var(--color-ink);
+	--color-amber-50: var(--color-sample);
+	--color-amber-100: var(--color-sample);
+	--color-amber-200: var(--color-sample-line);
+	--color-amber-300: var(--color-sample-line);
+	--color-amber-700: var(--color-sample-ink);
+	--color-amber-800: var(--color-sample-ink);
+	--color-amber-900: var(--color-sample-ink);
+	--color-red-50: var(--color-danger-soft);
+	--color-red-100: var(--color-danger-soft);
+	--color-red-200: var(--color-danger-line);
+	--color-red-500: var(--color-danger);
+	--color-red-700: var(--color-danger);
+	--color-red-800: var(--color-danger);
+	--color-red-900: var(--color-danger);
+}
+
+/*
+ * Dark theme. Set on <html data-theme="dark"> by the script in app/layout.tsx (saved choice, else
+ * the phone's setting). Same tokens, new values: the page is the darkest layer and surfaces get
+ * lighter as they lift. The accent turns to a light mint so it reads as text on dark surfaces;
+ * "white" becomes the surface colour, so text-white on an accent button turns dark and stays
+ * readable, and bg-white follows the surface. Use text-on-dark for text that must stay white.
+ */
+html[data-theme="dark"] {
+	color-scheme: dark;
+	--color-paper: #0B1716;
+	--color-surface: #132422;
+	--color-white: #132422;
+	--color-sunken: #1B312E;
+	--color-line: #2B4541;
+	--color-ink: #E8F0EB;
+	--color-ink-2: #BACBC4;
+	--color-ink-3: #90A49D;
+
+	--color-accent: #7DD9B0;
+	--color-accent-strong: #A5E9C9;
+	--color-accent-soft: #173A30;
+	--color-accent-line: #2F6B56;
+
+	--color-sample: oklch(0.34 0.06 80);
+	--color-sample-ink: oklch(0.89 0.09 88);
+	--color-sample-line: oklch(0.46 0.07 80);
+	--color-danger: oklch(0.8 0.11 25);
+	--color-danger-soft: oklch(0.29 0.05 25);
+	--color-danger-line: oklch(0.45 0.09 25);
+
+	--shadow-card: 0 0 0 1px #e8f0eb14;
+	--shadow-float: 0 0 0 1px #e8f0eb1f, 0 8px 24px -8px #000000b3;
 }
 
 @layer base {
+	html {
+		color-scheme: light;
+		-webkit-tap-highlight-color: transparent;
+	}
+	::selection {
+		background: var(--color-accent-soft);
+		color: var(--color-ink);
+	}
 	body {
 		background: var(--color-paper);
 		color: var(--color-ink);
@@ -143,6 +221,19 @@
 body .leaflet-container {
 	font-family: var(--font-sans);
 	background: var(--color-sunken);
+}
+body .leaflet-popup-content-wrapper,
+body .leaflet-popup-tip,
+body .leaflet-touch .leaflet-bar a {
+	background: var(--color-surface);
+}
+/* OpenStreetMap tiles are drawn light: turn them down for the dark theme, pins keep their colours. */
+html[data-theme="dark"] .leaflet-tile-pane {
+	filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.7);
+}
+html[data-theme="dark"] .leaflet-container .leaflet-control-attribution {
+	background: #132422cc;
+	color: var(--color-ink-3);
 }
 body .leaflet-popup-content-wrapper {
 	border-radius: var(--radius-control);
