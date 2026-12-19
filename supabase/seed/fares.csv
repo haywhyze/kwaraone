@@ -1,43 +1,43 @@
 from,to,mode,basis,price_min,price_max,unit,via,observed_on,source,is_sample
-Post Office,Unity,keke,shared seat,260,310,per trip,,2026-12-19,sample,true
+Post Office,Unity,keke,shared seat,300,350,per trip,,2026-12-19,sample,true
 Post Office,Taiwo,keke,shared seat,150,200,per trip,,2026-12-19,sample,true
 Post Office,Challenge,keke,shared seat,200,250,per trip,,2026-12-19,sample,true
 Unity,Challenge,keke,shared seat,150,200,per trip,,2026-12-19,sample,true
-Unity,Taiwo,keke,shared seat,240,290,per trip,,2026-12-19,sample,true
-Tanke,Fate,keke,shared seat,300,350,per trip,,2026-12-19,sample,true
-Tanke,Fate,okada,whole vehicle,400,450,per trip,,2026-12-19,sample,true
-Fate,Post Office,keke,shared seat,470,520,per trip,,2026-12-19,sample,true
-Offa Garage,Tanke,okada,whole vehicle,680,730,per trip,,2026-12-19,sample,true
+Unity,Taiwo,keke,shared seat,250,300,per trip,,2026-12-19,sample,true
+Tanke,Fate,keke,shared seat,350,400,per trip,,2026-12-19,sample,true
+Tanke,Fate,okada,whole vehicle,450,500,per trip,,2026-12-19,sample,true
+Fate,Post Office,keke,shared seat,500,600,per trip,,2026-12-19,sample,true
+Offa Garage,Tanke,okada,whole vehicle,700,800,per trip,,2026-12-19,sample,true
 Post Office,GRA,keke,shared seat,200,300,per trip,Ahmadu Bello Way,2026-12-18,sample,true
-Post Office,GRA,cab,shared seat,330,380,per trip,Ahmadu Bello Way,2026-12-19,sample,true
-Tanke,Post Office,keke,shared seat,520,570,per trip,,2026-12-19,sample,true
-Tanke,Unity,keke,shared seat,530,580,per trip,,2026-12-19,sample,true
-Fate,Unity,keke,shared seat,550,600,per trip,,2026-12-19,sample,true
-Challenge,Offa Garage,keke,shared seat,510,560,per trip,,2026-12-19,sample,true
-Challenge,Taiwo,keke,shared seat,210,260,per trip,,2026-12-19,sample,true
-Taiwo,Oja Oba,keke,shared seat,290,340,per trip,,2026-12-19,sample,true
-Post Office,Oja Oba,keke,shared seat,340,390,per trip,,2026-12-19,sample,true
-Post Office,Ipata,keke,shared seat,270,320,per trip,,2026-12-19,sample,true
-Ipata,Oja Oba,keke,shared seat,360,410,per trip,,2026-12-19,sample,true
-Post Office,Maraba,keke,shared seat,170,220,per trip,,2026-12-19,sample,true
-Maraba,Sango,keke,shared seat,320,370,per trip,,2026-12-19,sample,true
+Post Office,GRA,cab,shared seat,350,400,per trip,Ahmadu Bello Way,2026-12-19,sample,true
+Tanke,Post Office,keke,shared seat,600,700,per trip,,2026-12-19,sample,true
+Tanke,Unity,keke,shared seat,600,700,per trip,,2026-12-19,sample,true
+Fate,Unity,keke,shared seat,600,700,per trip,,2026-12-19,sample,true
+Challenge,Offa Garage,keke,shared seat,600,700,per trip,,2026-12-19,sample,true
+Challenge,Taiwo,keke,shared seat,250,300,per trip,,2026-12-19,sample,true
+Taiwo,Oja Oba,keke,shared seat,300,350,per trip,,2026-12-19,sample,true
+Post Office,Oja Oba,keke,shared seat,350,400,per trip,,2026-12-19,sample,true
+Post Office,Ipata,keke,shared seat,300,350,per trip,,2026-12-19,sample,true
+Ipata,Oja Oba,keke,shared seat,400,450,per trip,,2026-12-19,sample,true
+Post Office,Maraba,keke,shared seat,200,250,per trip,,2026-12-19,sample,true
+Maraba,Sango,keke,shared seat,350,400,per trip,,2026-12-19,sample,true
 Sango,Basin,keke,shared seat,300,350,per trip,,2026-12-19,sample,true
-Basin,Fate,keke,shared seat,230,280,per trip,,2026-12-19,sample,true
-Post Office,Sango,keke,shared seat,410,460,per trip,,2026-12-19,sample,true
-Unity,Adewole,keke,shared seat,600,650,per trip,,2026-12-19,sample,true
-Adewole,Mandate,keke,shared seat,180,230,per trip,,2026-12-19,sample,true
-Post Office,Mandate,keke,shared seat,620,670,per trip,,2026-12-19,sample,true
-Taiwo,Adeta,keke,shared seat,570,620,per trip,,2026-12-19,sample,true
-Offa Garage,Gaa Akanbi,keke,shared seat,300,350,per trip,,2026-12-19,sample,true
-Gaa Akanbi,Tanke,keke,shared seat,440,490,per trip,,2026-12-19,sample,true
-Unity,University of Ilorin Teaching Hospital,keke,shared seat,460,510,per trip,,2026-12-19,sample,true
-Tanke,University of Ilorin,cab,shared seat,690,740,per trip,,2026-12-19,sample,true
-Post Office,University of Ilorin,cab,shared seat,720,770,per trip,,2026-12-19,sample,true
+Basin,Fate,keke,shared seat,250,300,per trip,,2026-12-19,sample,true
+Post Office,Sango,keke,shared seat,450,500,per trip,,2026-12-19,sample,true
+Unity,Adewole,keke,shared seat,600,700,per trip,,2026-12-19,sample,true
+Adewole,Mandate,keke,shared seat,200,250,per trip,,2026-12-19,sample,true
+Post Office,Mandate,keke,shared seat,700,800,per trip,,2026-12-19,sample,true
+Taiwo,Adeta,keke,shared seat,600,700,per trip,,2026-12-19,sample,true
+Offa Garage,Gaa Akanbi,keke,shared seat,350,400,per trip,,2026-12-19,sample,true
+Gaa Akanbi,Tanke,keke,shared seat,450,500,per trip,,2026-12-19,sample,true
+Unity,University of Ilorin Teaching Hospital,keke,shared seat,500,600,per trip,,2026-12-19,sample,true
+Tanke,University of Ilorin,cab,shared seat,700,800,per trip,,2026-12-19,sample,true
+Post Office,University of Ilorin,cab,shared seat,800,900,per trip,,2026-12-19,sample,true
 Post Office,Challenge,cab,shared seat,200,250,per trip,,2026-12-19,sample,true
-Challenge,Offa Garage,okada,whole vehicle,680,730,per trip,,2026-12-19,sample,true
-Fate,Basin,okada,whole vehicle,220,270,per trip,,2026-12-19,sample,true
-Ipata,Oja Oba,okada,whole vehicle,510,560,per trip,,2026-12-19,sample,true
-Tanke,Ilorin International Airport,keke,whole vehicle (charter),2160,2310,per trip,,2026-12-19,sample,true
+Challenge,Offa Garage,okada,whole vehicle,700,800,per trip,,2026-12-19,sample,true
+Fate,Basin,okada,whole vehicle,250,300,per trip,,2026-12-19,sample,true
+Ipata,Oja Oba,okada,whole vehicle,600,700,per trip,,2026-12-19,sample,true
+Tanke,Ilorin International Airport,keke,whole vehicle (charter),2200,2400,per trip,,2026-12-19,sample,true
 Olunlade,Offa Garage,ride,fare as reported,200,250,per trip,,2025-12-29,Daily Trust,false
 Offa Garage,Mandate,ride,fare as reported,350,400,per trip,,2025-12-29,Daily Trust,false
 Olunlade,Post Office,ride,fare as reported,350,400,per trip,,2025-12-29,Daily Trust,false

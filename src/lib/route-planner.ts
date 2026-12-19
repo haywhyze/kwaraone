@@ -1,7 +1,7 @@
 import { findArea, findPlaceMention, normalise, type Area } from "@/lib/areas";
 import { landmarksNear, type Place } from "@/lib/places";
 import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion, stopAliases } from "@/lib/roads.generated";
-import { range, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
+import { range, sampleTotalRange, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
 import { formatDistance, mapId } from "@/lib/trip-map";
 import { belloWay, bestTrip, MAX_STEPS, metres, RESTRICTED_ROADS, transitGraph, type FareRow, type Leg, type Preference } from "@/lib/transit";
 
@@ -206,12 +206,13 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 			}
 		}
 	}
+	const total = hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
 	const reply = [
 		`${from} → ${to}`, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
 		`/map?trip=${roadVersion}-${trip.legs.map(mapId).join(".")}`,
 		...notes,
-		`Total fare ${range(trip.min, trip.max)} · ${formatDistance(trip.metres)} · ${trip.minutes} min.`,
+		`Total fare ${total} · ${formatDistance(trip.metres)} · ${trip.minutes} min.`,
 		FEEDBACK_QUESTION,
 	].filter(Boolean).join("\n");
 	// Even when all fares are published, the trip times are samples.
