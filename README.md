@@ -1,78 +1,102 @@
-# KwaraOne
+[![KwaraOne — You report it. We follow up. A tailor’s shop on a rain-soaked street in Tanke.](docs/readme/kwaraone.jpg)](https://app.kwaraone.workers.dev/)
 
-A resident in Tanke sees a pothole. They know where it is, but which office handles it? And how will they know whether anyone acted?
+**KwaraOne** helps Kwara residents report a problem, track the response and challenge a failed repair. Type in English, Nigerian Pidgin or Yorùbá, or send a Yorùbá voice note. KwaraOne follows up if the office goes quiet.
 
-KwaraOne lets residents describe the problem in English, Nigerian Pidgin or Yorùbá. They can also [speak Yorùbá](#yoruba-voice) and hear the reply. It files the report, routes it to a demo officer, follows up if nobody acknowledges it and gives the resident a link to track the outcome.
+**[Open app](https://app.kwaraone.workers.dev/)** · **[Replay demo](https://app.kwaraone.workers.dev/r/KW-8913/present)** · **[How I used AI](docs/AI_ENGINEERING.md)**
 
-**[Open KwaraOne](https://app.kwaraone.workers.dev/) · [View the report tracker](https://app.kwaraone.workers.dev/tracker) · [Explore the map](https://app.kwaraone.workers.dev/map)**
+*Kwara AI Summit 2.0 · Individual prototype · Ilorin, Nigeria*
 
-Kwara AI Summit 2.0 · Individual hackathon prototype · December 2026
+# The office says it’s fixed. Then it rains.
 
-**[How I built and tested KwaraOne with AI agents](docs/AI_ENGINEERING.md)** · [Replay a disputed repair](https://app.kwaraone.workers.dev/r/KW-8913/present) · [Reproduce a bug](docs/AI_ENGINEERING.md#the-yam-test)
+In this demo, two neighbours report a blocked drain outside a tailor’s shop in Tanke. The office clears the inlet. The next time it rains, water still pools at the door. Who gets the last word?
 
-## Try it without signing in
+**[Open KW-8913](https://app.kwaraone.workers.dev/r/KW-8913/present)** and press **Replay history**. Ten events take about 40 seconds. No account needed.
 
-| Ask in chat | What to look for |
-| --- | --- |
-| “What’s happening with KW-90001?” | A dated status and a link to a [sample power report](https://app.kwaraone.workers.dev/r/KW-90001). |
-| “How many reports for Ilorin South this week?” | Separate counts for reports filed and problems fixed, including older cases. Open the tracker to compare local governments. |
-| “Who dey sell yam tubers near Ilorin?” | Nearby results with sample listings identified and dated. |
+[![KwaraOne’s live demo showing two reports on one issue, the resident’s dispute evidence and the officer’s second repair. Open the case to replay it.](docs/readme/tanke-report.png)](https://app.kwaraone.workers.dev/r/KW-8913/present)
 
-Use fictional examples only. Reports and evidence can appear publicly. Leave out personal details, identifiable people and private documents. This is a demonstration with simulated officer queues. Office names are directory leads, and filing here does not contact a government agency.
+*Actual app screen. The case, illustrations and officer actions are simulated. KwaraOne does not contact a government agency.*
 
-## Follow one problem from start to finish
+**Short on time?** In the live view, scroll down to the earlier **Officer marked it fixed** entry. Select it, then tap **Next**. The resident reopens the case. The first repair stays on the record.
 
-[Replay the blocked drain in Tanke](https://app.kwaraone.workers.dev/r/KW-8913/present). Choose **Replay history** to see the recorded events, including an automatic reminder. This fictional case uses illustrations. On an open report, choose **Present** to let another resident scan the QR code and follow the same issue. [Two-minute walkthrough](docs/REPORT_DEMO.md)
+- **Two reports, one issue.** A neighbour joined by QR code. Tapping twice left the count at two.
+- **One automatic reminder.** The office had two minutes to respond. The next scheduled check sent a reminder 31 seconds later.
+- **Five updates to both residents.** Each saw the dispute and the second repair. The final status records the officer’s decision. The original filer can still challenge it.
 
-1. **Resident** — Try “There's a big pothole on Tanke road.” This creates a demo report or joins a matching open issue nearby. Save the returned code and open the report link.
-2. **Agent** — The model extracts a category, area and summary. A database function matches the location, selects an office, checks for duplicates and records the event. If the location is unclear, the assistant asks for a landmark.
-3. **Follow-up** — New reports still waiting after two minutes become eligible for a reminder on the next scheduled check. Repeated checks cannot create duplicate reminders for the same chase.
-4. **Officer** — In the [signed-in demo console](https://app.kwaraone.workers.dev/officer), an officer can edit a suggested progress update, write their own or mark the repair fixed with evidence. The officer decides what to publish.
-5. **Resident** — The report page updates as events arrive. If the repair failed, the person who filed it can dispute the fix from the original browser and reopen the issue.
+[Resident’s view](https://app.kwaraone.workers.dev/r/KW-8913) · [Public tracker](https://app.kwaraone.workers.dev/tracker) · [Two-phone walkthrough](docs/REPORT_DEMO.md)
 
-The same chat handles local journeys, market prices, service providers and public information. Coverage is strongest in Ilorin. The prototype mixes labelled sample records with dated public sources. Sample fares are illustrative, and published estimates can go stale. When a lookup has no answer, the assistant can log unmet demand for the [requests dashboard](https://app.kwaraone.workers.dev/demand).
+## Try three questions
 
-## How I built and tested it with AI agents
+These [chat examples](https://app.kwaraone.workers.dev/) leave the public report history untouched.
 
-My end-to-end check needed two phones. I filed a report on one, left the other untouched and waited for KwaraOne to chase the officer. Then I marked it fixed and checked that the resident saw the reply.
+**“What happened to report KW-8913?”**<br>
+Check the answer against the timeline above.
 
-The [engineering story](docs/AI_ENGINEERING.md) traces the work I gave Claude Code and OpenAI Codex, the failures I checked and the decisions I made.
+**“Who dey sell yam tubers near Ilorin?”**<br>
+Look for the sample badge and date. This question exposed a false claim about real farmers.
 
-- **[The silent officer](docs/AI_ENGINEERING.md#the-silent-officer)** — A failed reminder, a two-phone check and a resident who challenged a repair.
-- **[The yam test](docs/AI_ENGINEERING.md#the-yam-test)** — Two sample dates led to a false claim about farmers. Run the same five tests before and after the fix.
-- **[When the best model heard a gown](docs/AI_ENGINEERING.md#when-the-best-model-heard-a-gown)** — A medicine request changed how residents review voice notes.
-
-The [build log](BUILD_LOG.md) records the briefs, test phrases and results as they happened.
-
-## Tools, APIs and data
-
-- [Next.js](https://nextjs.org/), React, TypeScript and Tailwind CSS power the mobile interface. [Leaflet](https://leafletjs.com/) and React Leaflet display maps.
-- [Anthropic](https://www.anthropic.com/) Claude uses the [job registry](src/lib/jobs.ts) and [agent tools](src/lib/agent/tools.ts) through the Anthropic SDK. [OpenRouter](https://openrouter.ai/) is an optional model gateway. Separate voice experiments used Gemini, Chirp, Whisper, ElevenLabs and FFmpeg.
-- [Supabase](https://supabase.com/) provides Postgres, Realtime and media storage. The [report tools](src/lib/agent/report-tools.ts), [officer actions](src/lib/officer.ts) and [resident updates](src/lib/report-updates.ts) share a report history.
-- [Cloudflare Workers](https://workers.cloudflare.com/) hosts the app through OpenNext and Wrangler. A [scheduled Worker](workers/cron) invokes the [follow-up handler](src/app/api/followups/run/route.ts).
-- Map and road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. [Extraction notes](supabase/seed/osm/README.md) describe the Overpass imports. [Seed files](supabase/seed) record sources, including public agency guides, NBS and Daily Trust.
-- [Dependencies](package.json) and [locked versions](pnpm-lock.yaml) are included.
-
-## Run locally
-
-Use Node.js 24, pnpm and a separate Supabase project for testing.
-
-1. Run `pnpm install` and `cp .env.example .env.local`. Set the Supabase URL, anonymous key and server-only service role key, plus an Anthropic API key. See [configuration notes](AGENTS.md) for the optional proxy, officer and provider passcodes, and scheduled jobs.
-2. In a fresh Supabase SQL editor, apply the [migration files](supabase/migrations) in filename order, including **both** files starting with `20261218230000`. For the reporting demo load `areas.sql`, `places.sql`, `offices.sql` and `tracker_reports.sql` from [the seed directory](supabase/seed). For provider workflows also load [mini-app transitions](supabase/miniapps.sql) and the corresponding provider seeds.
-3. Run `pnpm dev` and open [localhost:3000](http://localhost:3000). For a local Workers preview, configure the ignored `.dev.vars` file and run `pnpm run preview`. Keep secrets out of Git. Only the Supabase URL and anonymous key belong in the browser bundle.
+**“Èló ni owó kẹ̀kẹ́ láti Tanke lọ sí Post Office?”**<br>
+Ask how much a keke ride costs. Listen for the fare and open the route on the [map](https://app.kwaraone.workers.dev/map). The screen keeps the source, date and sample label.
 
 ### Yoruba voice
 
-On the [live demo](https://app.kwaraone.workers.dev/), tap **Speak Yorùbá** and allow microphone access. Record up to 20 seconds, tap **Stop**, check names and details, then edit or discard the draft. Only **Send** passes the text to the existing chat tools. For a read-only example, try “Èló ni owó kẹ̀kẹ́ láti Tanke lọ sí Post Office?” A voice note requests automatic playback. Tap **Listen in Yorùbá** if the browser requires a tap. Select **Yorùbá** to type instead, or **Auto language** to switch back.
+Tap **Speak Yorùbá**, record up to 20 seconds and tap **Stop**. Correct a place name or discard the draft. Only **Send** passes the text to chat. If audio doesn’t start automatically, tap **Listen in Yorùbá**. You can also select **Yorùbá** and type.
 
-The [voice endpoint](src/app/api/voice/route.ts) sends audio to Gemini 3.8 Flash via OpenRouter. Gemini 3.8 Flash TTS speaks the answer. Tracking codes, links, sample labels, source details and the fare feedback prompt stay on screen. The app keeps recordings out of storage. A submitted report still follows the usual public reporting workflow. The full text, sources and dates stay on screen.
+Use fictional details for any new report. Its summary, location and evidence can appear publicly. Leave out faces, personal details and private documents.
 
-- Set a separate server-only `OPENROUTER_VOICE_API_KEY` in the ignored local environment or as a Worker secret. Without it the microphone stays hidden and typed chat still works. Use a spending cap for a public demo. The Worker limits voice requests to 12 per minute per IP at each Cloudflare location.
-- The default speaker is **Achird**, voice G in our second blind listening test. Change `GEMINI_VOICE` in `.env.local` and restart locally, or update [the Worker configuration](wrangler.jsonc) and redeploy. No UI changes are required.
+## How I built and tested it with AI agents
 
-### Verify locally
+My most useful test involved two phones. I filed a report on one, left the officer’s phone alone and waited. Would KwaraOne chase the office without another message from me?
 
-These checks run without model credits or production database writes.
+| Agent task | What testing changed |
+| --- | --- |
+| **Claude Code** built the reporting workflow and reminder. | The scheduler’s first live call failed. A service binding fixed it. I [checked both phones](docs/AI_ENGINEERING.md#the-silent-officer) through the officer’s reply. |
+| **Codex** traced the yam listing error. | Different dates fooled the label logic. Grouping by sample status took the same tests from **1/5 to 5/5**. [Reproduce both runs](docs/AI_ENGINEERING.md#the-yam-test). |
+| **Codex** compared five speech setups on my recordings. | The best setup heard a gown instead of medicine. I kept transcript review before sending and chose the speaker in [two blind listening rounds](docs/AI_ENGINEERING.md#when-the-best-model-heard-a-gown). |
+
+[Read the engineering story](docs/AI_ENGINEERING.md) · [Inspect the build log](BUILD_LOG.md) · [See the instructions I gave the agents](AGENTS.md)
+
+## What happens after Send
+
+1. **Understand the request.** Claude uses the [job registry](src/lib/jobs.ts) and [tools](src/lib/agent/tools.ts). For a report it extracts the problem, area and summary. If the location is unclear, it asks for a landmark.
+2. **Route and record.** [Postgres](supabase/migrations) matches the area and category to an office, checks for an existing issue and records the events. [The public timeline](src/lib/report-updates.ts) leaves out raw messages and browser sessions.
+3. **Follow up.** A [scheduled Cloudflare Worker](workers/cron) checks for overdue cases every minute. A dispute starts a new reminder cycle. Each cycle allows one reminder.
+4. **Keep people in control.** An officer decides which updates to publish in the [demo console](https://app.kwaraone.workers.dev/officer). Supabase Realtime signals changes. Only someone who filed the report can dispute it from their original browser.
+
+## What a pilot would test
+
+The [job registry](src/lib/jobs.ts) lists 24 enabled workflows, including fares, market prices and artisan bookings. Another 35 are marked as coming soon. Coverage is strongest in Ilorin. Sample listings and fares are illustrative. Published estimates have dates and can go stale. Missing answers can surface on the [requests dashboard](https://app.kwaraone.workers.dev/demand).
+
+For a pilot, I’d start with one office and one neighbourhood. We’d agree on a reminder interval, verify routing and test Yorùbá with more speakers. I’d measure time to first response, how often cases reopen and how many repairs residents confirm after the next rain.
+
+## Run locally
+
+<details>
+<summary><strong>Set up the reporting demo</strong> · Node.js 24, pnpm and a fresh Supabase project</summary>
+
+```bash
+pnpm install
+cp .env.example .env.local
+```
+
+1. Fill in `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `ANTHROPIC_API_KEY`. Choose a local `OFFICER_PASSCODE` for the officer console. Keep the service role key, model keys and passcodes server-side.
+2. In the Supabase SQL editor, apply the [migrations](supabase/migrations) in filename order, including both files starting with `20261218230000`. Then run [areas](supabase/seed/areas.sql), [places](supabase/seed/places.sql), [offices](supabase/seed/offices.sql) and [sample reports](supabase/seed/tracker_reports.sql). KW-8913 is hosted demo history. Try KW-90001 in a fresh seed.
+3. Run `pnpm dev` and open [localhost:3000](http://localhost:3000). To test a new report, try “There's a big pothole on Tanke road.” Open [the local officer console](http://localhost:3000/officer) in another browser and select the office on the receipt.
+
+For other workflows, load the matching [seeds](supabase/seed). Provider workflows also need [mini-app transitions](supabase/miniapps.sql). See [configuration notes](AGENTS.md) for the optional OpenRouter chat gateway and Anthropic fallback.
+
+</details>
+
+<details>
+<summary><strong>Enable speech and scheduled follow-ups</strong></summary>
+
+- The [voice endpoint](src/app/api/voice/route.ts) sends recordings to Gemini 3.8 Flash via OpenRouter. KwaraOne does not store the recordings. Gemini 3.8 Flash TTS speaks the answer. Set a separate server-only `OPENROUTER_VOICE_API_KEY` with a spending cap. Without it the microphone stays hidden. The default `GEMINI_VOICE` is Achird. The [Worker configuration](wrangler.jsonc) limits voice requests to 12 per minute per IP at each Cloudflare location.
+- For local Workers preview, put development values in the ignored `.dev.vars` file and run `pnpm run preview`. For deployment, supply the public Supabase build values in `.env.local` and configure server secrets in Wrangler. Run `pnpm run deploy` for the app.
+- Deploy [app-cron](workers/cron) separately with the same `CRON_SECRET` as the app. The [follow-up handler](src/app/api/followups/run/route.ts) defaults to 2,880 minutes. The hosted demo overrides `FOLLOWUP_MINUTES` to 2.
+
+</details>
+
+<details>
+<summary><strong>Run the checks</strong> · No model credits or production writes</summary>
 
 ```bash
 pnpm typecheck
@@ -83,4 +107,13 @@ pnpm roads:test
 node --test scripts/harvest-label-test.ts scripts/report-progress-test.ts scripts/yoruba-test.ts
 ```
 
-For deployment, supply the public Supabase build values locally and configure server secrets in Wrangler. Run `pnpm run deploy` for the app. The cron Worker has a separate deployment and uses the same cron secret. See [deployment notes](AGENTS.md).
+Separate [database tests](supabase/tests) cover permissions, evidence, reminders and followers. Use your test project.
+
+</details>
+
+## Tools and credits
+
+- **Interface** · Next.js, React, TypeScript, Tailwind CSS, Leaflet and React Leaflet. [Dependencies](package.json) and [locked versions](pnpm-lock.yaml).
+- **Services** · Anthropic SDK, OpenRouter, Gemini, Supabase Postgres, Realtime and Storage, Cloudflare Workers, OpenNext and Wrangler. [Voice experiments](scripts/voice-benchmark.ts) also used Chirp, Whisper, ElevenLabs and FFmpeg.
+- **Data** · Map and road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. [Extraction notes](supabase/seed/osm/README.md) and [seed sources](supabase/seed) include public agency guides, NBS and Daily Trust.
+- **Artwork** · The Tanke illustrations were generated with OpenAI’s image tool for KwaraOne’s *The Next Rain*. The cover uses the project logo, [DM Sans](public/type/DM-Sans-LICENSE.txt) and [Fraunces](public/type/Fraunces-LICENSE.txt).

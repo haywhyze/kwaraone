@@ -13,7 +13,7 @@
 | 1 | Yoruba and voice interaction | Impact, innovation, accessibility | Verified live | Rehearse the report and a mixed-language request on a physical phone. |
 | 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Verified live | Rehearse with the signed-in officer phone and the projected QR code. |
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | [Documented](AI_ENGINEERING.md) | Rehearse the yam example in the builder’s own words. |
-| 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | Pushed to main | Reconcile claims with the final demo and check GitHub rendering. |
+| 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | [Ready for judges](../README.md) | Recheck public access after the repository audit. |
 | 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
 | 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
 | 7 | Prepare five finalist slides and rehearse | Presentation | Pending | Build the deck around one report and time the presentation. |
@@ -46,7 +46,8 @@
 ### 4 · GitHub README
 
 - [x] [README](../README.md) includes the judge walkthrough, setup, tools, sources and testing evidence. Local paths checked. Public sample report and tracker questions answered on live.
-- [ ] Verify the published revision, links, attribution and mobile layout from GitHub. The live voice workflow is documented.
+- [x] Check GitHub-rendered Markdown at 360px and desktop width, cover and screenshot attribution, links and the report QR code. Verify the English, Pidgin and Yorùbá questions against live data.
+- [x] Make the 40-second replay and the [AI engineering story](AI_ENGINEERING.md) accessible directly from the README. Keep the simulated office and sample evidence explicit.
 
 ### 5 · Eligibility and publication
 
