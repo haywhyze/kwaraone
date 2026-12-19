@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BoardQueue } from "@/components/board-queue";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLive } from "@/lib/use-live";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
@@ -114,6 +115,7 @@ export default function OfficerPage() {
 					{unseen.length > 0 && <span className="rounded-tag bg-danger-soft px-2 py-1 text-danger">{unseen.length} not seen</span>}
 					<span className="text-accent-strong">{fixed.length} fixed</span>
 				</p>
+				<BoardQueue />
 
 				{notices.length > 0 && (
 					<div className="mt-3 space-y-1.5" role="status">

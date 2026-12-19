@@ -624,12 +624,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "notices",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "post",
 		group: "home",
-		title: "Community notices",
-		description: "Post or read notices for your community.",
-		examples: ["Post a notice for our street meeting", "Any announcement for Oke-Ode?", "Share news about our landlords' meeting"],
+		title: "Neighbourhood board",
+		description:
+			"What is happening in one neighbourhood: residents' posts, reports and fixes, items for sale and jobs for that area, on the board page. Call lookup with job notices and the area as area (or their words as query). You cannot post for them: if they ask you to post, still call lookup for that area, say posting is done with the Post button on the board page and give the link. Liking, commenting and flagging are on the board page too. No private messages or phone numbers.",
+		examples: ["What's happening in Tanke?", "Wetin dey happen for Gaa Akanbi?", "Show me the Fate neighbourhood board"],
 	},
 	{
 		id: "watch",

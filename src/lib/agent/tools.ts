@@ -7,6 +7,7 @@ import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
 import { healthCheck } from "@/lib/healthcheck";
 import { findWorshipPlaces } from "@/lib/worship";
+import { boardSummary } from "@/lib/board";
 import { findNearby, isNearbyJob } from "@/lib/nearby";
 import { findOffices } from "@/lib/offices";
 import { lookupMotorPark } from "@/lib/motorpark";
@@ -252,6 +253,9 @@ async function lookupRows(input: z.infer<typeof LookupInput>, ctx: ReportContext
 	if (isNearbyJob(job.id)) {
 		const places = await findNearby(job.id, { ...input, said: ctx.lastUser });
 		return result(places.data, places.usedSample);
+	}
+	if (job.id === "notices") {
+		return result(await boardSummary([input.area, input.query, ctx.lastUser].filter(Boolean).join(" "), ctx.origin));
 	}
 	if (job.id === "mosque") {
 		const places = await findWorshipPlaces({ ...input, said: ctx.lastUser });
