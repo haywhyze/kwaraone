@@ -1,5 +1,5 @@
 import { YORUBA_FEEDBACK } from "@/lib/yoruba";
-import { tripToken } from "@/lib/trip-map";
+import { FEEDBACK_QUESTION, tripToken } from "@/lib/trip-map";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 type Block =
 	| { kind: "text"; lines: string[] }
 	| { kind: "route"; href: string }
+	| { kind: "routeNotes"; lines: string[] }
 	| { kind: "list"; items: string[] }
 	| { kind: "steps"; items: { n: string; text: string }[] }
 	| { kind: "note"; lines: string[] };
@@ -34,13 +35,22 @@ function parse(text: string): Block[] {
 		blocks.push(block);
 		open = block;
 	};
-	for (const line of text.split("\n")) {
+	const rows = text.split("\n");
+	const last = rows.at(-1);
+	for (const [i, line] of rows.entries()) {
 		if (!line.trim()) {
 			open = null;
 			continue;
 		}
 		if (line.startsWith("/map?trip=") && tripToken.test(line.slice("/map?trip=".length))) {
 			push({ kind: "route", href: line });
+			// Only a complete planner reply has this footer. Leave other
+			// answers, including restrictions that prevented a trip, visible.
+			if ((last === FEEDBACK_QUESTION || last === YORUBA_FEEDBACK) && NOTE.test(rows[i + 1] ?? "")) {
+				push({ kind: "routeNotes", lines: rows.slice(i + 1, -1) });
+				push({ kind: "text", lines: [last] });
+				break;
+			}
 			continue;
 		}
 		const current = open as Block | null;
@@ -126,6 +136,16 @@ export function Answer({ text }: { text: string }) {
 							</svg>
 							{text.endsWith(YORUBA_FEEDBACK) ? "Wo ọ̀nà náà lórí máàpù" : <>View route on map<span className="sr-only"> (opens in a new tab)</span></>}
 						</a>
+					);
+				}
+				if (block.kind === "routeNotes") {
+					return (
+						<details key={i} className="-my-1 border-t border-line text-sm leading-normal text-ink-3">
+							<summary className="min-h-11 cursor-pointer py-3 font-medium text-ink-2 hover:underline">
+								{text.endsWith(YORUBA_FEEDBACK) ? "Orísun àti àlàyé" : "Sources & notes"}
+							</summary>
+							<p className="pb-2 whitespace-pre-wrap">{lines(block.lines)}</p>
+						</details>
 					);
 				}
 				if (block.kind === "list") {

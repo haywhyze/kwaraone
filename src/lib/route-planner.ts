@@ -3,14 +3,14 @@ import { findArea, findPlaceMention, normalise, type Area } from "@/lib/areas";
 import { landmarksNear, type Place } from "@/lib/places";
 import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion } from "@/lib/roads.generated";
 import { range, sampleTotalRange, SAMPLE_DATE } from "@/lib/fare-model";
-import { formatDistance, mapId } from "@/lib/trip-map";
+import { FEEDBACK_QUESTION, formatDistance, mapId } from "@/lib/trip-map";
 import { belloWay, bestTrip, isTerminal, MAX_STEPS, metres, RESTRICTED_ROADS, roadTrip, terminalLabel, transitGraph, type FareRow, type Leg } from "@/lib/transit";
 
 import { departure, hireType, isYorubaRoute, splitRoute, stopName, toMode, type FareInput } from "@/lib/route-request";
 export type { FareInput } from "@/lib/route-request";
 
 export type RouteReply = { reply: string; usedSample: boolean; missing?: boolean };
-export const FEEDBACK_QUESTION = "Did I get this right?";
+export { FEEDBACK_QUESTION };
 
 const NIGHT = "Keke and okada are restricted from 9 pm to 6 am in Kwara (Kwara State, 15 Oct 2026).";
 const junctions = new Set(Object.values(junctionIds));
@@ -195,11 +195,13 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 			: `Stay in the same ${last.mode} past ${last.via} to ${to}.`];
 	}
 	const notes = sources(trip.legs, yo);
+	// Keep directions and conditional walks above the total. General notes
+	// go between the map and feedback so the chat can fold them together.
 	let fallback = "";
 	if (inferred && last.mode !== "walk") {
-		fallback = yo
+		notes.push(yo
 			? "Àpẹẹrẹ ọ̀nà lórí máàpù ni èyí. Ẹ béèrè lọ́wọ́ awakọ̀ bóyá ó ń lọ síbẹ̀ àti iye owó ọkọ kí ẹ tó wọ̀ ọ́."
-			: "Sample route inferred from mapped roads. Confirm the destination and fare with the driver before boarding.";
+			: "Sample route inferred from mapped roads. Confirm the destination and fare with the driver before boarding.");
 	} else if (last.via) {
 		const walk = roadIndex[[last.via, to, "walk"].join("|")]!;
 		const distance = formatDistance(walk[1]);

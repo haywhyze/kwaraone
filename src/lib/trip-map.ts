@@ -1,6 +1,8 @@
 import { sampleFare } from "./fare-model.ts";
 import { junctionLabel, junctionPath, type JunctionMap, type JunctionMode } from "./junction-graph.ts";
 
+export const FEEDBACK_QUESTION = "Did I get this right?";
+
 // Only versioned path IDs and the sample fare basis travel through chat. Never draw coordinates from
 // the query string or silently reinterpret a link after a network refresh.
 export const tripToken = /^[a-f0-9]{12}-(?:\d{1,5}[sc]?(?:\.\d{1,5}[sc]?){0,3}|j\d{1,3}\.\d{1,3}\.(?:(?:cab|keke)(?:\.c)?|okada|walk))$/;
