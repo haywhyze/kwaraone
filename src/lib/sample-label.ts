@@ -35,15 +35,9 @@ export function sayAll(kind: "fare" | "price" | "listing", rows: Sourced[]): str
 	return `Figures marked sample are samples, not checked ${kind}s (written ${latest(samples)}); the others are published estimates (${sources}, latest ${latest(others)}).`;
 }
 
-<<<<<<< HEAD
 const DATE = /\b\d{4}-\d{2}-\d{2}\b|\b(\d{1,2} )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b/i;
-const LABEL_WORDS = /\b(sample|source|checked|written|posted by (the )?(farmers?|employers?|sellers?|landlords?|agents?))\b/i;
-const LABEL_PHRASES = /\b(sample (data|price|prices|fare|fares|listing|listings|jobs?|items?|rooms?|houses?|places?)|not (a |been )?checked|has not checked|hasn't checked|not a real (farmer|employer|seller|landlord|agent)|not (from )?real (farmers|employers|sellers|landlords|agents)|unchecked)\b/i;
-=======
-const DATE = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b/i;
 const LABEL_WORDS = /\b(sample|source|checked|written|published estimates?|posted by (the )?(farmers?|employers?|sellers?|landlords?|agents?))\b/i;
 const LABEL_PHRASES = /\b(published estimates?|sample (data|price|prices|fare|fares|listing|listings|jobs?|items?|rooms?|houses?|places?)|not (a |been )?checked|has not checked|hasn't checked|not a real (farmer|employer|seller|landlord|agent)|not (from )?real (farmers|employers|sellers|landlords|agents)|unchecked)\b/i;
->>>>>>> 4a31bb6 (Realistic seed: OSM landmarks, published fares and food prices with their sources)
 
 /** A sentence that only labels where figures came from (sample, source, date), with no figure of its own. */
 function isLabelSentence(s: string): boolean {
