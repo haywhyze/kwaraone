@@ -2,9 +2,10 @@
 
 import "leaflet/dist/leaflet.css";
 import { walkMinutes, type PickupWalk } from "@/lib/pickup";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { placeStopLabels, STOP_RADIUS } from "@/lib/trip-markers";
 import { formatDistance, mapLegs, tripToken, type MapLeg, type NetworkData } from "@/lib/trip-map";
 import type { JunctionMap } from "@/lib/junction-graph";
 import { junctionLabel } from "@/lib/junction-names";
@@ -60,6 +61,39 @@ function Frame({ legs, focus }: { legs: MapLeg[]; focus: number | null }) {
 	return null;
 }
 
+type Stop = { at: [number, number]; name: string; colour: string; action: string };
+
+function StopMarkers({ stops }: { stops: Stop[] }) {
+	const map = useMap();
+	// Frame can fit the route before the first zoom listener attaches.
+	const subscribe = useCallback((update: () => void) => {
+		map.on("zoomend", update);
+		return () => { map.off("zoomend", update); };
+	}, [map]);
+	const zoom = useSyncExternalStore(subscribe, () => map.getZoom());
+	const anchors = stops.map(stop => map.project(stop.at, zoom).round());
+	const labels = placeStopLabels(anchors);
+	return labels.map((label, i) => {
+		const stop = stops[i]!;
+		const moved = label !== anchors[i];
+		const center = moved ? map.unproject([label.x, label.y], zoom) : stop.at;
+		return (
+			<Fragment key={i}>
+				{moved && <>
+					<Polyline positions={[stop.at, center]} interactive={false} pathOptions={{ color: stop.colour, weight: 2, opacity: 1 }} />
+					<CircleMarker center={stop.at} radius={3} interactive={false} pathOptions={{ color: "#fff", weight: 1, fillOpacity: 1, fillColor: stop.colour }} />
+				</>}
+				<CircleMarker center={center} radius={STOP_RADIUS} pathOptions={{ color: "#fff", weight: 3, fillOpacity: 1, fillColor: stop.colour }}>
+					<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-sm !font-bold !text-on-dark !shadow-none before:!hidden">
+						{i + 1}
+					</Tooltip>
+					<Popup><div className="pr-5"><strong>{stop.name}</strong><br />{stop.action}</div></Popup>
+				</CircleMarker>
+			</Fragment>
+		);
+	});
+}
+
 function modeLabel(leg: MapLeg, previous?: MapLeg) {
 	const mode = previous?.mode === leg.mode && leg.fare?.basis === "shared seat" ? "Change " + leg.mode + "s"
 		: leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
@@ -95,14 +129,7 @@ function Itinerary({ legs, date, local }: { legs: MapLeg[]; date: string; local?
 							<Tooltip>{modeLabel(leg)} · {formatDistance(leg.metres)}</Tooltip>
 						</Polyline>
 					))}
-					{stops.map((stop, i) => (
-						<CircleMarker key={i} center={stop.at} radius={13} pathOptions={{ color: "#fff", weight: 3, fillOpacity: 1, fillColor: stop.colour }}>
-							<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-sm !font-bold !text-on-dark !shadow-none before:!hidden">
-								{i + 1}
-							</Tooltip>
-							<Popup><div className="pr-5"><strong>{stop.name}</strong><br />{stop.action}</div></Popup>
-						</CircleMarker>
-					))}
+					<StopMarkers stops={stops} />
 				</MapContainer>
 				{!local && <Link href="/map" className="absolute top-3 right-3 z-[1000] rounded-control bg-surface px-3 py-3 text-sm font-semibold shadow-float">All pins</Link>}
 			</div>

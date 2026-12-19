@@ -5,6 +5,29 @@ import { readFileSync } from "node:fs";
 import { readNetwork, restrictedRoad, speed, continuesOnMainRoad, type Vertex } from "./network.ts";
 import { junctionIds, roadIndex, roadVersion, stopAliases, accessWalks, continuations } from "../../src/lib/roads.generated.ts";
 import { mapLegs, type NetworkData } from "../../src/lib/trip-map.ts";
+import { placeStopLabels } from "../../src/lib/trip-markers.ts";
+
+// Rounded screen coordinates from the 360 px trip overview. The walk
+// button zooms in far enough to put both numbers back on the route.
+for (const anchors of [
+	[[109, 352], [113, 352], [150, 308], [169, 286], [205, 286], [251, 277]],
+	[[103, 246], [103, 259], [260, 273]],
+	[[45, 48], [45, 48], [45, 48], [310, 284]],
+]) {
+	const points = anchors.map(([x, y]) => ({ x: x!, y: y! }));
+	const original = structuredClone(points);
+	const labels = placeStopLabels(points);
+	assert.deepEqual(points, original);
+	assert.equal(labels.length, points.length);
+	assert.deepEqual(labels.at(-1), points.at(-1));
+	for (const [i, a] of labels.entries()) {
+		assert(a.x >= 15 && a.x <= 345 && a.y >= 15);
+		for (const b of labels.slice(i + 1)) assert(Math.hypot(a.x - b.x, a.y - b.y) >= 33);
+	}
+}
+const focusedWalk = [{ x: 120, y: 318 }, { x: 250, y: 323 }];
+assert.deepEqual(placeStopLabels(focusedWalk), focusedWalk);
+console.log("PASS crowded trip markers, coincident stops and zoomed-in walk");
 
 const data: NetworkData = JSON.parse(readFileSync("public/ilorin-trips.json", "utf8"));
 const { pins, stops, restricted } = JSON.parse(readFileSync("public/ilorin-junctions.json", "utf8")) as {
