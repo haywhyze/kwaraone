@@ -33,8 +33,8 @@ export function sayAll(kind: "fare" | "price" | "listing", rows: Sourced[]): str
 }
 
 const DATE = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b/i;
-const LABEL_WORDS = /\b(sample|source|checked|written|posted by the farmers?)\b/i;
-const LABEL_PHRASES = /\b(sample (data|price|prices|fare|fares|listing|listings)|not (a |been )?checked|has not checked|hasn't checked|not a real farmer|unchecked)\b/i;
+const LABEL_WORDS = /\b(sample|source|checked|written|posted by (the )?(farmers?|employers?|sellers?|landlords?|agents?))\b/i;
+const LABEL_PHRASES = /\b(sample (data|price|prices|fare|fares|listing|listings|jobs?|items?|rooms?|houses?|places?)|not (a |been )?checked|has not checked|hasn't checked|not a real (farmer|employer|seller|landlord|agent)|not real (farmers|employers|sellers|landlords|agents)|unchecked)\b/i;
 
 /** A sentence that only labels where figures came from (sample, source, date), with no figure of its own. */
 function isLabelSentence(s: string): boolean {
@@ -50,7 +50,8 @@ function isLabelSentence(s: string): boolean {
 export function fixLabelLines(reply: string, sayLines: string[]): string {
 	if (sayLines.length === 0) return reply;
 	let text = reply;
-	for (const line of sayLines) text = text.split(line).join("");
+	// Exact copies of a whole say line, then of each of its lines (the agent may copy just one).
+	for (const line of sayLines.flatMap((l) => [l, ...l.split("\n").filter((x) => x.trim().length > 20)])) text = text.split(line).join("");
 	// The agent's own copy of a source link from a label line (bare, in a sentence or as a markdown link).
 	const urls = sayLines.flatMap((l) => l.match(/https?:\/\/\S+?(?=[.,;)]?(\s|$))/g) ?? []).map((u) => u.replace(/^https?:\/\//, "").replace(/\/$/, ""));
 	const hasSourceUrl = (s: string) => urls.some((u) => s.includes(u));
