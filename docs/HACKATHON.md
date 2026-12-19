@@ -16,7 +16,7 @@
 | 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | [Ready for judges](../README.md) | Recheck public access after the repository audit. |
 | 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
 | 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
-| 7 | Prepare five finalist slides and rehearse | Presentation | Pending | Build the deck around one report and time the presentation. |
+| 7 | Prepare five finalist slides and rehearse | Presentation | [Deck and rehearsal ready](finalist/README.md) | Confirm the stage clock, practise with two devices and check the projected QR. |
 | 8 | Submit early and verify the saved submission | Eligibility | Draft ready | Verify both public links signed out, save in the participant portal and reopen to confirm. |
 
 ## Completion checks
@@ -61,8 +61,9 @@
 
 ### 7 · Five finalist slides and rehearsal
 
-- [ ] Prepare five slides covering the resident's problem, the live report, officer action and follow-up, AI development evidence, and what a pilot would measure. Distinguish demo results from projected impact.
-- [ ] Rehearse with two devices, a backup recording and the final Q&A. Export the slides to PDF and check them on a second screen.
+- [x] Prepare the [five-slide PDF](finalist/KwaraOne.pdf) with the sample case, the officer’s response, AI engineering tests and a proposed pilot.
+- [x] Test the offline replay, both rehearsal clocks and ten judge questions at desktop and phone widths.
+- [ ] Rehearse aloud with two physical devices. Confirm the stage time and check the projected QR and sound in the room.
 
 ### 8 · Submission
 
