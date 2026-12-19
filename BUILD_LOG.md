@@ -1,5 +1,33 @@
 # Build log
 
+## Overnight summary (18–19 Dec, finished 01:55 WAT)
+
+**Live** (all merged to main and deployed to https://app.kwaraone.workers.dev; last version fc14f8b1):
+- Job 9, report tracker: /tracker per local government (open vs fixed, median days open, top 3 problems, weekly bars, "This week" summary cached an hour). Linked from the chat header and /officer.
+- Job 13, job board ("jobs").
+- Job 12, buy and sell ("buysell").
+- Job 16, rent ("rent"). Every rent reply ends with the inspect-before-paying line.
+- Polish: Try again on failed replies, "Still checking…", dashed sample pins with a legend, /demand, and the "N live · M soon" header count.
+- Jobs 13, 12 and 16 share one module, src/lib/classifieds.ts. A new listing job is now a config entry there, plus a CSV and `pnpm classifieds:sql <job>`.
+
+**Failed or left unmerged:** nothing. Every test phrase and pre-merge check passed for each job (4 report phrases, artisan, label-once checks, kit SQL test 17/17, typecheck, lint).
+
+**Needs Yusuf before the Sat 11:15 freeze:**
+1. Decide whether to delete the test listings below. The two "Sales girl, Mama Tolu Stores" rows (left by a double-post bug, now fixed) are at the top of "Any work for Ilorin?".
+2. The harvest post (postHarvest) still lacks the double-post guard I added to jobs, buy and sell, and rent. A fast double "yes" could post twice. It's a small fix: reuse the inFlight and 10-minute check from classifieds.ts.
+3. Optional: say whether the demo should list sample listings below real ones. Right now they're mixed and sorted by match and distance.
+4. A macOS pop-up appeared during the Job 12 deploy. The deploy finished anyway, but something may still be open on the Mac.
+
+**Test data left in the live database** (listed, not deleted):
+- jobs: "Sales girl" at Mama Tolu Stores, Taiwo (2 rows), and "Sales girl" at Test Stores (test), Taiwo.
+- buysell: Fridge at Tanke, ₦90,000, Test Seller (test).
+- harvest: 4 "Maize · 20 bags" at Share, from Ade (test) (has the made-up phone 08030000123), Local Test 1 (test), Local Test 2 (test) and Live Test (test).
+- reports: test reports KW-1784, KW-5478, KW-9160 and KW-4951 are now about 10 to 14 merged reports each, after every pre-merge run.
+- demand: test rows from the checks (fares, prices, howto, voterreg, jobs "sales job near Taiwo"). These show on /demand.
+- Artisan requests RQ-5785, RQ-9842, RQ-1962, RQ-1631 and RQ-6179.
+- Sample data added on purpose, all is_sample and tagged: 60 tracker reports (KW-90001 to KW-90060), 10 jobs, 10 buy-and-sell items and 10 rentals.
+
+
 | time | brief | what changed | agent | test phrases passed |
 | ---- | ----- | ------------ | ----- | ------------------- |
 | 2026-12-18 14:20 WAT | Brief 1: deployed empty app | Next.js 16 + OpenNext on Workers scaffold, strict TS, Tailwind, ESLint flat config, images.unoptimized, no KV, manifest + 192/512 icons, Supabase (browser/server/admin) and Anthropic clients, .env.example, home page; deployed to kwaraone.elewu-adangba.workers.dev | Claude Code (Opus 5.5) | n/a (no chat yet); build, typecheck, lint, Workers preview passed |
@@ -29,3 +57,4 @@
 | 2026-12-19 01:36 WAT | Job 13: job board | jobs live as a post job; shared post-and-find module src/lib/classifieds.ts on the harvest pattern (one-line confirmation, phone only if typed and only shown to job searches, synonyms such as sales girl = sales attendant, 20 km radius, 'under 300k' ceiling, duplicate listings collapsed, confirmed posts idempotent after a live double post); 10 sample jobs in supabase/seed/jobs.csv via insert-only pnpm classifieds:sql jobs (no phones; the script refuses phone-like values); results end with the label line and 'Never pay money to apply for a job or to get one.'; label cleaner also removes copies of one line of a multi-line say line; rebased over Jobs 7 and 14 (package.json conflict, kept both); merged 08f803c, deployed 9c5436e1 | Claude Code (Opus 5.5) | passed local and live: "Any work for Ilorin?" (5 jobs, label once, warning once), "I need sales girl for my shop for Taiwo" (asks shop name and how to apply, confirms in one line, posts once); first local run failed: search joined words with commas (fixed) and a Yes turn posted twice (fixed); pre-merge: 4 report phrases, artisan, label checks 0 of 6, kit test 17/17, typecheck, lint |
 | 2026-12-19 01:40 WAT | Job 12: buy and sell | buysell live as a post job: a config in src/lib/classifieds.ts (item, condition, area, price, contact name; phone only if typed, only shown to buy-and-sell searches; synonyms such as handset/tecno = phone; 15 km radius), 10 sample items in supabase/seed/buysell.csv via insert-only pnpm classifieds:sql buysell (no phones), and 'KwaraOne doesn't handle payment or delivery: meet in a public place and see the item before you pay.' after the label line on results; merged 0459c05, deployed 6c4197fe | Claude Code (Opus 5.5) | passed local and live: "Who dey sell used phone?" (2 sample phones, label once), "I wan sell my fridge for Tanke" (asks a name, confirms in one line, posted once locally as Test Seller (test)); pre-merge: 4 report phrases, artisan, label checks 0 of 6, kit test 17/17, typecheck, lint |
 | 2026-12-19 01:45 WAT | Job 16: rent | rent live as a post job: a config in src/lib/classifieds.ts (rooms, area, yearly rent, agent fee, contact name; phone only if typed; synonyms such as self con/studio = self-contain; 'under 300k' ceiling; 5 km radius, nearest elsewhere when nothing is close); 10 sample places in supabase/seed/rent.csv via insert-only pnpm classifieds:sql rent (no phones); every rent tool result (search, misses, missing fields, confirmation, posted) carries 'Inspect the place and meet the landlord or agent in person before you pay anything.', which the route puts once at the end of the reply, and the prompt makes rent call the tool every turn; label lines now read 'not from real ...' for all three listing jobs; merged e948a27, deployed e45f0114 | Claude Code (Opus 5.5) | passed local and live: "I need self-contain for Tanke" (3 places, label and reminder once), "House to rent for Fate under 300k" (5 places, all at or under ₦300,000, the ₦350,000 mini flat left out); local: landlord flow asks one thing at a time and ends with the reminder (not confirmed, so no test row); pre-merge: 4 report phrases, artisan, label checks 0 of 8, kit test 17/17, typecheck, lint |
+| 2026-12-19 01:51 WAT | Overnight 5: polish | chat: 'Try again' button on a failed reply (re-asks without the failed turn), 'Still checking…' after 5 s, 60 s timeout with a plain message; header shows 'N live · M soon' from lib/jobs.ts; map: sample pins dashed and paler with a 'Dashed = sample data' legend; artisan quote acceptance flags sample replies; new /demand page and /api/demand (unanswered asks per job, last 30 days, counts only) linked from the welcome screen with the tracker; merged 0a79db1, deployed fc14f8b1 | Claude Code (Opus 5.5) | passed: retry checked in the browser at 360 px (forced network failure, then Try again gave the sample-tagged garri answer), /demand and /map checked at 360 px (148 pins), /demand 200 live; pre-merge: 4 report phrases, artisan, label checks 0 of 6, kit test 17/17, typecheck, lint; live: "How many reports for Ilorin South this week?" |
