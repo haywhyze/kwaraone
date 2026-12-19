@@ -7,7 +7,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 // pages in supabase/seed/guides.csv. Job 15 (farming tips, job 'farmtips') uses the same matcher,
 // with guides from official extension pages in supabase/seed/farmtips.csv. The blood donation guide
 // (job 'blooddonors', supabase/seed/blood.csv, from the National Blood Service Agency and WHO) does too,
-// and so does electricity help (job 'power', supabase/seed/power.csv, from IBEDC and NERC pages). A question matches the guide whose keywords (English and
+// and so does electricity help (job 'power', supabase/seed/power.csv, from IBEDC and NERC pages), and the four
+// government guides in supabase/seed/gov4.csv (pension, tax, landdocs, voterreg). A question matches the guide whose keywords (English and
 // Pidgin) it contains; the most specific match wins ("NIN for my pikin" beats plain "NIN").
 
 export type GuideResult = { data: Record<string, unknown>; usedSample: boolean };
@@ -83,7 +84,20 @@ export async function powerReportLine(): Promise<string | null> {
 	return `For a power outage or electrical fault, IBEDC (the power company) is the one to tell: ${guide.where_to_go} Ask "who do I tell about no light?" for the steps.\n${sayLine("guide", { is_sample: false, source: guide.source_url, observed_on: guide.checked_on })}`;
 }
 
-export async function askGuide(topic: string, job: "howto" | "farmtips" | "blooddonors" | "power" = "howto"): Promise<GuideResult> {
+/** Government guide jobs written only from official pages (supabase/seed/gov4.csv): each has its own extra rule. */
+const GOV_RULES: Record<string, string> = {
+	pension: "Never say whether a pension was paid, why it stopped or when it will be paid: KwaraOne can't see that.",
+	tax: "Never name a form number, a deadline, a tax rate or an amount to pay that the guide doesn't give. Never ask for or repeat a TIN, BVN or any ID number, and never take a payment.",
+	landdocs: "KwaraOne has no status lookup: never state, guess or hint at the status of any land document, and never give a processing time or a fee amount. Never ask for or repeat a file or C of O number.",
+	voterreg: "Procedure only: say nothing about any party, candidate or who to vote for, even if asked. Give a date only if the guide gives it, in the guide's words; otherwise say INEC's pages don't give it and point to INEC.",
+};
+/** Nigerian Pidgin markers, so a Pidgin question gets a Pidgin reply. */
+const isPidgin = (text: string) => /\b(wetin|abeg|dey|una|wan|fit|na|sef|abi|pikin|don|never|no be|make i|make we|i go|we go|how i go|how far)\b/i.test(text);
+
+export type GuideJob = "howto" | "farmtips" | "blooddonors" | "power" | "pension" | "tax" | "landdocs" | "voterreg";
+export const isGuideJob = (job: string): job is GuideJob => ["howto", "farmtips", "blooddonors", "power", ...Object.keys(GOV_RULES)].includes(job);
+
+export async function askGuide(topic: string, job: GuideJob = "howto"): Promise<GuideResult> {
 	const db = createSupabaseAdminClient();
 	const { data, error } = await db
 		.from("guides")
@@ -132,7 +146,9 @@ export async function askGuide(topic: string, job: "howto" | "farmtips" | "blood
 			say: sayLine("guide", { is_sample: false, source: guide.source_url, observed_on: guide.checked_on }),
 			message:
 				"Give the steps as a short numbered list (at most 6, as written), then cost and where to go in a line each. Don't write the source link or the date yourself: the say line carries them and is added for you. " +
-				(job === "howto"
+				(job in GOV_RULES
+					? `${isPidgin(topic) ? "IMPORTANT: the person wrote in Nigerian Pidgin, so every sentence of your reply must be in simple Nigerian Pidgin (for example: \"KwaraOne no fit see...\", \"Wetin you go do be this:\", \"The page no talk...\"). Translate the steps into Pidgin too; keep only names, links, numbers and addresses exactly as written. Do not reply in standard English." : "Reply in the language the person used."} Give only what the guide says: no step, name, phone number, address, date, fee, form or advice of your own (don't tell them to visit, call or bring anything the guide doesn't mention). You may give the phone numbers, links and addresses in the guide exactly as written, and no others. Where a step says a page could not be read or doesn't say something, tell them that plainly instead of filling the gap. ${GOV_RULES[job]} If there's a note, give it in one short line.`
+					: job === "howto"
 					? "Never ask for or repeat a NIN, BVN or any ID number, and never take a payment: point to the official place instead."
 					: job === "power"
 						? "Give only what the guide says: the steps as written, with no step, tip or advice of your own (for example, don't tell them not to pay or to ask for anything in writing unless a step says so). You may give the phone numbers, links and addresses in the guide exactly as written, and no others. Never ask for or repeat a meter number, account number, card or PIN, and never offer to buy a token or take a payment. Never say whether there is an outage, why, or when light will come back: KwaraOne can't see that. Don't offer to file a KwaraOne report for a home power problem unless they ask to report it. If there's a note, give it in one short line."
