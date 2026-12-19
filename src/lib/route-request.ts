@@ -7,7 +7,7 @@ import { YORUBA_FEEDBACK } from "@/lib/yoruba";
 export type FareInput = {
 	query: string; from?: string; to?: string; mode?: string; yoruba?: boolean;
 	nearby?: { side: 0 | 1; stop: string; replace: boolean };
-	confirmWalkFrom?: string;
+	confirmStop?: string;
 };
 
 export function toMode(text: string | undefined): Preference | "bus" {
@@ -154,7 +154,7 @@ export function routeRequest(history: Turn[]): FareInput | null {
 	const earlier = history.at(-5);
 	const firstPrompt = history.at(-4);
 	// Someone may still describe the landmark after we already showed
-	// the trip. Confirm the actual last walk, never treat this as a vote.
+	// the trip. Confirm how to reach it, never treat this as a vote.
 	const stop = placeAnswer(query);
 	if (stop && prompt.content.includes("\n/map?trip=")) {
 		const destination = prompt.content.split("\n")[0]!.split(" → ")[1];
@@ -163,7 +163,7 @@ export function routeRequest(history: Turn[]): FareInput | null {
 			if (prior?.role !== "user") return null;
 			if (prior === earlier && (firstPrompt?.role !== "assistant" ||
 				(!firstPrompt.content.includes("\n/map?trip=") && !clarifiedTrip(prior.content, firstPrompt.content, original.content)))) return null;
-			return { query: prior.content, yoruba: isYorubaRoute(prior.content) || prompt.content.endsWith(YORUBA_FEEDBACK), confirmWalkFrom: stop };
+			return { query: prior.content, yoruba: isYorubaRoute(prior.content) || prompt.content.endsWith(YORUBA_FEEDBACK), confirmStop: stop };
 		}
 	}
 	if (earlier?.role === "user" && firstPrompt?.role === "assistant" &&

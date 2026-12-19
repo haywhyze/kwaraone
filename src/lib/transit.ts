@@ -1,7 +1,7 @@
-// A fare listing is one ride, in either direction. Even two successive kekes
-// require a change: we have no evidence they are the same through service.
+// A fare listing is one ride. Never join two successive kekes just because
+// they have the same mode. Through rides have their own directed path.
 import { sampleFare, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
-import { accessWalks, roadIndex } from "@/lib/roads.generated";
+import { accessWalks, continuations, roadIndex } from "@/lib/roads.generated";
 import { sampleCorridors } from "@/lib/sample-corridors";
 import { normalise, type Area } from "@/lib/areas";
 import type { Place } from "@/lib/places";
@@ -32,6 +32,7 @@ export type Leg = {
 	metres: number;
 	from: string;
 	to: string;
+	via?: string;
 	mode: Vehicle | "walk";
 	basis: string;
 	min: number;
@@ -68,7 +69,8 @@ export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], en
 			// A source for one seat cannot support a whole-vehicle quote.
 			if (!leg.isSample && hire === "charter" && !charterOnly) return;
 		}
-		for (const direction of [leg, { ...leg, from: leg.to, to: leg.from }]) {
+		const directions = leg.via ? [leg] : [leg, { ...leg, from: leg.to, to: leg.from }];
+		for (const direction of directions) {
 			const road = roadIndex[[direction.from, direction.to, leg.mode].join("|")];
 			if (!road) continue; // No verified road geometry for this service.
 			const [id, metres, minutes] = road;
@@ -101,13 +103,24 @@ export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], en
 		if (mode !== "cab" && [from, ...via, to].some(belloWay)) continue;
 		add({ from, to, mode, basis, min, max, isSample: row.is_sample, source, date });
 	}
-	function sample(from: string, to: string, mode: Mode | "walk") {
+	function sample(from: string, to: string, mode: Mode | "walk", via?: string) {
 		// A restricted or incomplete listing cannot be replaced with a demo fare.
 		if (mode !== "walk" && rows.some(({ attrs }) => attrs.mode === mode &&
 			((attrs.from === from && attrs.to === to) || (attrs.from === to && attrs.to === from)))) return;
-		add({ from, to, mode, min: 0, max: 0, basis: "", isSample: true, source: "sample", date: SAMPLE_DATE });
+		add({ from, to, mode, via, min: 0, max: 0, basis: "", isSample: true, source: "sample", date: SAMPLE_DATE });
 	}
 	for (const link of sampleCorridors) sample(...link);
+	// Offer the extension only for this destination and a usable sample
+	// ride to its stop. A published fare to the stop cannot be extrapolated.
+	for (const to of endpoints) {
+		if (walking || !Object.hasOwn(continuations, to)) continue;
+		const via = accessWalks[to]!;
+		for (const [from, mode] of continuations[to]!) {
+			if (graph.get(from)?.some(leg => leg.to === via && leg.mode === mode && leg.isSample && !leg.via)) {
+				sample(from, to, mode, via);
+			}
+		}
+	}
 	// Keep the hundreds of junction access paths off unrelated requests.
 	for (const from of endpoints) if (Object.hasOwn(accessWalks, from)) sample(from, accessWalks[from]!, "walk");
 	if (walking && endpoints.length === 2) sample(endpoints[0]!, endpoints[1]!, "walk");
@@ -137,11 +150,19 @@ export function bestTrip(graph: Graph, from: string, to: string, mode: Preferenc
 	for (let step = 1; step <= MAX_STEPS && frontier.length; step++) {
 		const next = new Map<string, Trip>();
 		for (const path of frontier) {
-			const stop = path.legs.at(-1)?.to ?? from;
+			const previous = path.legs.at(-1);
+			const stop = previous?.to ?? from;
 			for (const leg of graph.get(stop) ?? []) {
+				// A conditional drop-off is never a transfer point.
+				if (leg.via && leg.to !== to) continue;
 				if (mode && leg.mode !== "walk" && leg.mode !== mode) continue;
 				if (!available(leg, departure, path.minutes)) continue;
 				if (leg.to === from || path.legs.some(p => p.to === leg.to)) continue;
+				// Don't tell a passenger to alight early if this very ride can
+				// continue. Keep the walk when the extension would run too late.
+				if (leg.mode === "walk" && leg.to === to && previous && graph.get(previous.from)?.some(ride =>
+					ride.via === stop && ride.to === to && ride.mode === previous.mode &&
+					available(ride, departure, path.minutes - previous.minutes))) continue;
 				const trip = {
 					legs: [...path.legs, leg],
 					rides: path.rides + Number(leg.mode !== "walk"),

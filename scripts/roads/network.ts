@@ -161,6 +161,35 @@ function measure(path: Vertex[], metres: number, seconds: number, mode: Mode) {
 	return { metres: Math.round(metres), minutes, seconds, path };
 }
 
+// A stop pin can be on the opposite carriageway. Require a common approach
+// to within 30 m of the pin, then a short, forward extension of that road.
+// A matching road class alone gives no evidence that two ways are connected.
+export function continuesOnMainRoad(base: Vertex[], direct: Vertex[], mode: Mode) {
+	if (mode === "walk" || mode === "ride" || base.length < 2 || base[0] !== direct[0]) return false;
+	const stop = base.at(-1)!;
+	let pass = -1;
+	// Use the first approach. A later point close to the pin might
+	// already be on the return carriageway after a U-turn.
+	for (let i = 1; i < direct.length && direct[i] === base[i]; i++) {
+		if (distance(stop, direct[i]!) <= 30) { pass = i; break; }
+	}
+	if (pass < 1 || pass >= direct.length - 1 || distance(stop, direct.at(-1)!) <= 30) return false;
+	let approach: Road | undefined;
+	let extra = 0;
+	for (let i = pass; i < direct.length; i++) {
+		const a = direct[i - 1]!, b = direct[i]!;
+		const edge = a.edges.find(e => e.to === b && speed(a, e, mode));
+		if (!edge || !edge.road.major || edge.road.tags.highway?.endsWith("_link") || edge.road.tags.junction === "roundabout") return false;
+		if (!approach) { approach = edge.road; continue; }
+		const road = edge.road;
+		if (road.id !== approach.id && (!approach.name || approach.name !== road.name)) return false;
+		const prev = direct[i - 2]!;
+		if ((a.lat - prev.lat) * (b.lat - a.lat) + (a.lng - prev.lng) * (b.lng - a.lng) <= 0) return false;
+		extra += edge.metres;
+	}
+	return extra <= 1500;
+}
+
 // The GRA fare row specifies a corridor. Use its correct carriageway in
 // each direction and count boarding just once across the two searches.
 export function viaBello(from: Vertex, to: Vertex, waypoint: Vertex) {
