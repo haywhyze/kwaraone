@@ -12,6 +12,8 @@ import { lookupMotorPark } from "@/lib/motorpark";
 import { landmarksNear, loadPlaces } from "@/lib/places";
 import { lookupReps } from "@/lib/reps";
 import { lookupPrice } from "@/lib/prices";
+import { practiceQuestions } from "@/lib/exams";
+import { findGigs } from "@/lib/gigs";
 import { findHarvest, postHarvest } from "@/lib/harvest";
 import { askGuide as askHowtoGuide, isGuideJob } from "@/lib/guides";
 import { lookupTracker } from "@/lib/tracker";
@@ -200,12 +202,16 @@ async function lookupRows(input: z.infer<typeof LookupInput>, ctx: ReportContext
 		const found = await findHarvest(input);
 		return result(found.data, found.usedSample);
 	}
-	if (job.id === "prices") {
-		const price = await lookupPrice(input);
+	if (job.id === "prices" || job.id === "marketprices") {
+		const price = await lookupPrice(input, { job: job.id === "marketprices" ? "marketprices" : "prices" });
 		return result(price.data, price.usedSample);
 	}
 	if (isClassified(job.id)) {
 		const found = await findClassified(job.id, input);
+		return result(found.data, found.usedSample);
+	}
+	if (job.id === "gigs") {
+		const found = await findGigs({ ...input, said: ctx.lastUser });
 		return result(found.data, found.usedSample);
 	}
 	if (job.id === "tracker") {
@@ -307,6 +313,10 @@ async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutco
 	if (job.shape !== "ask") return refuse(`"${job.id}" is not a guide job. Use lookup.`);
 	if (job.id === "letter") {
 		return result({ ok: true, message: "Letters are explained from a photo. Tell the person to tap the camera button beside the message box and send a clear photo of the whole letter." });
+	}
+	if (job.id === "exams") {
+		const found = await practiceQuestions(input.topic);
+		return result(found.data, found.usedSample);
 	}
 	if (isGuideJob(job.id)) {
 		const found = await askHowtoGuide(input.topic, job.id);
