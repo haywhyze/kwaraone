@@ -331,7 +331,7 @@ async function acceptQuote(input: z.infer<typeof AcceptInput>, ctx: MiniAppConte
 		agreed_price: money(moved.quote_amount),
 		message: "Quote accepted and the agreed price is recorded on the job. Say payment goes directly to the artisan for now, and they can follow it on the job page.",
 		follow_at: `/req/${moved.code}`,
-	});
+	}, Boolean(provider?.is_sample));
 }
 
 async function review(input: z.infer<typeof ReviewInput>, ctx: MiniAppContext): Promise<ToolOutcome> {

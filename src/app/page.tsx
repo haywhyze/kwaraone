@@ -13,11 +13,22 @@ const SUGGESTIONS = [
 	"How do I get my NIN?",
 ];
 
+const LIVE_COUNT = JOBS.filter(isLive).length;
+
 export default function Home() {
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
 	const [input, setInput] = useState("");
 	const [busy, setBusy] = useState(false);
+	const [slow, setSlow] = useState(false);
 	const endRef = useRef<HTMLDivElement>(null);
+
+	// While a reply is on its way: after a few seconds say it's still checking (lookups arrive in one
+	// piece, so the dots can look stuck).
+	useEffect(() => {
+		if (!busy) return;
+		const t = setTimeout(() => setSlow(true), 5000);
+		return () => clearTimeout(t);
+	}, [busy]);
 
 	useEffect(() => {
 		endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -30,20 +41,42 @@ export default function Home() {
 	async function send(text: string) {
 		const content = text.trim();
 		if (!content || busy) return;
-		const history: ChatMessage[] = [...messages, { role: "user", content }];
-		setMessages([...history, { role: "assistant", content: "" }]);
 		setInput("");
+		await run([...messages, { role: "user", content }]);
+	}
+
+	/** Ask again after a failed reply: the same conversation, the failed reply dropped. */
+	function retry() {
+		const last = messages.at(-1);
+		if (busy || !last?.error) return;
+		void run(messages.slice(0, -1));
+	}
+
+	async function run(history: ChatMessage[]) {
+		setMessages([...history, { role: "assistant", content: "" }]);
 		setBusy(true);
+		setSlow(false);
+		const controller = new AbortController();
+		const timeout = setTimeout(() => controller.abort(), 60_000);
 		try {
-			await sendChat(history, {
-				onText: (chunk) => updateLast((m) => ({ ...m, content: m.content + chunk })),
-				onSample: () => updateLast((m) => ({ ...m, sample: true })),
-				onError: (message) => updateLast((m) => ({ ...m, content: m.content || message, error: !m.content })),
-			});
+			await sendChat(
+				history,
+				{
+					onText: (chunk) => updateLast((m) => ({ ...m, content: m.content + chunk })),
+					onSample: () => updateLast((m) => ({ ...m, sample: true })),
+					onError: (message) => updateLast((m) => ({ ...m, content: m.content || message, error: !m.content })),
+				},
+				controller.signal,
+			);
 		} catch {
-			updateLast((m) => ({ ...m, content: m.content || "Couldn't reach KwaraOne. Check your connection and try again.", error: !m.content }));
+			const message = controller.signal.aborted
+				? "That took too long, so I stopped waiting."
+				: "Couldn't reach KwaraOne. Check your connection.";
+			updateLast((m) => ({ ...m, content: m.content || message, error: !m.content }));
 		} finally {
+			clearTimeout(timeout);
 			setBusy(false);
+			setSlow(false);
 		}
 	}
 
@@ -53,7 +86,12 @@ export default function Home() {
 				<div aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700 text-sm font-bold text-white">
 					K
 				</div>
-				<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
+				<div className="flex flex-col leading-tight">
+					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
+					<span className="text-[11px] whitespace-nowrap text-neutral-500" title="Jobs live now, and jobs coming soon">
+						{LIVE_COUNT} live · {JOBS.length - LIVE_COUNT} soon
+					</span>
+				</div>
 				<Link
 					href="/map"
 					className="ml-auto flex items-center gap-1.5 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 active:bg-neutral-100"
@@ -103,11 +141,21 @@ export default function Home() {
 								{m.content ? (
 									<p className="whitespace-pre-wrap break-words">{linkify(m.content)}</p>
 								) : (
-									<span className="inline-flex gap-1 py-1" aria-label="KwaraOne is typing">
+									<span className="inline-flex items-center gap-1 py-1" aria-label="KwaraOne is typing">
 										<Dot delay="0ms" />
 										<Dot delay="150ms" />
 										<Dot delay="300ms" />
+										{slow && i === messages.length - 1 && <span className="ml-2 text-sm text-neutral-500">Still checking…</span>}
 									</span>
+								)}
+								{m.error && i === messages.length - 1 && !busy && (
+									<button
+										type="button"
+										onClick={retry}
+										className="mt-2 rounded-full border border-red-300 bg-white px-3 py-1.5 text-sm font-semibold text-red-800 active:bg-red-50"
+									>
+										Try again
+									</button>
 								)}
 							</div>
 						</li>
@@ -209,6 +257,14 @@ function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disable
 					);
 				})}
 			</div>
+			<p className="mt-3 flex gap-4 text-sm">
+				<Link href="/demand" className="text-green-800 underline">
+					What people ask for
+				</Link>
+				<Link href="/tracker" className="text-green-800 underline">
+					Report tracker
+				</Link>
+			</p>
 		</section>
 	);
 }

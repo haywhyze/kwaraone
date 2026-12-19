@@ -170,7 +170,11 @@ export default function MapView() {
 							key={pin.id}
 							center={[pin.lat, pin.lng]}
 							radius={pin.count && pin.count > 1 ? Math.min(9 + pin.count * 2, 20) : 9}
-							pathOptions={{ color: "#fff", weight: 2, fillColor: jobColour(pin.job), fillOpacity: 0.9 }}
+							pathOptions={
+								pin.is_sample
+									? { color: "#b45309", weight: 2, dashArray: "3 3", fillColor: jobColour(pin.job), fillOpacity: 0.6 }
+									: { color: "#fff", weight: 2, fillColor: jobColour(pin.job), fillOpacity: 0.9 }
+							}
 						>
 							{pin.count && pin.count > 1 ? (
 								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-[11px] !font-bold !text-white !shadow-none before:!hidden">
@@ -210,6 +214,12 @@ export default function MapView() {
 						<span aria-hidden className={`h-2 w-2 rounded-full ${live ? "bg-green-600" : "bg-neutral-400"}`} />
 						{live ? "Live" : "Connecting…"}
 					</span>
+					{shown.some((p) => p.is_sample) && (
+						<span className="flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-amber-900 shadow-sm">
+							<span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-amber-700" />
+							Dashed = sample data
+						</span>
+					)}
 					{status === "ready" && pins.length === 0 && (
 						<span className="rounded-lg bg-white/95 px-3 py-2 text-sm text-neutral-700 shadow-sm">No pins yet. New ones appear here as they come in.</span>
 					)}
