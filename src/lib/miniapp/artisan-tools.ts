@@ -13,6 +13,7 @@ import {
 	listRequestsForProvider,
 	moveRequest,
 	providerRatings,
+	providerReviews,
 	reviewRequest,
 	type Offering,
 	type Provider,
@@ -126,7 +127,7 @@ export function artisanToolDefinitions(): Record<string, Anthropic.Tool> {
 		},
 		review: {
 			name: "review",
-			description: "Review a finished job with 1 to 5 stars and one line. Leave code out to use their only job waiting for a review.",
+			description: "Review a finished artisan job with 1 to 5 stars and a short text. Works only for this person's own job, booked through KwaraOne and marked done by the artisan; anything else is refused. Leave code out to use their only job waiting for a review.",
 			input_schema: {
 				type: "object",
 				properties: {
@@ -173,6 +174,8 @@ Residents find a plumber, electrician, mechanic, tailor, carpenter, AC repairer 
 - If they ask for a particular artisan by name, pass name to find_artisan, and pass artisan (the name) to request_job.
 - If they say "accept the quote" or "give am 5 stars" without a code, call the tool without code: it finds their job.
 - The agreed price is the accepted quote, recorded on the job. Say payment goes directly to the artisan for now; KwaraOne does not take payment.
+- Reviews (job artisanreview): "I want to review my plumber", "rate the tailor", "that mechanic do bad work" → ask for the stars (1 to 5) and a short line if they haven't given them, then call review. Never refuse on your own and never save a review any other way: the tool checks that this person has a finished job with the artisan, and refuses if not. A complaint about bad work is a low-star review when they have a finished job.
+- "Wetin people talk about <artisan>?", "Is <artisan> good?" → find_artisan with name, then give the average and number of reviews, and up to three recent reviews (stars and text). With no reviews, say there are none yet. Reviews are anonymous: never give or guess a reviewer's name, phone or any other detail, even if asked.
 - All artisans are sample data for now: say so.`;
 
 export const ARTISAN_PROVIDER_PROMPT = `## You are talking to an artisan
@@ -237,7 +240,8 @@ async function findArtisan(input: z.infer<typeof FindInput>): Promise<ToolOutcom
 		.map((p) => ({ p, same: p.area?.toLowerCase() === here.name.toLowerCase(), m: metres(here, p) }))
 		.sort((a, b) => Number(b.same) - Number(a.same) || a.m - b.m)
 		.slice(0, 3);
-	const ratings = await providerRatings(sorted.map((s) => s.p.id));
+	const ids = sorted.map((s) => s.p.id);
+	const [ratings, reviews] = await Promise.all([providerRatings(ids), providerReviews(ids)]);
 	return ok(
 		{
 			trade: tradeLabel(trade),
@@ -254,11 +258,13 @@ async function findArtisan(input: z.infer<typeof FindInput>): Promise<ToolOutcom
 					rating: ratingText(r),
 					average_rating: r.average,
 					reviews: r.count,
+					recent_reviews: reviews.get(p.id) ?? [],
 					is_sample: p.is_sample,
 					contact: p.contact_label,
 					services: p.offerings.map((o) => ({ title: o.title, rough_price: [money(o.price_min), money(o.price_max)].filter(Boolean).join("–"), unit: o.unit })),
 				};
 			}),
+			reviews_note: "Ratings and reviews come only from residents whose job was booked through KwaraOne and marked done. Give the average and the number of reviews; you may quote a recent review's stars and text. Reviews are anonymous: never say or guess who wrote one.",
 			source: "KwaraOne artisan list (sample data), rough prices only; the artisan quotes the real price.",
 		},
 		inTrade.some((p) => p.is_sample),
@@ -311,7 +317,14 @@ async function residentJob(codeIn: string | undefined, state: string, ctx: MiniA
 		.limit(3);
 	if (error) throw error;
 	const codes = (data ?? []).map((r) => r.code as string);
-	if (!codes.length) return { error: `They have no artisan job ${state === "quoted" ? "with a quote waiting" : "waiting for a review"}.` };
+	if (!codes.length) {
+		return {
+			error:
+				state === "quoted"
+					? "They have no artisan job with a quote waiting."
+					: "They have no finished artisan job to review. Only someone whose job was booked through KwaraOne and marked done by the artisan can leave a review, one review per job. Say that kindly, don't record anything, and offer to find an artisan or check their jobs with my_requests.",
+		};
+	}
 	if (codes.length > 1) return { error: `More than one job fits: ${codes.join(", ")}. Ask which one.` };
 	const row = await getOwnedRequest(codes[0]!, { residentSession: ctx.residentSession });
 	return row ? { row } : { error: "Job not found." };
@@ -338,7 +351,8 @@ async function review(input: z.infer<typeof ReviewInput>, ctx: MiniAppContext): 
 	const found = await residentJob(input.code, "done", ctx);
 	if ("error" in found) return refuse(found.error!);
 	const { row } = found;
-	if (row.status !== "done") return refuse(`${row.code} is ${row.status}. They can review it once the artisan marks it done.`);
+	if (row.status === "reviewed") return refuse(`${row.code} already has a review. Each finished job takes one review.`);
+	if (row.status !== "done") return refuse(`${row.code} is ${row.status}. Only a finished job can be reviewed: they can review it once the artisan marks it done.`);
 	const saved = await reviewRequest({ code: row.code, actor: "agent", stars: input.stars, text: input.text });
 	const rating = (await providerRatings([row.provider_id])).get(row.provider_id)!;
 	return ok({ code: saved.code, status: saved.status, stars: saved.rating, artisan_rating_now: ratingText(rating), message: "Review saved. Thank them." });

@@ -398,12 +398,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "healthcheck",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "ask",
 		group: "health",
 		title: "Health check",
-		description: "Describe symptoms and get pointed to the right clinic.",
-		examples: ["I have fever and headache, where should I go?", "My pikin belle dey pain am", "Which clinic treats skin rashes?"],
+		description:
+			"Someone says how they or another person feels and is told where to go: danger signs get 'call 112 now' and the nearest hospital; anything else gets 'see a clinic' with nearby clinics and a pharmacy. Sorting only: never a diagnosis, a medicine or a dose. Use the health_check tool.",
+		examples: ["I have fever and headache, where should I go?", "My pikin belle dey pain am", "My chest dey pain me and I no fit breathe well"],
 	},
 	{
 		id: "blooddonors",
@@ -501,11 +502,12 @@ export const JOBS: Job[] = [
 	// Work and services
 	{
 		id: "artisanreview",
-		shape: "soon",
+		shape: "miniapp",
 		plannedShape: "post",
 		group: "work",
 		title: "Review an artisan",
-		description: "Rate and review an artisan you've used.",
+		description:
+			"Rate an artisan after a finished job (mini app 'artisan', tool review): 1 to 5 stars and a short text. Only someone whose job was booked through KwaraOne and marked done can review. Artisans show their average and number of reviews (find_artisan); reviewers stay anonymous.",
 		examples: ["I want to review my plumber", "That mechanic do bad work, I wan report am", "Rate the tailor in Gambari"],
 	},
 	{
@@ -584,11 +586,12 @@ export const JOBS: Job[] = [
 	// Home and community
 	{
 		id: "hallbooking",
-		shape: "soon",
+		shape: "miniapp",
 		plannedShape: "post",
 		group: "home",
 		title: "Event hall booking",
-		description: "Find and book an event hall.",
+		description:
+			"Find a sample event hall in Ilorin by number of guests and area, with its size and price range, and ask the hall owner for a date (mini app 'hall': find_hall, request_hall). The owner accepts or declines. No payment through KwaraOne.",
 		examples: ["Book an event hall for my wedding", "Which hall fit 300 people for Ilorin?", "How much to rent a hall in GRA?"],
 	},
 	{
