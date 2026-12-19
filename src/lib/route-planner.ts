@@ -216,19 +216,23 @@ function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[],
 
 	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction")) ?? name;
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
-	const legs = trip.legs.flatMap(leg => leg.parts?.map(part => ({ ...leg, ...part })) ?? [leg]);
-	const last = legs.at(-1)!;
-	let steps = legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, legs[i - 1]));
-	// Keep all change points visible even when the pickup walk or a long
-	// journey would exceed four numbered steps. Each boarding stays on the map.
-	if (steps.length > limit) {
-		steps = trip.legs.map((leg, i) => {
-			if (!leg.parts) return step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]);
-			const changes = leg.parts.slice(0, -1).map(p => display(p.to)).join(", ");
-			return step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]) +
-				(yo ? ` Ẹ pààrọ̀ ọkọ ní ${changes}.` : ` Change at ${changes}.`);
-		});
+	// Give the longest corridor the next available numbered step. If the
+	// walk or changes use all four, keep every remaining stop in travel order.
+	const groups = trip.legs.map(leg => leg.parts?.map(part => ({ ...leg, ...part })) ?? [leg]);
+	while (groups.length < limit) {
+		const largest = Math.max(...groups.map(g => g.length));
+		if (largest === 1) break;
+		const i = groups.findIndex(g => g.length === largest);
+		const rest = groups[i]!.splice(Math.ceil(largest / 2));
+		groups.splice(i + 1, 0, rest);
 	}
+	const last = groups.at(-1)!.at(-1)!;
+	let steps = groups.map((group, i) => {
+		const destination = group.map(leg => display(leg.to)).join(yo ? ", ẹ sì pààrọ̀ ọkọ lọ sí " : ", then change for ");
+		const min = group.reduce((sum, leg) => sum + leg.min, 0);
+		const max = group.reduce((sum, leg) => sum + leg.max, 0);
+		return step({ ...group.at(-1)!, min, max }, destination, hasPublishedFare, yo, groups[i - 1]?.at(-1));
+	});
 	if (trip.rides > 0 && last.mode === "walk" && input.confirmStop === last.from) {
 		steps = [yo ? `Ẹ sọ̀ kalẹ̀ ní ${last.from}, kí ẹ sì fi ẹsẹ̀ rìn ${formatDistance(last.metres)} lọ sí ${to}.`
 			: `Get off at ${last.from} and walk ${formatDistance(last.metres)} to ${to}.`];

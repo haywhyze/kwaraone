@@ -60,8 +60,9 @@ function Frame({ legs, focus }: { legs: MapLeg[]; focus: number | null }) {
 	return null;
 }
 
-function modeLabel(leg: MapLeg) {
-	const mode = leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
+function modeLabel(leg: MapLeg, previous?: MapLeg) {
+	const mode = previous?.mode === leg.mode && leg.fare?.basis === "shared seat" ? "Change " + leg.mode + "s"
+		: leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
 	return leg.via ? mode + " via " + leg.via : mode;
 }
 
@@ -122,9 +123,7 @@ function Itinerary({ legs, date, local }: { legs: MapLeg[]; date: string; local?
 									<span style={{ backgroundColor: colours[leg.mode] }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-on-dark">{i + 1}</span>
 									<span className="flex-1 text-sm">
 										<span className="block font-semibold">{stops[i]!.name}</span>
-										<span style={{ color: colours[leg.mode] }} className="font-medium">
-											{leg.mode === legs[i - 1]?.mode && leg.fare?.basis === "shared seat" ? "Change to another " + leg.mode + (leg.via ? " via " + leg.via : "") : modeLabel(leg)}
-										</span> · {formatDistance(leg.metres)} · {leg.minutes} min
+										<span style={{ color: colours[leg.mode] }} className="font-medium">{modeLabel(leg, legs[i - 1])}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
 										{leg.fare && <span className="block tabular-nums text-ink-2">{range(leg.fare.min, leg.fare.max)}</span>}
 									</span>
 									<span className="text-xs font-semibold text-accent-strong">{focus === i ? "Zoom out" : "Zoom in"}</span>

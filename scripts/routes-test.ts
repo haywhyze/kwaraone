@@ -42,6 +42,10 @@ const network: NetworkData = JSON.parse(readFileSync(new URL("../public/ilorin-t
 const junctionMap: JunctionMap = JSON.parse(readFileSync(new URL("../public/ilorin-routing.json", import.meta.url), "utf8"));
 check(TRANSFER_HUBS.size === 20 && ["Post Office", "Challenge", "Tanke", "Oja Oba", "Ipata"].every(name => TRANSFER_HUBS.has(name)), "major pickup list");
 const point = (metres: number, name = "J" + metres) => ({ metres, name, seconds: metres / 10, end: metres });
+for (const hub of TRANSFER_HUBS) {
+	check(sharedParts([point(1600, hub), point(3500)])?.[0]?.to === hub, "missed major stop " + hub);
+	check(!sharedParts([point(1600, "Near " + hub), point(3500)]), "nearby label counted as a stop " + hub);
+}
 check(!sharedParts([point(4999), point(5000)]) && !sharedParts([point(4200), point(7000)]), "no invented mid-road stop");
 check(!sharedParts([point(5100), point(5317)]) && !sharedParts([point(1950, "Ipata"), point(2000)]), "no final-block transfer");
 const split = sharedParts([point(1400, "Post Office"), point(5000), point(6400), point(11399), point(11500), point(13000)]);
@@ -99,7 +103,7 @@ const cases: [string, string[], string | null][] = [
 	["Charter a cab from J1818779405 to J3460498828", ["Charter a cab"], "₦2,100 to ₦2,300"],
 	["J1818779405 to J3460498828 tonight", ["Take a cab", "about 15 min."], "₦500 to ₦600"],
 	["Bike from J1818779405 to J937788438", ["Take an okada"], "₦1,000 to ₦1,100"],
-	["Cab from J937788438 to Tanke", ["Near Oko-Olowo Junction → Tanke", "Change at", "about 90 min."], "₦3,300 to ₦3,900"],
+	["Cab from J937788438 to Tanke", ["Near Oko-Olowo Junction → Tanke", "then change for", "4. Take another cab to Tanke Junction", "about 90 min."], "₦3,300 to ₦3,900"],
 	["J937788438 to Sobi Hill", ["Take a keke", "4. Take another keke to Sobi Hill"], "₦1,400 to ₦1,600"],
 	["Walk from J3460498828 to Tanke", ["Walk to Tanke Junction (3.5 km)."], "₦0"],
 	["Walk from J1818779405 to J3460498828", ["Which other stop"], null],
@@ -222,6 +226,10 @@ const published: FareRow = {
 	price_min: 900, price_max: 950, source: "Test fixture", observed_on: "2025-12-29", is_sample: false,
 };
 const withPublished = transitGraph([...rows, published], areas, places);
+const publishedCrossing = { ...published, attrs: { ...published.attrs, from: "Offa Garage", to: "Tipper Garage" } };
+const singleFare = bestTrip(transitGraph([...rows, publishedCrossing], areas, places), "Offa Garage", "Tipper Garage", "keke");
+check(singleFare?.rides === 1 && singleFare.min === 900 && singleFare.max === 950 && !singleFare.legs[0]?.parts,
+	"preserve a published through fare across a transfer landmark");
 const direct = bestTrip(withPublished, "Fate", "Tanke", "keke");
 check(direct?.legs.length === 1 && direct.min === 900 && !direct.legs[0]?.isSample, "published fare and fewest changes");
 const priority = planRoute({ query: "Keke from J2477691202 to J5582380489" }, [...rows, published], areas, places);
