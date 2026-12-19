@@ -1,0 +1,28 @@
+name,kind,lat,lng,area,street,opening_hours,osm_ref,source,observed_on
+Al-Fallah Hospital,hospital,8.491969,4.469550,,Madi,,way/795539091,OpenStreetMap,2026-12-19
+Anchormed Hospital,hospital,8.482977,4.601796,Tanke,,,node/13050990126,OpenStreetMap,2026-12-19
+Balogun Hospital,hospital,8.483637,4.541837,Ago,,,node/13047975274,OpenStreetMap,2026-12-19
+Children Specialist Hospital,hospital,8.497090,4.554401,Ago,,,node/13047975250,OpenStreetMap,2026-12-19
+Cottage Hospital,hospital,8.320359,4.737222,,,,node/9674227199,OpenStreetMap,2026-12-19
+Crescent Gc Hospital,hospital,8.482587,4.610044,Tanke,Olufunmilayo Street,,node/13047975231,OpenStreetMap,2026-12-19
+Eleko,hospital,8.535943,4.619350,,Jebba Road,,node/13048286715,OpenStreetMap,2026-12-19
+Ero Omo Hospital,hospital,8.452882,4.585473,Offa Garage,Kilanko Road,,node/13047975211,OpenStreetMap,2026-12-19
+Gbagba Alagbado Behind Sobi Specialist Hospital,hospital,8.526504,4.524976,Okelele,,,node/13047974961,OpenStreetMap,2026-12-19
+General Hospital,hospital,8.479030,4.534134,Okekura,Surulere Road,,node/13048286688,OpenStreetMap,2026-12-19
+Heavens gate redeem,hospital,8.499249,4.587952,Fate,F Division Road,,node/13075814795,OpenStreetMap,2026-12-19
+Khadijat Memorial Hospital,hospital,8.510716,4.587742,Sango,Sango Road,,node/13047974840,OpenStreetMap,2026-12-19
+Midland Fertility Centre Ilorin Kwara State,hospital,8.477359,4.512298,Adeta,Kano Road,,node/13047974817,OpenStreetMap,2026-12-19
+Ola Olu Hospital,hospital,8.469627,4.568457,Gaa Akanbi,Muritala Muhamed Way,,node/13047974776,OpenStreetMap,2026-12-19
+Olalomi Hospital,hospital,8.479274,4.550441,Unity,Stadium Road,,node/13047974773,OpenStreetMap,2026-12-19
+Olanrewaju Hospital,hospital,8.488391,4.568639,Post Office,,,node/13048286605,OpenStreetMap,2026-12-19
+Olupelu Clinic and Maternity,hospital,8.495487,4.510959,Adeta,,,node/13047974766,OpenStreetMap,2026-12-19
+Omoda Hospital,hospital,8.504051,4.535211,Okekura,,,node/13072423366,OpenStreetMap,2026-12-19
+Sadiku Hospital,hospital,8.480566,4.558522,Unity,Unity Road,,node/13048283382,OpenStreetMap,2026-12-19
+Tobi Hospital,hospital,8.483533,4.540898,Ago,,,node/13047974705,OpenStreetMap,2026-12-19
+Tolulope Clinic & Maternity,hospital,8.485029,4.601335,Tanke,,,node/13048283355,OpenStreetMap,2026-12-19
+University Of Ilorin Teaching Hospital,hospital,8.479650,4.532175,Okekura,,,way/400461278,OpenStreetMap,2026-12-19
+Yusjib Industrial Medicare,hospital,8.460577,4.575278,Offa Garage,Ajasse-Ipo Road,,node/13048283340,OpenStreetMap,2026-12-19
+Aromokeye pharmacy,pharmacy,8.478288,4.562465,Unity,,,node/13047975282,OpenStreetMap,2026-12-19
+Aromokeye Pharmacy,pharmacy,8.490400,4.564200,Post Office,Muritala Muhamed Way,,node/13047975283,OpenStreetMap,2026-12-19
+Fiolu Pharmacy Ltd,pharmacy,8.500589,4.555087,Ipata,Gambari Road,,node/13047974997,OpenStreetMap,2026-12-19
+One Step Pharm Ltd,pharmacy,8.470327,4.531756,Adeta,,,node/13048286603,OpenStreetMap,2026-12-19

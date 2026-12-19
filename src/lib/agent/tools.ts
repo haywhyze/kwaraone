@@ -3,6 +3,7 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
+import { findHealthPlaces } from "@/lib/health";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
 import { askGuide as askHowtoGuide } from "@/lib/guides";
@@ -147,6 +148,10 @@ async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): P
 	if (job.id === "tracker") {
 		const found = await lookupTracker(input, ctx.origin);
 		return result(found.data, found.usedSample);
+	}
+	if (job.id === "pharmacy") {
+		const places = await findHealthPlaces({ ...input, said: ctx.lastUser });
+		return result(places.data, places.usedSample);
 	}
 
 	const supabase = await createSupabaseServerClient();

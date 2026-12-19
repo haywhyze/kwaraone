@@ -137,12 +137,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "pharmacy",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "health",
 		planned: "stretch",
 		title: "Pharmacy or clinic finder",
-		description: "Find pharmacies, clinics and hospitals near an area.",
+		description:
+			"Find the nearest pharmacies, clinics and hospitals to an area in Ilorin, from OpenStreetMap, with distance in km. Call lookup with job pharmacy, their words as query and the area if they gave one.",
 		examples: [
 			"Where is the nearest pharmacy to Tanke?",
 			"Any clinic dey open near Sango?",
