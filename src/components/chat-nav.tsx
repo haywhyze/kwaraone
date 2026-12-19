@@ -30,10 +30,10 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 
 /** The row under the header of an open chat. */
 export function ChatBar({ onServices, onChats, onNew, disabled }: { onServices: () => void; onChats: () => void; onNew: () => void; disabled: boolean }) {
-	const button = "flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-control bg-sunken px-2 text-sm font-semibold text-ink hover:bg-accent-soft active:bg-accent-soft disabled:opacity-50";
+	const button = "flex h-11 min-w-0 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-control bg-sunken px-2 text-sm font-semibold text-ink hover:bg-accent-soft active:bg-accent-soft disabled:opacity-50";
 	return (
 		<nav aria-label="Chat" className="shrink-0 border-b border-line bg-surface">
-			<div className="mx-auto flex max-w-2xl gap-2 px-3 py-1.5">
+			<div className="mx-auto flex max-w-2xl gap-1.5 px-3 py-1.5">
 				<button type="button" className={button} onClick={onServices}>
 					<Icon name="services" /> Services
 				</button>
