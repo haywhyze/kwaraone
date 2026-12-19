@@ -16,3 +16,9 @@ Wards are labels only (INEC 2015 directory), with no coordinates.
   Shonga are in `../areas.csv` with no LGA. Left out: Oke Oyi (the node sits near Omu Aran, which looks wrong) and the
   second Kaiama node. Ilorin and Offa have no place node by those names in the extract; "near Ilorin" uses the centre
   of the Ilorin areas instead.
+
+GRA (changed 2026-12-19): the point is the centre of the nine OSM nodes whose names say GRA (queried once from
+overpass-api.de, bbox 8.45,4.54 to 8.51,4.61): 13047974743 (Radio Kwara, Ilofa Road), 13047974746 (Offa Road),
+13047974879 (Fate Road), 13047975226 (Ahmadu Bello Way), 13047975369 (Ipaye Road), 13048283352 (Flower Garden Road),
+13048286702 (Forest Road), 13048286719 (Aderemi Adeleye Street), 13048286734 (Umaru Audi Road). It was the Ipaye Road
+node alone, on the south-west edge and about 1.5 km from this centre.
