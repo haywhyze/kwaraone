@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { ReportEvent, ReportStatus } from "@/lib/report-lifecycle";
+import { publicTimeline } from "@/lib/report-updates";
+import { progressLabel, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // Job 1b: what an office sees, and what it can do. Server only (service role).
@@ -12,6 +13,7 @@ export type OfficerReport = {
 	area: string | null;
 	lga: string | null;
 	status: ReportStatus;
+	status_label: string;
 	report_count: number;
 	created_at: string;
 	updated_at: string;
@@ -47,7 +49,7 @@ function openFor(fromIso: string, toIso?: string | null): string {
 export async function getOfficerReports(office: string): Promise<OfficerReport[]> {
 	const { data, error } = await db()
 		.from("reports")
-		.select("code, category, summary, area, lga, status, report_count, created_at, updated_at, fixed_at, fix_note, fix_photo_url, is_sample, reopened_at, report_events(id, actor, kind, text, created_at, media_url)")
+		.select("code, category, summary, area, lga, status, report_count, created_at, updated_at, fixed_at, fix_note, fix_photo_url, is_sample, reopened_at, report_events(*)")
 		.eq("office", office)
 		.order("updated_at", { ascending: false })
 		.limit(200);
@@ -58,12 +60,13 @@ export async function getOfficerReports(office: string): Promise<OfficerReport[]
 			report_events: ReportEvent[];
 			fixed_at: string | null;
 		};
-		const sorted = [...events].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
+		const sorted = publicTimeline(events);
 		const where = [r.area, r.lga].filter(Boolean).join(", ") || "area not placed";
 		const many = r.report_count === 1 ? "1 report" : `${r.report_count} reports`;
 		const age = r.status === "fixed" ? `fixed after ${openFor(r.created_at, fixed_at)}` : `open ${openFor(r.created_at)}`;
 		return {
-			...(r as Omit<OfficerReport, "line" | "chased" | "last_event" | "dispute">),
+			...(r as Omit<OfficerReport, "status_label" | "line" | "chased" | "last_event" | "dispute">),
+			status_label: progressLabel(r.status, sorted),
 			line: `${r.summary} · ${where} · ${many} · ${age}`,
 			chased: sorted.some((e) => e.kind === "chased" && (!r.reopened_at || e.created_at >= r.reopened_at)),
 			dispute: r.status === "reopened" ? sorted.findLast((e) => e.kind === "reopened") ?? null : null,

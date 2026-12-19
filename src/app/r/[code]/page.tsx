@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useLive } from "@/lib/use-live";
 import { AppHeader, Card, HeaderLink, PageError, PageLoading, Pill, SampleTag, SectionLabel, Timeline, TimelineItem } from "@/components/ui";
 import { Evidence, ReportUpdate } from "@/components/report-update";
-import { STATUS, STAGES, nextStage, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
+import { STATUS, progressLabel, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
 
 type Page = {
 	canAttach: boolean;
@@ -68,8 +68,6 @@ export default function ReportPage() {
 	if (!page) return error ? <PageError message={error} /> : <PageLoading label="Loading…" />;
 
 	const r = page.report;
-	const next = nextStage(r.status);
-	const reached = next ? STAGES.indexOf(next) : STAGES.length;
 	const legacyFix = r.status === "fixed" && !page.events.some((e) => e.kind === "fixed");
 
 	// When many residents report the same problem the log repeats itself: a "Merged" line and a
@@ -95,17 +93,12 @@ export default function ReportPage() {
 				</p>
 				<Card className="mt-5 px-4 pt-4 pb-3.5">
 					<div role="status">
-						<p className="text-lg font-semibold text-accent-strong">{STATUS[r.status]}</p>
-						<ol aria-label="Office stages" className="my-2 flex gap-1">
-							{STAGES.map((stage, i) => (
-								<li key={stage} aria-current={i === reached - 1 ? "step" : undefined}
-									className={`h-1.5 flex-1 rounded-full ${i < reached ? "bg-accent" : "bg-line"}`}>
-									<span className="sr-only">{STATUS[stage]}{i >= reached && " (not yet)"}</span>
-								</li>
-							))}
-						</ol>
-						<p className="text-sm text-ink-3">
-							{next ? reached === 0 ? "Waiting for the office to acknowledge this report." : `Next · ${STATUS[next]}` : `Marked fixed · ${when(r.fixed_at ?? r.updated_at)}`}
+						<p className="text-lg font-semibold break-words text-accent-strong">{progressLabel(r.status, page.events)}</p>
+						<p className="mt-1 text-sm text-ink-3">
+							{r.status === "fixed" ? `Marked fixed · ${when(r.fixed_at ?? r.updated_at)}`
+								: r.status === "new" ? "Waiting for the office to respond."
+								: r.status === "reopened" ? "The office has been alerted to the dispute."
+								: "Open · Updates from the office appear here."}
 						</p>
 					</div>
 					{latestUpdate && (
@@ -155,7 +148,7 @@ export default function ReportPage() {
 					<Timeline>
 						{events.map((e) => (
 							<TimelineItem key={e.id} tone={e.kind === "merged" ? "sample" : "accent"} meta={`${WHO[e.actor]} · ${when(e.created_at)}`}>
-								<span id={e === latestUpdate ? "latest-update" : undefined} className="scroll-mt-5 font-semibold">{KIND[e.kind] ?? e.kind}.</span> {e.text}
+								<span id={e === latestUpdate ? "latest-update" : undefined} className="scroll-mt-5 font-semibold break-words">{e.stage_label ?? KIND[e.kind] ?? e.kind}.</span> {e.text}
 								{e.media_url && <Evidence url={e.media_url} />}
 							</TimelineItem>
 						))}
