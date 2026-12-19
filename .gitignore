@@ -59,3 +59,7 @@ next-env.d.ts
 # Local tool output (Codex attachments, Playwright MCP logs and scripts)
 /.codex-attachments/
 /.playwright-mcp/
+/.local-audit/
+/.playwright-cli/
+/test-results/
+/playwright-report/
