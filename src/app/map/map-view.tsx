@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { JOBS, getJob } from "@/lib/jobs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -46,6 +46,34 @@ function hasCoords(row: Row): row is Pin {
 	return typeof row.lat === "number" && typeof row.lng === "number";
 }
 
+/**
+ * Pins that sit on the same point (two harvest posts at Share, a motor park's destinations) are
+ * fanned out in a small ring around it, a fixed number of screen pixels wide at any zoom, so each
+ * one can be tapped. Returns where to draw each pin, and the true point it belongs to.
+ */
+function spread(pins: Pin[], zoom: number): { pin: Pin; at: [number, number]; from?: [number, number] }[] {
+	const groups = new Map<string, Pin[]>();
+	for (const p of pins) {
+		const key = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+		groups.set(key, [...(groups.get(key) ?? []), p]);
+	}
+	const degPerPx = 360 / (256 * 2 ** zoom);
+	return [...groups.values()].flatMap((group) => {
+		if (group.length === 1) return [{ pin: group[0]!, at: [group[0]!.lat, group[0]!.lng] as [number, number] }];
+		const radiusPx = 18 + Math.max(0, group.length - 6) * 3;
+		const { lat, lng } = group[0]!;
+		const from: [number, number] = [lat, lng];
+		return group.map((pin, i) => {
+			const angle = (2 * Math.PI * i) / group.length - Math.PI / 2;
+			const at: [number, number] = [
+				lat - radiusPx * Math.sin(angle) * degPerPx * Math.cos((lat * Math.PI) / 180),
+				lng + radiusPx * Math.cos(angle) * degPerPx,
+			];
+			return { pin, at, from };
+		});
+	});
+}
+
 function formatDate(pin: Pin): string {
 	const date = new Date(pin.observed_on ?? pin.created_at);
 	return date.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
@@ -56,6 +84,7 @@ export default function MapView() {
 	const [filter, setFilter] = useState<string | null>(null);
 	const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 	const [live, setLive] = useState(false);
+	const [zoom, setZoom] = useState(13);
 
 	useEffect(() => {
 		const supabase = createSupabaseBrowserClient();
@@ -140,6 +169,7 @@ export default function MapView() {
 
 	const activeFilter = filter && jobs.includes(filter) ? filter : null;
 	const shown = activeFilter ? pins.filter((p) => p.job === activeFilter) : pins;
+	const placed = useMemo(() => spread(shown, zoom), [shown, zoom]);
 
 	return (
 		<div className="relative flex min-h-0 flex-1 flex-col">
@@ -165,10 +195,14 @@ export default function MapView() {
 						maxZoom={19}
 					/>
 					<FitToFilter filter={activeFilter} pins={shown} />
-					{shown.map((pin) => (
+					<ZoomWatch onZoom={setZoom} />
+					{placed.map(({ pin, at, from }) =>
+						from ? <Polyline key={`line-${pin.id}`} positions={[from, at]} pathOptions={{ color: "#525252", weight: 1, opacity: 0.5 }} interactive={false} /> : null,
+					)}
+					{placed.map(({ pin, at }) => (
 						<CircleMarker
 							key={pin.id}
-							center={[pin.lat, pin.lng]}
+							center={at}
 							radius={pin.count && pin.count > 1 ? Math.min(9 + pin.count * 2, 20) : 9}
 							pathOptions={
 								pin.is_sample
@@ -268,5 +302,12 @@ function FitToFilter({ filter, pins }: { filter: string | null; pins: Pin[] }) {
 			{ padding: [40, 40], maxZoom: 14 },
 		);
 	}, [filter, pins, map]);
+	return null;
+}
+
+/** Keeps the parent's zoom level in step with the map, for spreading pins in screen pixels. */
+function ZoomWatch({ onZoom }: { onZoom: (zoom: number) => void }) {
+	const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
+	useEffect(() => onZoom(map.getZoom()), [map, onZoom]);
 	return null;
 }
