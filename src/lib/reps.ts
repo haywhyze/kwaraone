@@ -117,9 +117,11 @@ export async function lookupReps(input: RepsInput): Promise<RepsResult> {
 	// People asking for their State Assembly member: record it, so the team knows the list is wanted.
 	if (office === "assembly") await logDemand(input.said || input.query);
 
+	// Everyone in Ilorin has both: the member they asked about comes first, the other follows.
 	const members = [
 		...(office !== "senate" && house ? [house] : []),
-		...(office !== "house" && senator ? [senator] : []),
+		...(senator ? [senator] : []),
+		...(office === "senate" && house ? [house] : []),
 	];
 	// For "assembly", give the federal members as what KwaraOne does have, after saying there's no state list.
 	const shown = office === "assembly" ? [house, senator].filter((r): r is RepRow => Boolean(r)) : members;
@@ -136,7 +138,7 @@ export async function lookupReps(input: RepsInput): Promise<RepsResult> {
 			message: [
 				office === "assembly"
 					? "Start by saying there's no State Assembly list yet (their request is logged; don't call log_demand); then give the federal members below as the ones KwaraOne has."
-					: "Name each member with office and constituency.",
+					: "Name the member they asked about first, with office and constituency, then the other member as also representing them. If they asked only about writing to one member, draft only to that one.",
 				draft ? DRAFT : "Offer to draft a short message they can copy.",
 				"Only use names from members. Never write a source, a date or 'confirm against' line yourself: the exact line is added to the end of your reply.",
 			].join(" "),
