@@ -389,12 +389,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "blooddonors",
-		shape: "soon",
-		plannedShape: "post",
+		shape: "ask",
+		plannedShape: "ask",
 		group: "health",
-		title: "Blood donor alerts",
-		description: "Find or become a blood donor when a hospital needs blood.",
-		examples: ["We need O negative blood urgently", "I wan donate blood", "Any blood donor near UITH?"],
+		title: "Blood donation guide",
+		description:
+			"Who can donate blood, what happens when you donate and when you must wait, from the National Blood Service Agency and WHO pages. A guide only: KwaraOne can't find donors or blood. Always call ask_guide with job blooddonors and the person's own words as topic, also when they need blood or a donor (the tool gives the reply); never mention 112 or any other phone number.",
+		examples: ["I wan donate blood", "Can I donate blood after a tattoo?", "How often can I give blood?"],
 	},
 	{
 		id: "medprices",
