@@ -42,7 +42,8 @@ export type Tab = (typeof TABS)[number]["id"];
 /**
  * The four main places, within thumb reach. Fixed to the bottom of the screen unless `inline`
  * (the map lays it out as the last row of a full-height column). Pages with the fixed bar leave
- * room for it with bottom padding (pb-24).
+ * room for it with bottom padding (pb-24). Anything that covers the screen (a sheet, a modal) must sit
+ * above its z-[1001]: use a native <dialog> opened with showModal(), or z-[1100] or higher.
  */
 export function TabBar({ current, inline }: { current: Tab; inline?: boolean }) {
 	return (

@@ -277,9 +277,10 @@ export default function BoardPage() {
 			)}
 
 			{posting && feed && (
-				<div className="fixed inset-0 z-40 flex items-end bg-black/40" role="dialog" aria-modal="true" aria-label="Post to the board">
+				// z-[1100]: above the bottom tab bar (z-[1001]), like the sign-in sheet.
+				<div data-post-sheet className="fixed inset-0 z-[1100] flex items-end bg-black/40" role="dialog" aria-modal="true" aria-label="Post to the board">
 					<form
-						className="mx-auto w-full max-w-xl space-y-3 rounded-t-2xl bg-surface p-4"
+						className="mx-auto max-h-dvh w-full max-w-xl space-y-3 overflow-y-auto rounded-t-2xl bg-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
 						onSubmit={(e) => {
 							e.preventDefault();
 							void submit();
