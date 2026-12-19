@@ -6,14 +6,28 @@ import type { ReactNode } from "react";
  * from the tokens in app/globals.css; no screen should need a colour or radius of its own.
  */
 
+/**
+ * The KwaraOne mark (also public/logo.svg): a K drawn as a "1" and a chevron, in a tile with one
+ * tight corner like a chat bubble.
+ */
+export function Logo({ className = "h-8 w-8" }: { className?: string }) {
+	return (
+		<svg viewBox="0 0 64 64" className={`shrink-0 ${className}`} aria-hidden>
+			<path d="M16 0H48A16 16 0 0 1 64 16V48A16 16 0 0 1 48 64H5A5 5 0 0 1 0 59V16A16 16 0 0 1 16 0Z" className="fill-accent" />
+			<g fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+				<path d="M16 24l7-7v30" />
+				<path d="M47 17L35 32l12 15" />
+			</g>
+		</svg>
+	);
+}
+
 /** Top bar: the KwaraOne mark (back to chat), an optional page title, and links on the right. */
 export function AppHeader({ title, subtitle, sticky, children }: { title?: string; subtitle?: ReactNode; sticky?: boolean; children?: ReactNode }) {
 	return (
 		<header className={`z-[1001] flex min-h-14 items-center gap-1.5 border-b border-line bg-surface px-4 py-1.5 ${sticky ? "sticky top-0" : ""}`}>
 			<Link href="/" className="-ml-1 flex min-h-11 shrink-0 items-center gap-2 rounded-control pl-1 pr-1.5" aria-label={title ? "Back to chat" : undefined}>
-				<span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-accent text-sm font-bold text-white">
-					K
-				</span>
+				<Logo />
 				<span className="flex flex-col leading-tight">
 					<span className="text-lg font-bold tracking-tight text-ink">KwaraOne</span>
 					{subtitle}

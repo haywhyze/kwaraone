@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProviderChat } from "@/components/provider-chat";
 import { useLive } from "@/lib/use-live";
+import { Logo } from "@/components/ui";
 
 // Teacher console for the lesson teachers mini app: Today, This week and Students tabs.
 // Each lesson due today (or earlier and not yet marked) has Held and Missed buttons and a note box.
@@ -113,9 +114,9 @@ export default function TutorConsole({ miniapp }: { miniapp: string }) {
 		<div className="min-h-dvh bg-neutral-50 pb-10">
 			<header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/95 backdrop-blur">
 				<div className="flex items-center gap-2 px-4 py-3">
-					<Link href="/" aria-label="KwaraOne home" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-700 text-sm font-bold text-white">
-						K
-					</Link>
+					<Link href="/" aria-label="KwaraOne home" className="shrink-0">
+					<Logo />
+				</Link>
 					<div className="min-w-0 flex-1">
 						<p className="truncate text-sm font-semibold text-neutral-900">
 							{data.provider.name}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLive } from "@/lib/use-live";
+import { Logo } from "@/components/ui";
 
 type Report = {
 	code: string;
@@ -104,7 +105,7 @@ export default function OfficerPage() {
 		<div className="min-h-dvh bg-neutral-50">
 			<header className="flex items-center gap-2 border-b border-neutral-200 bg-white px-4 py-3">
 				<Link href="/" className="flex items-center gap-2">
-					<span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700 text-sm font-bold text-white">K</span>
+					<Logo />
 					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
 				</Link>
 				<span className="text-sm text-neutral-400">/</span>
@@ -301,7 +302,7 @@ function OfficerLogin({ onDone }: { onDone: () => void }) {
 		<div className="min-h-dvh bg-neutral-50">
 			<header className="flex items-center gap-2 border-b border-neutral-200 bg-white px-4 py-3">
 				<Link href="/" className="flex items-center gap-2">
-					<span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700 text-sm font-bold text-white">K</span>
+					<Logo />
 					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
 				</Link>
 			</header>
