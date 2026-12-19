@@ -454,7 +454,7 @@ export const JOBS: Job[] = [
 		group: "home",
 		title: "Electricity help",
 		description:
-			"How to report a power outage or fault to IBEDC, buy a prepaid token and complain about an electricity bill, from official IBEDC and NERC pages. A guide only: KwaraOne can't buy tokens, see outages or contact IBEDC. Call ask_guide with job power and the person's own words as topic. Use this, not file_report, when someone says their light is off or asks who to tell about light, a token or a bill; file a report only if they ask to report it to government or it is a public streetlight.",
+			"How to report a power outage or fault to IBEDC, buy a prepaid token and complain about an electricity bill, from official IBEDC and NERC pages. A guide only: KwaraOne can't buy tokens, see outages or contact IBEDC. Call ask_guide with job power and the person's own words as topic. When someone tells you their light has been off in a named area (an outage, a transformer, a streetlight) without asking a question, that is a report: call file_report with category power first, never ask_guide instead. A line on how to tell IBEDC is added after your reply automatically, so don't write IBEDC contacts yourself in that reply. When they ask a question (who do I tell about light, how do I buy a token, my bill is too high), call ask_guide with job power, then offer to file a power report if their light is off.",
 		examples: ["How I go buy light token?", "Light don go since yesterday, who I go tell?", "My light bill is too high"],
 	},
 	{

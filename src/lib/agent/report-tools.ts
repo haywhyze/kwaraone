@@ -136,7 +136,7 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 			...result,
 			link: `${ctx.origin}/r/${result.code}`,
 			checked: "Office list from KwaraOne's data notes (directory leads, not verified routing).",
-			...(powerLine ? { say: powerLine, electricity_help: "A line on how to tell IBEDC, the power company, is added after your reply. Don't write it yourself." } : {}),
+			...(powerLine ? { say: powerLine, electricity_help: "The app appends the IBEDC line itself. Don't write IBEDC contacts and don't mention that a line is added." } : {}),
 		});
 	}
 
