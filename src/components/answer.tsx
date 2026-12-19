@@ -1,3 +1,4 @@
+import { YORUBA_FEEDBACK } from "@/lib/yoruba";
 import { tripToken } from "@/lib/trip-map";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -24,7 +25,7 @@ const BULLET = /^\s*[-•]\s+(.*)$/;
 const STEP = /^\s*(\d{1,2})[.)]\s+(.*)$/;
 // The fixed label lines from lib/sample-label.ts and the lookup tools: where a figure came from and when.
 const NOTE =
-	/\(source:|^Source:|^Roads ©|^Daytime plan|^Keke and okada are restricted|^Checked on |^Published estimates?,|^Posted by the |^Figures marked |^Listings marked |\b(?:written|taken on|counted on) \d{4}-\d{2}-\d{2}/i;
+	/\(source:|^Source:|^Orísun:|^Àwọn ọ̀nà ©|^Fún ọ̀sán\.|^Ní Kwara, a kò gba|^Roads ©|^Daytime plan|^Keke and okada are restricted|^Checked on |^Published estimates?,|^Posted by the |^Figures marked |^Listings marked |\b(?:written|taken on|counted on) \d{4}-\d{2}-\d{2}/i;
 
 function parse(text: string): Block[] {
 	const blocks: Block[] = [];
@@ -61,7 +62,7 @@ function parse(text: string): Block[] {
 }
 
 // A report or request page ("/r/KW-4821", or its full URL), any other web address, or a naira amount or range.
-const TOKEN = /((?:https?:\/\/[^\s/]+)?\/(?:r|req)\/(?:KW|RQ)-\d{4,6}|https?:\/\/[^\s<>"]+|₦\s?[\d,]+(?:\.\d+)?(?:\s?(?:–|-|to)\s?₦\s?[\d,]+(?:\.\d+)?)?)/gi;
+const TOKEN = /((?:https?:\/\/[^\s/]+)?\/(?:r|req)\/(?:KW|RQ)-\d{4,6}|https?:\/\/[^\s<>"]+|₦\s?[\d,]+(?:\.\d+)?(?:\s?(?:–|-|to|sí)\s?₦\s?[\d,]+(?:\.\d+)?)?)/gi;
 const PAGE = /^(?:https?:\/\/[^\s/]+)?(\/(?:r|req)\/(?:KW|RQ)-\d{4,6})$/i;
 const LINK = "font-medium underline underline-offset-2";
 
@@ -123,7 +124,7 @@ export function Answer({ text }: { text: string }) {
 							<svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
 								<path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
 							</svg>
-							View route on map<span className="sr-only"> (opens in a new tab)</span>
+							{text.endsWith(YORUBA_FEEDBACK) ? "Wo ọ̀nà náà lórí máàpù" : <>View route on map<span className="sr-only"> (opens in a new tab)</span></>}
 						</a>
 					);
 				}

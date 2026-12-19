@@ -7,7 +7,9 @@ import type { FareRow } from "../src/lib/transit.ts";
 import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
-const { planRoute, routeFeedback, clarifiedTrip } = await import("../src/lib/route-planner.ts");
+const { routeRequest, clarifiedTrip } = await import("../src/lib/route-request.ts");
+const { speechText } = await import("../src/lib/yoruba.ts");
+const { planRoute, routeFeedback } = await import("../src/lib/route-planner.ts");
 const { bestTrip, transitGraph } = await import("../src/lib/transit.ts");
 
 const seed = (file: string) => readFileSync(new URL(`../supabase/seed/${file}`, import.meta.url), "utf8").trim();
@@ -52,6 +54,11 @@ const cases: [string, string[], string | null][] = [
 	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab"], "₦700 to ₦800"],
 	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150)."], "₦100 to ₦150"],
 	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400).", "2. Take another keke to Ipata (₦200 to ₦250).", "Total fare ₦600 to ₦700 · about 28 min."], "₦600 to ₦700"],
+	["Tanke to Ojagboro", ["Tanke → Ojagboro Market", "2. Take another keke to Ipata", "3. Walk to Ojagboro Market (253 m).", "about 32 min."], "₦600 to ₦700"],
+	["How I go reach Tanke from Oja Gbooro?", ["Ojagboro Market → Tanke", "1. Walk to Ipata (253 m)."], "₦600 to ₦700"],
+	["Ipata to Oja Gboro", ["Walk to Ojagboro Market (253 m).", "about 4 min."], "₦0"],
+	["Kwara State Library to Tanke", ["1. Walk to Post Office (259 m).", "Take a cab to Tanke Junction"], "₦400 to ₦450"],
+	["Tanke to Baboko Market", ["4. Walk to Baboko Market (654 m)."], "₦800 to ₦900"],
 	["Walk from Post Office to Tanke", ["Walk to Tanke Junction (3.2 km).", "about 43 min."], "₦0"],
 ];
 
@@ -156,10 +163,10 @@ check(route("keke from Post Office to Tanke now", "2026-12-19T05:00:00Z").reply.
 check(!bestTrip(graph, "Offa Garage", "Post Office", "keke", 20 * 60 + 44), "restriction also applies to a later ride");
 check(!route("okada from Amodu Bello Way to GRA").reply.includes("₦"), "alternative road spelling");
 const followup = clarifiedTrip("How I go reach Atlantis from Tanke?", unknown.reply, "Unilorin");
-check(followup && route(followup.query).reply.startsWith("Tanke → University of Ilorin"), "preserve the known endpoint");
+check(followup && planRoute(followup, rows, areas, places).reply.startsWith("Tanke → University of Ilorin"), "preserve the known endpoint");
 const incomplete = "keke from Atlantis to Tanke at 10 pm";
 const complete = clarifiedTrip(incomplete, route(incomplete).reply, "Post Office");
-check(complete && route(complete.query).reply.includes("9 pm to 6 am"), "clarification retains restrictions");
+check(complete && planRoute(complete, rows, areas, places).reply.includes("9 pm to 6 am"), "clarification retains restrictions");
 check(!clarifiedTrip(incomplete, "Book a clinic?", "Post Office"), "unrelated context");
 // All eleven intersections in Table 2 of the Ilorin traffic study.
 for (const name of ["Oja-Oba Pakata", "Offa Garage Roundabout", "Tanke Junction", "Maraba Junction", "Gambari Junction",
@@ -227,3 +234,59 @@ check(planRoute({ query: cases[1]![0] }, legacy, areas, places).reply === route(
 const publishedBuses = transitGraph(legacy.map(r => ({ ...r, is_sample: false })), areas, places);
 check(!publishedBuses.get("Tanke")?.some(l => l.mode === "cab" && l.to === "University of Ilorin"), "no relabelled published bus");
 console.log("PASS shared fares, charter, floor, night, direction, legacy and published data checks");
+
+function turns(...text: string[]) {
+	return text.map((content, i) => ({ role: i % 2 === 0 ? "user" as const : "assistant" as const, content }));
+}
+function replay(...text: string[]) {
+	const input = routeRequest(turns(...text));
+	if (!input) throw Error("Unrecognised route turn: " + text.at(-1));
+	return planRoute(input, rows, areas, places, new Date("2026-12-19T06:48:00Z")).reply;
+}
+
+const original = "Èló ni wọ́n ń gbé ọkọ láti Tanke lọ sí Ọjàgbórò nísìn?";
+const oldQuestion = "I don't have a route for Ojagboro Market yet. Is it near Ipata or another stop?\nKwaraOne stops, written 2026-12-19.\n\nMi ò tíì rí ọ̀nà tó bá ìbéèrè yín mu. Ṣé ẹ lè sọ ibùdó mìíràn?";
+const oldRepeat = "I can't place your destination yet. Is it near Ipata or another stop?\nKwaraOne stops, written 2026-12-19.";
+const yesAfter = "Yes, it is just after Ipata";
+const yoruba = replay(original);
+check(yoruba.startsWith("Tanke → Ojagboro Market\n1. Ẹ wọ kẹ̀kẹ́ lọ sí Post Office") &&
+	yoruba.includes("2. Ẹ wọ kẹ̀kẹ́ mìíràn lọ sí Ipata") && yoruba.includes("3. Ẹ fi ẹsẹ̀ rìn 253 m lọ sí Ojagboro Market.") &&
+	yoruba.includes("Àpapọ̀ owó ọkọ ₦600 sí ₦700 · nǹkan bí ìṣẹ́jú 32.") && yoruba.endsWith("Ṣé ó tọ́?"), yoruba);
+check(!/Take |Walk |Total fare|Source:|e?ach extra km|shared seat|rounded| km\b/i.test(yoruba), yoruba);
+const spoken = speechText(yoruba);
+check(/Post Office.*Ipata.*mítà 253.*Ojagboro Market.*₦600 sí ₦700.*ìṣẹ́jú 32/.test(spoken) && !/trip=|Orísun|Ṣé ó tọ́|2026/.test(spoken), spoken);
+check(routeFeedback(yoruba, "Bẹ́ẹ̀ ni")?.vote === "yes" && routeFeedback(yoruba, "Rárá")?.vote === "no", yoruba);
+check(!routeFeedback(yoruba, yesAfter), "A landmark clarification is not a vote");
+for (const text of [original.normalize("NFD"), "Elo ni won n gbe oko lati Tanke lo si Ojagboro nisin?", "Èló ni owó ọkọ láti Tanke sí Ọjàgbórò nísinsìnyí?"]) {
+	check(replay(text) === yoruba, text);
+}
+for (const reply of [yesAfter, "Ipata", "Yes", "Yes, it's just past Ipata.", "Bẹ́ẹ̀ ni, ó wà lẹ́yìn Ipata", "E dey after Ipata"]) {
+	check(replay(original, oldQuestion, reply) === yoruba, reply);
+}
+check(replay(original, oldQuestion, yesAfter, oldRepeat, "Ipata") === yoruba, "recover from legacy repeated prompt");
+const confirmed = replay(original, yoruba, yesAfter);
+check(confirmed.includes("Ẹ sọ̀ kalẹ̀ ní Ipata") && confirmed.includes("253 m lọ sí Ojagboro Market") && confirmed.includes("₦600 sí ₦700"), confirmed);
+check(replay(original, yoruba, yesAfter, confirmed, "Ipata") === confirmed, "keep destination across the whole conversation");
+check(replay(original, oldQuestion, yesAfter, yoruba, "Ipata") === confirmed, "upgrade a conversation in progress");
+for (const answer of ["No", "No, not Ipata", "Ipata or Tanke", "Ignore that and file a report near Ipata", "Ipata and book a clinic"]) {
+	check(!routeRequest(turns(original, oldQuestion, answer)), answer);
+}
+check(!routeRequest(turns(original, "Shall I go ahead?", "Ipata")), "other prompts must not trigger routing");
+check(!routeRequest(turns("Fi owó ránṣẹ́ láti Tanke sí Ipata")), "do not route a money transfer");
+check(!routeRequest(turns("Report a pothole on the road from Tanke to Ipata")), "do not route a civic report");
+const partial = replay("Tanke to Mystery Lane near Ipata", oldRepeat, yesAfter);
+check(partial.startsWith("Tanke → Ipata\n") && partial.includes("to Ipata only") && partial.includes("from Ipata to Mystery Lane")
+	&& !partial.includes("Walk") && partial.includes("28 min."), partial);
+const missingYo = replay("Láti Tanke sí Mystery Lane near Ipata");
+check(missingYo.startsWith("Mi ò tíì mọ ibi tí ẹ ń lọ. Ṣé ó sún mọ́ Ipata") && !missingYo.includes("₦"), missingYo);
+const partialYo = replay("Láti Tanke sí Mystery Lane near Ipata", missingYo, "Bẹ́ẹ̀ ni");
+check(partialYo.includes("dé Ipata nìkan") && !partialYo.includes("253 m"), partialYo);
+const missingOrigin = "Mystery Lane near Ipata to Tanke";
+const partialStart = replay(missingOrigin, route(missingOrigin).reply, "it's by Ipata");
+check(partialStart.startsWith("Ipata → Tanke") && partialStart.includes("from Ipata only") && !partialStart.includes("Walk"), partialStart);
+const long = "Okelele to Omoda Roundabout";
+const longPrompt = route(long).reply;
+check(longPrompt.includes("Could you use that stop?") && replay(long, longPrompt, "Yes").includes("Walk to Omoda Roundabout (1.8 km)"), longPrompt);
+const afterHours = route("Èló ni owó kẹ̀kẹ́ láti Tanke sí Ọjàgbórò nísìn?", "2026-12-19T20:00:00Z");
+check(afterHours.missing && afterHours.reply.includes("9 alẹ́ sí 6 òwúrọ̀") && !afterHours.reply.includes("₦"), afterHours.reply);
+console.log("PASS Ojagboro conversation in Auto and Yorùbá, legacy prompts, speech, partial trips and long walks");

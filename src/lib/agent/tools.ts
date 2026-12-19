@@ -181,10 +181,12 @@ async function withLandmarks(outcome: ToolOutcome, input: z.infer<typeof LookupI
 	}
 }
 
-async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): Promise<ToolOutcome> {
+type ToolContext = ReportContext & { yoruba?: boolean };
+
+async function lookup(input: z.infer<typeof LookupInput>, ctx: ToolContext): Promise<ToolOutcome> {
 	// The planner resolves both landmarks and writes the complete, priced itinerary.
 	if (input.job === "fares") {
-		const fare = await lookupFare({ ...input, query: ctx.lastUser || input.query });
+		const fare = await lookupFare({ ...input, query: ctx.lastUser || input.query, yoruba: ctx.yoruba });
 		return { ...result(fare, fare.usedSample), finalReply: fare.reply };
 	}
 	return withLandmarks(await lookupRows(input, ctx), input);
@@ -333,7 +335,7 @@ async function logDemand(input: z.infer<typeof LogDemandInput>): Promise<ToolOut
 
 // ---- Dispatcher ----
 
-export async function runTool(name: string, rawInput: unknown, ctx: ReportContext): Promise<ToolOutcome> {
+export async function runTool(name: string, rawInput: unknown, ctx: ToolContext): Promise<ToolOutcome> {
 	try {
 		if (isReportTool(name)) return await runReportTool(name, rawInput, ctx);
 		switch (name) {

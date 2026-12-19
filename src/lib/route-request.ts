@@ -1,0 +1,174 @@
+import { normalise } from "@/lib/areas";
+import { accessWalks, junctionIds, stopAliases } from "@/lib/roads.generated";
+import type { Hire } from "@/lib/fare-model";
+import type { Preference } from "@/lib/transit";
+import { YORUBA_FEEDBACK } from "@/lib/yoruba";
+
+export type FareInput = {
+	query: string; from?: string; to?: string; mode?: string; yoruba?: boolean;
+	nearby?: { side: 0 | 1; stop: string; replace: boolean };
+	confirmWalkFrom?: string;
+};
+
+export function toMode(text: string | undefined): Preference | "bus" {
+	const t = normalise(text ?? "").replace(/\bbus (stop|terminal)\b/g, "");
+	if (/\b(keke|napep|maruwa|tricycle|marwa)\b/.test(t)) return "keke";
+	if (/\b(okada|achaba|bike|motorbike|motorcycle|inaga)\b/.test(t)) return "okada";
+	if (/\b(cab|taxi|taxicab|takisi)\b/.test(t)) return "cab";
+	if (/\b(bus|danfo|korope|coaster)\b/.test(t)) return "bus";
+	if (/\b(walk|walking|on foot|trek)\b/.test(t)) return "walk";
+	return null;
+}
+
+export function hireType(text: string): Hire {
+	const words = normalise(text);
+	if (/\b(cha[rt]ter(?:ed|ing)?|private|whole (?:car|vehicle)|hire|a drop)\b/.test(words)) return "charter";
+	if (/\b(shared?|per seat|per person)\b/.test(words)) return "shared";
+	return null;
+}
+
+// Only shortcut unambiguous travel wording. Other jobs may also mention
+// "láti ... sí ..." (from ... to ...), for example a money transfer.
+function yorubaEnds(text: string): [string, string] | null {
+	const words = normalise(text);
+	const m = /^(.*?)\blati (.+?) (?:lo )?si (.+)$/.exec(words);
+	if (!m || (m[1] && !/\b(oko|keke|okada|takisi|ona|de|rin|lo)\b/.test(m[1]))) return null;
+	return [m[2]!, m[3]!.replace(/ (?:nisin(?:sinyi)?|nisinyi|bayii?|lowolowo)$/, "")];
+}
+
+export const isYorubaRoute = (text: string) => !!yorubaEnds(text);
+
+/** Split before matching names. In "how I go reach Y from X", X is the origin. */
+export function splitRoute(text: string): [string, string] | null {
+	const yo = yorubaEnds(text);
+	if (yo) return yo;
+	const t = text.trim().replace(/[?.!]+$/, "").replace(/^(?:abeg|please)\b[ ,]*/i, "")
+		.replace(/\s+(?:(?:na )?how much|please|abeg|on foot|(?:(?:by|in|with|on) )?(?:a )?(?:(?:shared|private|cha[rt]ter(?:ed)?) )?(?:keke|okada|bike|cab|taxi|bus)(?: fare)?|(?:by )?cha[rt]ter(?:ed)?)$/i, "")
+		.replace(/^(?:(?:how much(?: is)?|wetin be|the|transport|fare|price|cost|of|by|keke(?: napep)?|okada|bus|cab|taxi|bike|shared|private|cha[rt]ter(?:ed|ing)?|hire|a(?= (?:cab|bike|keke|taxi|shared|private|cha[rt]ter))|route|directions|walk|walking|trek)\s+)+/i, "");
+	const [before, after] = t.split(/\bfrom\s+/i);
+	if (before && after && !/\b(to|go|reach)\b/i.test(after)) {
+		const destination = before.replace(/^.*\b(?:to|reach|go)\s+/i, "").trim();
+		if (destination) return [after.trim(), destination];
+	}
+	const forward = (after ?? t)
+		.replace(/^(?:between|i dey|i am at|i'm at)\s+/i, "")
+		.replace(/,?\s+(?:how (?:do|can) i (?:get|go) to|how i (?:fit )?go reach|i (?:wan|want to) go(?: to)?)\s+/i, " to ")
+		.match(/^(.+?)(?:\s+(?:to|go(?: reach)?|reach|till|and|-)\s+|\s*(?:→|->)\s*)(.+)$/i);
+	return forward ? [forward[1]!.trim(), forward[2]!.trim()] : null;
+}
+
+const compact = (s: string) => normalise(s).replaceAll(" ", "");
+const stopIndex = new Map<string, string>();
+for (const [name, aliases] of Object.entries(stopAliases)) {
+	for (const label of [name, ...aliases]) {
+		const key = compact(label);
+		// A new landmark alias must not displace an existing boarding point.
+		if (!stopIndex.has(key) || label === name) stopIndex.set(key, name);
+	}
+}
+
+export function stopName(label: string) {
+	const key = compact(label);
+	const code = key.toUpperCase();
+	return stopIndex.get(key) ?? (Object.hasOwn(junctionIds, code) ? junctionIds[code] : null);
+}
+
+export function departure(query: string, now: Date) {
+	const nowInLagos = ((now.getUTCHours() + 1) % 24) * 60 + now.getUTCMinutes();
+	const nowInYoruba = isYorubaRoute(query) && /\b(?:nisin(?:sinyi)?|nisinyi|bayii?|lowolowo)$/.test(normalise(query));
+	let minutes: number | null = nowInYoruba ? nowInLagos : null;
+	const time = /\b(?:(?:at|by|around|for|leaving)\s+)?(?:(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?|([01]?\d|2[0-3]):([0-5]\d)|(?:right )?now|tonight|this night|at night|midnight|noon)\b/i;
+	const text = query.replace(time, (match, hour, min, ap, hh, mm) => {
+		if (ap) {
+			if (+hour > 12 || +hour < 1) return match;
+			minutes = ((+hour % 12) + (ap.toLowerCase() === "p" ? 12 : 0)) * 60 + Number(min ?? 0);
+		} else if (hh) minutes = +hh * 60 + +mm;
+		else if (/now/i.test(match)) minutes = nowInLagos;
+		else minutes = /noon/i.test(match) ? 720 : 0; // vague night requests exclude keke and okada
+		return " ";
+	}).replace(/\s+/g, " ").trim().replace(/^,\s*|,\s*$/g, "");
+	return { text, minutes };
+}
+
+type Turn = { role: "assistant" | "user"; content: string };
+
+function placeAnswer(answer: string, hint?: string) {
+	const words = normalise(answer);
+	const yes = /^(?:yes|yeah|yep|na so|bee ni|beeni)$/;
+	if (yes.test(words)) return hint && stopName(hint);
+	// The *whole* remaining name must match. Never pick a name buried
+	// inside a denial, a second request or a list of possible stops.
+	const name = words.replace(/^(?:yes|yeah|yep|bee ni|beeni) /, "")
+		.replace(/^(?:it is|it s|it|e dey|na|o wa|o) /, "")
+		.replace(/^(?:just |right |a little )?(?:after|past|before|by|near|beside|close to|next to|around|for|leyin|leti|nitosi|legbe|siwaju) /, "")
+		.replace(/ (?:please|gan an|ni)$/, "");
+	return stopName(name) ?? stopName(name.replace(/ (?:junction|stop)$/, ""));
+}
+
+function clarification(prompt: string, ends: [string, string]) {
+	const line = prompt.split("\n")[0]!;
+	const named = /(?:I don't have a route for (.+?) yet|Mi ò tíì ní ọ̀nà (?:láti|sí) (.+?))\./.exec(line);
+	const walk = /^(?:The nearest mapped boarding point to (.+?) is (.+?), |Ibùdó tó sún mọ́ (.+?) jù ni (.+?), )/.exec(line);
+	const label = named?.[1] ?? named?.[2] ?? walk?.[1] ?? walk?.[3];
+	let side: 0 | 1;
+	if (/I can't place your starting point yet\.|Mi ò tíì mọ ibi tí ẹ ti fẹ́ gbéra\.|Mi ò tíì ní ọ̀nà láti /.test(line)) side = 0;
+	else if (/I can't place your destination yet\.|Mi ò tíì mọ ibi tí ẹ ń lọ\.|Mi ò tíì ní ọ̀nà sí /.test(line)) side = 1;
+	else if (label) {
+		const matches = (end: string) => compact(stopName(end) ?? end) === compact(label);
+		side = matches(ends[0]) || (!matches(ends[1]) && !stopName(ends[0]) && !!stopName(ends[1])) ? 0 : 1;
+	} else return null;
+	const hint = walk?.[2] ?? walk?.[4] ?? /(?:Is it near |Ṣé ó sún mọ́ )(.+?)(?: or another | tàbí )/.exec(line)?.[1];
+	return { side, hint, named: !!label };
+}
+
+export function clarifiedTrip(query: string, prompt: string, answer: string): FareInput | null {
+	const ends = splitRoute(departure(query, new Date()).text);
+	if (!ends) return null;
+	const question = clarification(prompt, ends);
+	if (!question) return null;
+	const stop = placeAnswer(answer, question.hint);
+	if (!stop) return null;
+	// A bare correction to an unplaced name can replace it. Confirming
+	// proximity to a proposed stop cannot establish that they are identical.
+	const replace = !question.named && !question.hint && !!stopName(answer);
+	const yoruba = isYorubaRoute(query) || prompt.includes("Mi ò tíì") || prompt.startsWith("Ibùdó");
+	return { query, yoruba, nearby: { side: question.side, stop, replace } };
+}
+
+/** Read only adjacent turns in this trip, including the old double prompt.
+ * A new topic or unrelated confirmation must always return to the agent. */
+export function routeRequest(history: Turn[]): FareInput | null {
+	const last = history.at(-1);
+	if (last?.role !== "user") return null;
+	const query = last.content;
+	if (isYorubaRoute(query)) return { query, yoruba: true };
+	const ends = splitRoute(departure(query, new Date()).text);
+	// The agent resolves more complex intent. Only shortcut plain "X to Y"
+	// here so we don't claim reports that mention two places.
+	if (ends && ends.every(stopName) && normalise(query).startsWith(normalise(ends[0]) + " to ")) return { query };
+	const prompt = history.at(-2);
+	const original = history.at(-3);
+	if (prompt?.role !== "assistant" || original?.role !== "user") return null;
+	const direct = clarifiedTrip(original.content, prompt.content, query);
+	if (direct) return direct;
+	const earlier = history.at(-5);
+	const firstPrompt = history.at(-4);
+	// Someone may still describe the landmark after we already showed
+	// the trip. Confirm the actual last walk, never treat this as a vote.
+	const stop = placeAnswer(query);
+	if (stop && prompt.content.includes("\n/map?trip=")) {
+		const destination = prompt.content.split("\n")[0]!.split(" → ")[1];
+		if (destination && accessWalks[destination] === stop) {
+			const prior = splitRoute(original.content) ? original : earlier;
+			if (prior?.role !== "user") return null;
+			if (prior === earlier && (firstPrompt?.role !== "assistant" ||
+				(!firstPrompt.content.includes("\n/map?trip=") && !clarifiedTrip(prior.content, firstPrompt.content, original.content)))) return null;
+			return { query: prior.content, yoruba: isYorubaRoute(prior.content) || prompt.content.endsWith(YORUBA_FEEDBACK), confirmWalkFrom: stop };
+		}
+	}
+	if (earlier?.role === "user" && firstPrompt?.role === "assistant" &&
+		clarifiedTrip(earlier.content, firstPrompt.content, original.content)) {
+		return clarifiedTrip(earlier.content, prompt.content, query);
+	}
+	return null;
+}

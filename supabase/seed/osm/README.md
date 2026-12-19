@@ -62,6 +62,11 @@ updating the fixtures. Old map links expire when the path version changes.
   [Tunde Idiagbon Bridge at Tipper Garage](https://kwarastate.gov.ng/key-projects/).
   Boarding points are approximate. The compiler snaps them to connected roads within 220 m,
   allowing 850 m for the university campus centre. The airport stop is on the approach road.
+- Another 55 area and place records, including Ojagboro Market, are walking endpoints.
+  The builder skips wards, roads, low-confidence pins and points more than 120 m from
+  the connected pedestrian network. It checks both directions to a boarding point
+  within 5 km. These walks use the same 1.5 km confirmation rule. They add no rides.
+  Older links remain valid only for the unchanged, versioned set of original paths.
 - Offline Dijkstra searches use directed road segments, roundabouts, access, barriers, surface
   and road-class speeds. Distances sum the mapped segments. Times use sample moving speeds
   and three minutes per boarding. No live traffic, timetables or operator GPS tracks are available.

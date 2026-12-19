@@ -1,11 +1,11 @@
 // Offline checks for the resident voice path. No recordings or API keys required.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { encodeWav, MAX_WAV_BYTES, VOICE_RATE, validVoiceWav, speechText, yorubaFare } from "../src/lib/yoruba.ts";
+import { encodeWav, MAX_WAV_BYTES, VOICE_RATE, validVoiceWav, speechText } from "../src/lib/yoruba.ts";
 import { sendChat } from "../src/lib/chat-client.ts";
 
 await import("./alias-loader.mjs");
-const { routeFeedback } = await import("../src/lib/route-planner.ts");
+const { routeFeedback, planRoute } = await import("../src/lib/route-planner.ts");
 
 test("phone audio uses bounded mono 16-bit PCM with an exact WAV header", () => {
 	const samples = new Float32Array(VOICE_RATE * 21);
@@ -32,11 +32,9 @@ test("speech skips report identifiers, URLs, source lines and label boilerplate"
 });
 
 test("fare speech reads just the answer while screen retains the map, sample disclosure and feedback", () => {
-	const itinerary = "Tanke → Post Office\n1. Take a keke to Post Office (₦600 to ₦700).\nTotal fare ₦600 to ₦700 · about 19 min.\n/map?trip=123\nSource: sample, written 2026-12-19.";
-	const reply = yorubaFare(itinerary + "\nDid I get this right?");
-	assert.ok(reply.startsWith(itinerary));
+	const reply = "Tanke → Post Office\n1. Ẹ wọ kẹ̀kẹ́ lọ sí Post Office (₦350 sí ₦400).\nÀpapọ̀ owó ọkọ ₦350 sí ₦400 · nǹkan bí ìṣẹ́jú 19.\n/map?trip=123\nOrísun: KwaraOne, 2026-12-19.\nṢé ó tọ́?";
 	const spoken = speechText(reply);
-	assert.match(spoken, /^Láti Tán-ké.*Post Office.*₦600 sí ₦700/);
+	assert.match(spoken, /^Ẹ wọ kẹ̀kẹ́.*Post Office.*₦350 sí ₦400.*ìṣẹ́jú 19/);
 	assert.doesNotMatch(spoken, /trip=|Source:|Take a keke|Àpẹẹrẹ|Ṣé ó tọ́/);
 	assert.deepEqual(routeFeedback(reply, "Bẹ́ẹ̀ ni."), { route: "Tanke → Post Office", vote: "yes" });
 	assert.equal(routeFeedback(reply, "Rárá")?.vote, "no");
@@ -70,5 +68,5 @@ test("the first paragraph carries the answer, even when the report footer is fre
 	assert.equal(speechText(reply), "Ìròyìn ti di Ti ṣe. Ọ̀nà omi ti ṣí.");
 	assert.equal(speechText("Ọ̀nà omi ti ṣí.\nÈyí jẹ́ àpẹẹrẹ (sample) data.\nỌjọ́ tí a ṣàyẹ̀wò rẹ̀ ni 19 Dec 2026."), "Ọ̀nà omi ti ṣí.");
 	assert.equal(speechText("Ẹ fẹ́ ra ìrẹsì.\n\nSource: sample\nShall I go ahead?"), "Ẹ fẹ́ ra ìrẹsì. Ṣé kí n tẹ̀ síwájú?");
-	assert.equal(speechText(yorubaFare("Where are you travelling from and to?")), "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?");
+	assert.equal(speechText(planRoute({ query: "", yoruba: true }, [], [], []).reply), "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?");
 });

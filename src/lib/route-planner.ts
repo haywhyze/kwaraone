@@ -1,90 +1,18 @@
-import { YORUBA_FEEDBACK } from "@/lib/yoruba";
+import { YORUBA_FEEDBACK, YORUBA_TOTAL } from "@/lib/yoruba";
 import { findArea, findPlaceMention, normalise, type Area } from "@/lib/areas";
 import { landmarksNear, type Place } from "@/lib/places";
-import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion, stopAliases } from "@/lib/roads.generated";
-import { range, sampleTotalRange, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
+import { accessWalks, roadDate, roadIndex, roadVersion } from "@/lib/roads.generated";
+import { range, sampleTotalRange, SAMPLE_DATE } from "@/lib/fare-model";
 import { formatDistance, mapId } from "@/lib/trip-map";
-import { belloWay, bestTrip, MAX_STEPS, metres, RESTRICTED_ROADS, transitGraph, type FareRow, type Leg, type Preference } from "@/lib/transit";
+import { belloWay, bestTrip, MAX_STEPS, metres, RESTRICTED_ROADS, transitGraph, type FareRow, type Leg } from "@/lib/transit";
 
-export type FareInput = { query: string; from?: string; to?: string; mode?: string };
+import { departure, hireType, isYorubaRoute, splitRoute, stopName, toMode, type FareInput } from "@/lib/route-request";
+export type { FareInput } from "@/lib/route-request";
+
 export type RouteReply = { reply: string; usedSample: boolean; missing?: boolean };
 export const FEEDBACK_QUESTION = "Did I get this right?";
 
-export function toMode(text: string | undefined): Preference | "bus" {
-	const t = normalise(text ?? "").replace(/\bbus (stop|terminal)\b/g, "");
-	if (/\b(keke|napep|maruwa|tricycle|marwa)\b/.test(t)) return "keke";
-	if (/\b(okada|achaba|bike|motorbike|motorcycle|inaga)\b/.test(t)) return "okada";
-	if (/\b(cab|taxi|taxicab)\b/.test(t)) return "cab";
-	if (/\b(bus|danfo|korope|coaster)\b/.test(t)) return "bus";
-	if (/\b(walk|walking|on foot|trek)\b/.test(t)) return "walk";
-	return null;
-}
-
-function hireType(text: string): Hire {
-	const words = normalise(text);
-	if (/\b(cha[rt]ter(?:ed|ing)?|private|whole (?:car|vehicle)|hire|a drop)\b/.test(words)) return "charter";
-	if (/\b(shared?|per seat|per person)\b/.test(words)) return "shared";
-	return null;
-}
-
-/** Split before matching names. In "how I go reach Y from X", X is the origin. */
-export function splitRoute(text: string): [string, string] | null {
-	const t = text.trim().replace(/[?.!]+$/, "").replace(/^(?:abeg|please)\b[ ,]*/i, "")
-		.replace(/\s+(?:(?:na )?how much|please|abeg|on foot|(?:(?:by|in|with|on) )?(?:a )?(?:(?:shared|private|cha[rt]ter(?:ed)?) )?(?:keke|okada|bike|cab|taxi|bus)(?: fare)?|(?:by )?cha[rt]ter(?:ed)?)$/i, "")
-		.replace(/^(?:(?:how much(?: is)?|wetin be|the|transport|fare|price|cost|of|by|keke(?: napep)?|okada|bus|cab|taxi|bike|shared|private|cha[rt]ter(?:ed|ing)?|hire|a(?= (?:cab|bike|keke|taxi|shared|private|cha[rt]ter))|route|directions|walk|walking|trek)\s+)+/i, "");
-	const [before, after] = t.split(/\bfrom\s+/i);
-	if (before && after && !/\b(to|go|reach)\b/i.test(after)) {
-		const destination = before.replace(/^.*\b(?:to|reach|go)\s+/i, "").trim();
-		if (destination) return [after.trim(), destination];
-	}
-	const forward = (after ?? t)
-		.replace(/^(?:between|i dey|i am at|i'm at)\s+/i, "")
-		.replace(/,?\s+(?:how (?:do|can) i (?:get|go) to|how i (?:fit )?go reach|i (?:wan|want to) go(?: to)?)\s+/i, " to ")
-		.match(/^(.+?)(?:\s+(?:to|go(?: reach)?|reach|till|and|-)\s+|\s*(?:→|->)\s*)(.+)$/i);
-	return forward ? [forward[1]!.trim(), forward[2]!.trim()] : null;
-}
-
-const compact = (s: string) => normalise(s).replaceAll(" ", "");
-const stopIndex = new Map<string, string>();
-for (const [name, aliases] of Object.entries(stopAliases)) {
-	for (const label of [name, ...aliases]) stopIndex.set(compact(label), name);
-}
-
-function stopName(label: string) {
-	const key = compact(label);
-	const code = key.toUpperCase();
-	return stopIndex.get(key) ?? (Object.hasOwn(junctionIds, code) ? junctionIds[code] : null);
-}
-
 const NIGHT = "Keke and okada are restricted from 9 pm to 6 am in Kwara (Kwara State, 15 Oct 2026).";
-function departure(query: string, now: Date) {
-	let minutes: number | null = null;
-	const time = /\b(?:(?:at|by|around|for|leaving)\s+)?(?:(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?|([01]?\d|2[0-3]):([0-5]\d)|(?:right )?now|tonight|this night|at night|midnight|noon)\b/i;
-	const text = query.replace(time, (match, hour, min, ap, hh, mm) => {
-		if (ap) {
-			if (+hour > 12 || +hour < 1) return match;
-			minutes = ((+hour % 12) + (ap.toLowerCase() === "p" ? 12 : 0)) * 60 + Number(min ?? 0);
-		} else if (hh) minutes = +hh * 60 + +mm;
-		else if (/now/i.test(match)) minutes = ((now.getUTCHours() + 1) % 24) * 60 + now.getUTCMinutes();
-		else minutes = /noon/i.test(match) ? 720 : 0; // vague night requests exclude keke and okada
-		return " ";
-	}).replace(/\s+/g, " ").trim().replace(/^,\s*|,\s*$/g, "");
-	return { text, minutes };
-}
-
-// Resolve a short answer to our own clarification with the original wording.
-// Preserve both the requested mode and the time when replacing the missing end.
-export function clarifiedTrip(query: string, prompt: string, answer: string): FareInput | null {
-	const side = /^I can't place your (starting point|destination) yet\./.exec(prompt)?.[1];
-	if (!side || !stopName(answer)) return null;
-	const ends = splitRoute(departure(query, new Date()).text);
-	if (!ends) return null;
-	const missing = ends[side === "starting point" ? 0 : 1];
-	const at = query.indexOf(missing);
-	if (at < 0 || query.lastIndexOf(missing) !== at) return null;
-	return { query: query.slice(0, at) + answer.trim() + query.slice(at + missing.length) };
-}
-
 const plain = (reply: string, missing = false): RouteReply => ({ reply, usedSample: false, missing });
 
 // The general matcher allows a partial name inside a sentence. For boarding,
@@ -93,128 +21,186 @@ function endpoint(text: string, areas: Area[], places: Place[]) {
 	const area = findArea(text, areas, places);
 	const place = findPlaceMention(text, places);
 	const match = area?.place ? place : area;
-	const key = compact(text);
-	const exact = match && [match.name, ...match.aliases].some((label) => compact(label) === key);
+	const key = normalise(text).replaceAll(" ", "");
+	const exact = match && [match.name, ...match.aliases].some((label) => normalise(label).replaceAll(" ", "") === key);
 	const name = stopName(text) ?? (exact && place?.confidence !== "low" ? match.name : null);
 	return { name, area, place };
 }
 
-function landmarkSource(place: Place) {
+function landmarkSource(place: Place, yo: boolean) {
 	if (!place.source_url || !place.checked_on) return "";
-	return `Source: ${new URL(place.source_url).hostname}, checked ${place.checked_on}.`;
+	const host = new URL(place.source_url).hostname;
+	return yo ? `Orísun: ${host}, ${place.checked_on}.` : `Source: ${host}, checked ${place.checked_on}.`;
 }
 
-function clarify(end: ReturnType<typeof endpoint>, side: string, graph: Map<string, Leg[]>, areas: Area[], places: Place[]) {
+function clarify(end: ReturnType<typeof endpoint>, start: boolean, graph: Map<string, Leg[]>, areas: Area[], places: Place[], yo: boolean) {
 	const point = end.place ?? end.area;
-	const reason = end.name ? `I don't have a route for ${end.name} yet.` : `I can't place your ${side} yet.`;
-	const nearby = point && landmarksNear(point, places, 1, end.place?.name)[0];
+	const side = start ? "starting point" : "destination";
+	const reason = yo
+		? end.name ? `Mi ò tíì ní ọ̀nà ${start ? "láti" : "sí"} ${end.name}.` : start ? "Mi ò tíì mọ ibi tí ẹ ti fẹ́ gbéra." : "Mi ò tíì mọ ibi tí ẹ ń lọ."
+		: end.name ? `I don't have a route for ${end.name} yet.` : `I can't place your ${side} yet.`;
+	const nearby = point && landmarksNear(point, places, places.length, end.place?.name).find(stopName);
 	const landmark = nearby && places.find((p) => p.name === nearby);
-	if (landmark) {
-		return plain(`${reason} Is it near ${landmark.name} or another landmark?\n${landmarkSource(landmark)}`.trim(), true);
-	}
 	const nearest = point && areas.filter((a) => graph.has(a.name) && metres(point, a) <= 2000)
 		.sort((a, b) => metres(point, a) - metres(point, b))[0];
-	const hint = nearest?.name ?? end.place?.nearest_area;
-	if (hint) return plain(`${reason} Is it near ${hint} or another stop?\nKwaraOne stops, written ${SAMPLE_DATE}.`, true);
-	// No location signal at all, so no defensible claim of proximity.
-	return plain(`${reason} Which landmark or junction is closest to it?`, true);
+	const hint = nearby ?? nearest?.name ?? (end.place?.nearest_area && stopName(end.place.nearest_area));
+	if (!hint) return plain(reason + (yo ? " Ibùdó tàbí ikoríta wo ló sún mọ́ ọn jù?" : " Which landmark or junction is closest to it?"), true);
+	const source = landmark ? landmarkSource(landmark, yo) : yo ? `Orísun: KwaraOne, ${SAMPLE_DATE}.` : `KwaraOne stops, written ${SAMPLE_DATE}.`;
+	const question = yo ? `Ṣé ó sún mọ́ ${hint} tàbí ibùdó mìíràn?` : `Is it near ${hint} or another ${landmark ? "landmark" : "stop"}?`;
+	return plain(`${reason} ${question}\n\n${source}`.trim(), true);
 }
 
-function step(leg: Leg, destination: string, mixed: boolean, previous?: Leg): string {
-	if (leg.mode === "walk") return `Walk to ${destination} (${formatDistance(leg.metres)}).`;
-	const verb = leg.mode === "ride" ? "Get" : leg.basis.includes("charter") ? "Charter" : "Take";
+const vehicles = { cab: "tákísì", okada: "ọ̀kadà", keke: "kẹ̀kẹ́", ride: "ọkọ", walk: "ẹsẹ̀" };
+function step(leg: Leg, destination: string, mixed: boolean, yo: boolean, previous?: Leg): string {
+	if (leg.mode === "walk") return yo
+		? `Ẹ fi ẹsẹ̀ rìn ${formatDistance(leg.metres)} lọ sí ${destination}.`
+		: `Walk to ${destination} (${formatDistance(leg.metres)}).`;
+	const charter = leg.basis.includes("charter");
+	const price = range(leg.min, leg.max);
+	if (yo) {
+		const vehicle = vehicles[leg.mode] + (previous?.mode === leg.mode ? " mìíràn" : "");
+		const action = charter ? `Ẹ yá ${vehicle} fúnra yín` : `Ẹ wọ ${vehicle}`;
+		const basis = leg.mode === "ride" ? ", a kò sọ irú ọkọ" : "";
+		const sample = mixed && leg.isSample ? "àpẹẹrẹ " : "";
+		return `${action} lọ sí ${destination} (${sample}${price.replace(" to ", " sí ")}${basis}).`;
+	}
+	const verb = leg.mode === "ride" ? "Get" : charter ? "Charter" : "Take";
 	const article = previous?.mode === leg.mode ? "another" : leg.mode === "okada" ? "an" : "a";
 	const basis = leg.mode === "ride" ? "vehicle unspecified" : leg.basis;
 	const sample = mixed && leg.isSample ? "sample " : "";
-	const details = [sample + range(leg.min, leg.max), basis === "shared seat" ? "" : basis];
+	const details = [sample + price, basis === "shared seat" ? "" : basis];
 	return `${verb} ${article} ${leg.mode} to ${destination} (${details.filter(Boolean).join(", ")}).`;
 }
 
-function sources(legs: Leg[]): string[] {
+function roads(yo: boolean) {
+	return `${yo ? "Àwọn ọ̀nà" : "Roads"} © OpenStreetMap contributors, ${roadDate}.`;
+}
+
+function sources(legs: Leg[], yo: boolean): string[] {
 	const published = legs.filter((leg) => !leg.isSample);
-	const lines = [...new Set(published.map((leg) => `Published estimate, ${leg.source}, ${leg.date}.`))];
+	const label = yo ? "Orísun: ìṣirò tí a tẹ̀ jáde" : "Published estimate";
+	const lines = [...new Set(published.map((leg) => `${label}, ${leg.source}, ${leg.date}.`))];
 	const samples = legs.filter((leg) => leg.isSample);
 	const fares = samples.some((leg) => leg.mode !== "walk");
 	const walks = samples.some((leg) => leg.mode === "walk");
-	const items = fares && walks ? "fares, walks and times" : fares ? "fares and times" : walks ? "walks and times" : "times";
-	const dates = [...new Set([SAMPLE_DATE, ...samples.map((leg) => leg.date)])].sort();
-	lines.push(`Source: sample ${items}, written ${dates.join(", ")}.`);
-	lines.push(`Roads © OpenStreetMap contributors, ${roadDate}.`);
+	const dates = [...new Set([SAMPLE_DATE, ...samples.map((leg) => leg.date)])].sort().join(", ");
+	if (yo) {
+		const items = [fares && "owó ọkọ", walks && "ìrìn ẹsẹ̀", "àkókò"].filter(Boolean).join(", ");
+		lines.push(`Orísun: KwaraOne (${items} jẹ́ àpẹẹrẹ), ${dates}.`);
+	} else {
+		const items = fares && walks ? "fares, walks and times" : fares ? "fares and times" : walks ? "walks and times" : "times";
+		lines.push(`Source: sample ${items}, written ${dates}.`);
+	}
+	lines.push(roads(yo));
 	return lines;
 }
 
 export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], places: Place[], now = new Date()): RouteReply {
+	const yo = input.yoruba || isYorubaRoute(input.query);
 	const { text, minutes } = departure(input.query, now);
 	const ends = splitRoute(text) ?? (input.from && input.to ? [input.from, input.to] : null);
-	if (!ends) return plain("Where are you travelling from and to?");
+	if (!ends) return plain(yo ? "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?" : "Where are you travelling from and to?");
 	const requested = toMode(input.query) ?? toMode(input.mode);
 	const hire = hireType(input.query);
 	const mode = requested === "bus" ? null : requested;
 	const start = endpoint(ends[0]!, areas, places);
 	const finish = endpoint(ends[1]!, areas, places);
-	const from = start.name;
-	const to = finish.name;
-	const endpoints = [from, to].filter((s): s is string => !!s);
-	const graph = transitGraph(rows, areas, places, endpoints, mode === "walk", hire);
+	const { nearby } = input;
+	const endpoints = [start.name, finish.name];
+	const candidates = endpoints.filter((s): s is string => !!s);
+	if (nearby) candidates.push(nearby.stop);
+	const graph = transitGraph(rows, areas, places, candidates, mode === "walk", hire);
+	let partial = "";
+	if (nearby) {
+		const { side, stop, replace } = nearby;
+		const original = endpoints[side];
+		// A previously missing endpoint may now have an actual mapped path.
+		if (replace || !original || !graph.has(original)) {
+			endpoints[side] = stop;
+			if (!replace) {
+				const label = original ?? ends[side]!;
+				const name = /^[\p{L}\p{M}0-9 .,'’-]{1,80}$/u.test(label) ? label : null;
+				const unknown = name ?? (yo ? "ibẹ̀" : side === 0 ? "your starting point" : "your destination");
+				const gap = side === 0 ? [unknown, stop] : [stop, unknown];
+				partial = yo
+					? `Owó àti àkókò yìí jẹ́ fún ìrìn àjò ${side === 0 ? "láti" : "dé"} ${stop} nìkan. Mi ò tíì ní ọ̀nà láti ${gap[0]} sí ${gap[1]}.`
+					: `The fare and time cover the trip ${side === 0 ? "from" : "to"} ${stop} only. I don't have directions from ${gap[0]} to ${gap[1]}.`;
+			}
+		}
+	}
+	const [from, to] = endpoints;
 	const onRoute = rows.filter(({ attrs }) => (attrs.from === from && attrs.to === to) || (attrs.from === to && attrs.to === from));
 	const blocked = mode && mode !== "walk" && RESTRICTED_ROADS.find((r) => r.modes.includes(mode) && (
 		belloWay(input.query) || start.place?.name === r.road || finish.place?.name === r.road ||
 		onRoute.some(({ attrs }) => attrs.via?.some(belloWay))
 	));
-	const warning = blocked ? `No ${mode} on ${blocked.road} (${blocked.source}).` : "";
+	const warning = blocked && mode ? yo ? `A kò gba ${vehicles[mode]} láàyè ní ${blocked.road} (${blocked.source}).`
+		: `No ${mode} on ${blocked.road} (${blocked.source}).` : "";
 	if (!from || !graph.has(from) || !to || !graph.has(to)) {
 		const missingStart = !from || !graph.has(from);
-		const question = clarify(missingStart ? start : finish, missingStart ? "starting point" : "destination", graph, areas, places);
+		const question = clarify(missingStart ? start : finish, missingStart, graph, areas, places, yo);
 		return warning ? plain(`${warning} ${question.reply}`, true) : question;
 	}
-	if (requested === "bus") return plain("I don’t have a confirmed bus service for this trip. Would you like a shared cab or keke?", true);
-	if (from === to) return plain(`Both places match ${from}. Which other landmark do you mean?`);
+	if (requested === "bus") return plain(yo ? "Mi ò rí bọ́ọ̀sì fún ìrìn àjò yìí. Ṣé ẹ fẹ́ wọ tákísì tàbí kẹ̀kẹ́?" : "I don’t have a confirmed bus service for this trip. Would you like a shared cab or keke?", true);
+	if (from === to) return plain(yo ? `Ibì kan náà ni ${from}. Ibùdó mìíràn wo lẹ ní lọ́kàn?` : `Both places match ${from}. Which other landmark do you mean?`);
 
-	for (const stop of endpoints) {
+	for (const stop of [from, to]) {
 		const hub = accessWalks[stop];
 		if (!hub) continue;
-		const distance = roadIndex[[stop, hub, "walk"].join("|")]![1];
-		if (distance > 1500 && (mode !== "walk" || distance > 5000)) {
-			return plain(`The nearest mapped boarding point to ${stop} is ${hub}, ${formatDistance(distance)} on foot. Could you use that stop?\nRoads © OpenStreetMap contributors, ${roadDate}.`, true);
+		const path = stop === from ? [stop, hub] : [hub, stop];
+		const distance = roadIndex[[...path, "walk"].join("|")]![1];
+		const agreed = nearby?.stop === hub && endpoints[nearby.side] === stop;
+		if (distance > 1500 && ((!agreed && mode !== "walk") || distance > 5000)) {
+			const question = yo
+				? `Ibùdó tó sún mọ́ ${stop} jù ni ${hub}, ìrìn ẹsẹ̀ ${formatDistance(distance)}. Ṣé ẹ lè lo ibùdó yẹn?`
+				: `The nearest mapped boarding point to ${stop} is ${hub}, ${formatDistance(distance)} on foot. Could you use that stop?`;
+			return plain(`${question}\n\n${roads(yo)}`, true);
 		}
 	}
+	const night = yo ? "Ní Kwara, a kò gba kẹ̀kẹ́ àti ọ̀kadà láàyè láti 9 alẹ́ sí 6 òwúrọ̀ (Kwara State, 15 Oct 2026)." : NIGHT;
 	// On a restricted corridor offer only a listed, direct cab.
 	const trip = bestTrip(graph, from, to, blocked ? "cab" : mode, minutes);
 	const restrictedAtDeparture = minutes !== null && !trip && bestTrip(graph, from, to, mode);
-	if (restrictedAtDeparture) return plain(NIGHT + " I have no suitable route at that time. Could you travel earlier or later?", true);
+	if (restrictedAtDeparture) return plain(night + (yo ? " Mi ò rí ọkọ fún àsìkò yẹn. Ṣé ẹ lè yí àkókò padà?" : " I have no suitable route at that time. Could you travel earlier or later?"), true);
 	if (blocked && trip?.legs.length !== 1) return plain(warning, true);
-	if (!trip) return plain(`I don't have a ${mode ? mode + " " : ""}route from ${from} to ${to} yet. Which other stop could you use?`, true);
+	if (!trip) return plain(yo ? `Mi ò rí ọ̀nà láti ${from} lọ sí ${to}. Ibùdó mìíràn wo lẹ lè lò?`
+		: `I don't have a ${mode ? mode + " " : ""}route from ${from} to ${to} yet. Which other stop could you use?`, true);
 
 	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction")) ?? name;
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
-	const steps = trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, trip.legs[i - 1]));
-	const notes = sources(trip.legs);
+	const last = trip.legs.at(-1)!;
+	const confirm = trip.rides > 0 && last.mode === "walk" && input.confirmWalkFrom === last.from;
+	const steps = confirm
+		? [yo ? `Ẹ sọ̀ kalẹ̀ ní ${last.from}, kí ẹ sì fi ẹsẹ̀ rìn ${formatDistance(last.metres)} lọ sí ${to}.`
+			: `Get off at ${last.from} and walk ${formatDistance(last.metres)} to ${to}.`]
+		: trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]));
+	const notes = sources(trip.legs, yo);
 	if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
-		notes.push("Confirm fares locally.");
+		notes.push(yo ? "Ẹ béèrè owó ọkọ kí ẹ tó wọ̀ ọ́." : "Confirm fares locally.");
 	}
 	if (trip.legs.some(l => l.mode === "keke" || l.mode === "okada" || l.mode === "ride")) {
-		notes.push((minutes === null ? "Daytime plan. " : "") + NIGHT);
-	} else if (minutes !== null && trip.rides) notes.push("Check cab availability before leaving.");
+		notes.push((minutes === null ? yo ? "Fún ọ̀sán. " : "Daytime plan. " : "") + night);
+	} else if (minutes !== null && trip.rides) notes.push(yo ? "Ẹ rí i dájú pé tákísì wà kí ẹ tó gbéra." : "Check cab availability before leaving.");
 	const arrival = areas.find((a) => a.name === to);
 	if (arrival && !["Olunlade", "Geri Alimi", "Ilorin International Airport", "Kwara State Polytechnic"].includes(arrival.name) && steps.length < MAX_STEPS && trip.legs.at(-1)?.mode !== "walk") {
 		const name = landmarksNear(arrival, places, 1, from)[0];
 		const place = places.find((p) => p.name === name);
 		if (place && metres(arrival, place) <= 300) {
-			const source = landmarkSource(place);
+			const source = landmarkSource(place, yo);
 			if (source) {
-				steps.push(`Get off near ${place.name}.`);
+				steps.push(yo ? `Ẹ sọ̀ kalẹ̀ lẹ́gbẹ̀ẹ́ ${place.name}.` : `Get off near ${place.name}.`);
 				notes.push(source);
 			}
 		}
 	}
 	const total = trip.rides === 0 ? "₦0" : hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
 	const reply = [
-		`${from} → ${to}`, warning,
+		`${from} → ${to}`, partial, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
-		`Total fare ${total} · about ${trip.minutes} min.`,
+		yo ? `${YORUBA_TOTAL} ${total.replace(" to ", " sí ")} · nǹkan bí ìṣẹ́jú ${trip.minutes}.` : `Total fare ${total} · about ${trip.minutes} min.`,
 		`/map?trip=${roadVersion}-${trip.legs.map(mapId).join(".")}`,
 		...notes,
-		FEEDBACK_QUESTION,
+		yo ? YORUBA_FEEDBACK : FEEDBACK_QUESTION,
 	].filter(Boolean).join("\n");
 	// Even when all fares are published, the trip times are samples.
 	return { reply, usedSample: true };
@@ -222,7 +208,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 
 /** Only a direct answer to a trip counts. Don't retain the rest of the conversation. */
 export function routeFeedback(previous: string, answer: string) {
-	if (![FEEDBACK_QUESTION, YORUBA_FEEDBACK].some(q => previous.endsWith("\n" + q)) || !previous.includes("\nTotal fare ₦")) return null;
+	if (![FEEDBACK_QUESTION, YORUBA_FEEDBACK].some(q => previous.endsWith("\n" + q)) || !(previous.includes("\nTotal fare ₦") || previous.includes(`\n${YORUBA_TOTAL} ₦`))) return null;
 	const route = previous.split("\n")[0]!;
 	if (!/^[\p{L}0-9 .,'’-]{1,80} → [\p{L}0-9 .,'’-]{1,80}$/u.test(route)) return null;
 	const words = normalise(answer);

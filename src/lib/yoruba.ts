@@ -40,31 +40,8 @@ export type SpeechTicket = { text: string; expires: number; signature: string };
 export const YORUBA_PROMPT = `The resident has selected Yorùbá. Use everyday, natural Yorùbá with correct tone marks, even for mixed English/Yorùbá messages. Interpret the resident's own wording, never invent a missing detail. An unclear word or an ambiguous recording needs a short clarification before any action. Keep the answer short enough to hear on a phone. Only the first paragraph is read aloud. Give the complete answer or clarification there in one or two plain sentences. Then leave a blank line. Put tracking codes, links, sample notices, sources, event timestamps and verification dates ONLY below that blank line for the screen. A time or date the person actually asked for belongs in the answer.
 Use the existing tools as usual. For structured search terms use their English equivalents (e.g. ìrẹsì means rice, oògùn means medicine, kòtò on a road means pothole). Preserve the person's actual words in raw_text. Keep area names, numbers, codes, dates, URLs, and source lines exactly as returned. Use normal local spellings like Tanke and Oja Oba for lookups. Explain sample data as àpẹẹrẹ. Keep required verbatim tool labels and confirmation suffixes, including "Shall I go ahead?", after the Yoruba explanation. Never treat a transcript as automatic permission to book, post, pay or cancel. Only a clear yes such as “bẹ́ẹ̀ ni” to a previous confirmation counts. For file_report, give the resident's reply in Yoruba and keep the link and code intact.`;
 
-// Keep the planner's itinerary, source lines and map token verbatim. Put the
-// spoken summary next to the replay control, visible even on long routes.
 export const YORUBA_FEEDBACK = "Ṣé ó tọ́?";
-const fareQuestions = {
-	both: "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?",
-	start: "Ibo lẹ ti fẹ́ gbéra? Ẹ sọ orúkọ ibi tó sún mọ́ ọn.",
-	end: "Ibo lẹ fẹ́ lọ? Ẹ sọ orúkọ ibi tó sún mọ́ ọn.",
-	time: "N kò rí ọkọ fún àsìkò yẹn. Ṣé ẹ lè yí àkókò padà?",
-	other: "Mi ò tíì rí ọ̀nà tó bá ìbéèrè yín mu. Ṣé ẹ lè sọ ibùdó mìíràn?",
-};
-export function yorubaFare(reply: string) {
-	const route = reply.split("\n")[0]?.split(" → ");
-	const total = reply.match(/^Total fare (₦[^·\n]+) ·/m)?.[1]?.trim();
-	if (route?.length === 2 && total) {
-		const amount = total.replace(" to ", " sí ");
-		const summary = `Láti ${route[0]} lọ sí ${route[1]}, àpapọ̀ owó ọkọ jẹ́ nǹkan bí ${amount}.`;
-		return reply.replace(/Did I get this right\?$/, summary + "\n" + YORUBA_FEEDBACK);
-	}
-	const question = reply.startsWith("Where are you") ? fareQuestions.both
-		: reply.includes("starting point") ? fareQuestions.start
-		: reply.includes("destination") ? fareQuestions.end
-		: reply.includes("at that time") ? fareQuestions.time
-		: fareQuestions.other;
-	return reply + "\n\n" + question;
-}
+export const YORUBA_TOTAL = "Àpapọ̀ owó ọkọ";
 
 // The displayed response remains untouched. Read the answer, not its footer.
 // Keep dates and numbers inside the answer (for example appointment times).
@@ -75,10 +52,13 @@ const link = /(?:https?:\/\/|www\.|\/(?:map\?|r\/|req\/|tracker\b))\S*/gi;
 function spokenLines(reply: string) {
 	const lines = reply.split("\n").map(line => line.trim());
 	const last = lines.at(-1) ?? "";
-	// The route planner appends the Yoruba answer to its original itinerary.
-	if (last === YORUBA_FEEDBACK && reply.includes("\nTotal fare ₦")) return [lines.at(-2) ?? ""];
-	if (Object.values(fareQuestions).includes(last)) return [last];
-
+	// The itinerary precedes the map. Keep all the steps, walking
+	// distances and the total, including any warning about partial coverage.
+	if (last === YORUBA_FEEDBACK && reply.includes(`\n${YORUBA_TOTAL} ₦`)) {
+		const map = lines.findIndex(line => line.startsWith("/map?trip="));
+		if (map > 0) return lines.slice(1, map).map(line => line.replace(/^\d+\. /, "")
+			.replace(/(\d+) m\b/g, "mítà $1").replace(/([\d.]+) km\b/g, "kìlómítà $1").replace(" · ", ". "));
+	}
 	const boundary = lines.indexOf("");
 	const answer = boundary < 0 ? lines : lines.slice(0, boundary);
 	// A consent question may be required after the source labels.
