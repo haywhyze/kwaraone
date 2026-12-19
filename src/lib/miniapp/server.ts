@@ -1,5 +1,6 @@
 import "server-only";
 
+import { splitReview } from "@/lib/auth/types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getMiniApp, type MiniApp, type Role } from "@/lib/miniapps";
 
@@ -308,7 +309,7 @@ export async function providerRatings(providerIds: string[]): Promise<Map<string
 	return out;
 }
 
-export type ReviewLine = { stars: number; text: string | null; date: string };
+export type ReviewLine = { stars: number; text: string | null; date: string; by?: string; phone_verified_demo?: boolean };
 
 /**
  * The latest reviews of each provider: stars, the short text and the day. Nothing about who wrote
@@ -328,7 +329,10 @@ export async function providerReviews(providerIds: string[], perProvider = 3): P
 	if (error) throw error;
 	for (const r of (data ?? []) as { provider_id: string; rating: number; review: string | null; updated_at: string }[]) {
 		const list = out.get(r.provider_id);
-		if (list && list.length < perProvider) list.push({ stars: r.rating, text: r.review, date: r.updated_at.slice(0, 10) });
+		if (list && list.length < perProvider) {
+			const { text, author } = splitReview(r.review);
+			list.push({ stars: r.rating, text, date: r.updated_at.slice(0, 10), ...(author ? { by: [author.name, author.area].filter(Boolean).join(", "), phone_verified_demo: author.verified } : {}) });
+		}
 	}
 	return out;
 }

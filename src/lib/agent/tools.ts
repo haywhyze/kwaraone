@@ -85,7 +85,7 @@ export const TOOLS: Anthropic.Tool[] = [
 	{
 		name: "post_to_board",
 		description:
-			"Post a resident's message on one area's neighbourhood board, shown as \"Resident\" (\"post on the Tanke board: water truck is at the junction now\", \"put am for Gaa Akanbi board: ...\"). Call it straight away, without asking or refusing first, even if the message has a phone number or email: the tool itself asks which area, shows an unclear post for a \"Post this?\" check, and refuses phone numbers, emails, links and handles. When the person says yes to \"Post this?\", call it again with the same area and text.",
+			"Post a resident's message on one area's neighbourhood board, shown under their display name and home area (they must be signed in; the tool gives the sign-in link if not) (\"post on the Tanke board: water truck is at the junction now\", \"put am for Gaa Akanbi board: ...\"). Call it straight away, without asking or refusing first, even if the message has a phone number or email: the tool itself asks which area, shows an unclear post for a \"Post this?\" check, and refuses phone numbers, emails, links and handles. When the person says yes to \"Post this?\", call it again with the same area and text.",
 		input_schema: {
 			type: "object",
 			properties: {
@@ -408,7 +408,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
 			case "post_to_board": {
 				const parsed = BoardPostInput.safeParse(rawInput);
 				if (!parsed.success) return invalid(parsed.error);
-				const done = await postFromChat(parsed.data, { session: ctx.residentSession, origin: ctx.origin, said: ctx.userText ?? ctx.lastUser ?? "", lastUser: ctx.lastUser ?? "", lastAssistant: ctx.lastAssistant ?? "" });
+				const done = await postFromChat(parsed.data, { session: ctx.residentSession, origin: ctx.origin, said: ctx.userText ?? ctx.lastUser ?? "", lastUser: ctx.lastUser ?? "", lastAssistant: ctx.lastAssistant ?? "", identity: ctx.identity ?? null });
 				return { ...result(done.data), finalReply: done.reply };
 			}
 			case "log_demand": {
