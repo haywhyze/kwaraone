@@ -1,0 +1,52 @@
+name,kind,lat,lng,area,street,osm_ref,source,observed_on
+Adeta Primary School,primary,8.490567,4.522313,Adeta,,node/13047975304,OpenStreetMap,2026-12-19
+Alagbado Primary School,primary,8.534621,4.538046,Sobi,,node/13047975291,OpenStreetMap,2026-12-19
+Community LGEA Pry School,primary,8.318554,4.735253,,,node/9674227200,OpenStreetMap,2026-12-19
+Eruda L.G.E.A School,primary,8.485362,4.542510,Oja Tuntun,Temidire Street,node/13047975210,OpenStreetMap,2026-12-19
+Gbagba LGEA Nursery and Primary School Ilorin,primary,8.515534,4.577294,Sango,,node/13048286691,OpenStreetMap,2026-12-19
+Joel Best Legacy Int'L Nursery/Primary School,primary,8.468097,4.540088,Kwara State Stadium,,node/13047974845,OpenStreetMap,2026-12-19
+Kilanko Primary School,primary,8.447638,4.599991,Offa Garage,,node/13048286662,OpenStreetMap,2026-12-19
+Olumawu Basic School,primary,8.476681,4.566795,A Division Police Station,Oni Kanga Road,node/13047974767,OpenStreetMap,2026-12-19
+THE DANIALU LGEA PRIAMRY SCHOOL,primary,8.464562,4.601545,Offa Garage,,node/13047974711,OpenStreetMap,2026-12-19
+The Deenway Academy Early Years And Primary School,primary,8.467828,4.610723,,,node/13047974710,OpenStreetMap,2026-12-19
+An-Nur Schools,school,8.502766,4.508970,Adeta,Estate Oke Foma,way/696364286,OpenStreetMap,2026-12-19
+Grace Christian Schools,school,8.490931,4.583786,GRA,Fate Road,node/13047974879,OpenStreetMap,2026-12-19
+Minaret Islamic School,school,8.470553,4.611910,Tanke,Awolowo Road,node/13047974816,OpenStreetMap,2026-12-19
+Police children school,school,8.528625,4.592966,New Kulende Market,Agunbiade Street,node/13048283393,OpenStreetMap,2026-12-19
+Royal Crescent Valley International School,school,8.465234,4.494769,Mandate,,node/13047974740,OpenStreetMap,2026-12-19
+St Anthony School,school,8.485345,4.571792,High Court of Justice Ilorin,Office Road,node/13047974724,OpenStreetMap,2026-12-19
+St James CAC Schools,school,8.473280,4.553921,Computer Village Ilorin,New Yidi Road,node/13047974723,OpenStreetMap,2026-12-19
+Trillium Learning Centre,school,8.473923,4.554581,Computer Village Ilorin,New Yidi Road,node/13048283351,OpenStreetMap,2026-12-19
+Trove Schools,school,8.500862,4.584241,Sango,Pa Adebola Oyeyele Street,node/13048283350,OpenStreetMap,2026-12-19
+Zumratul Adabiyah (Arabic school),school,8.503616,4.538977,Okekura,Kamal-Deen Street,node/13047972493,OpenStreetMap,2026-12-19
+Apata Yakuba Junior Secondary,secondary,8.528106,4.619979,Nigeria Immigration Service Ilorin,,node/13048286761,OpenStreetMap,2026-12-19
+Baboko Community Secondary School,secondary,8.489754,4.538963,Oja Tuntun,,node/13048286755,OpenStreetMap,2026-12-19
+Chapel Secondary School,secondary,8.485593,4.590494,Tanke,University Road,node/13048286737,OpenStreetMap,2026-12-19
+Chapel Secondary School,secondary,8.478103,4.623522,,Chapel Road,node/13048286738,OpenStreetMap,2026-12-19
+Danialu Junior Secondary School,secondary,8.464901,4.601519,Offa Garage,Danialu Road,node/13048286724,OpenStreetMap,2026-12-19
+Ebenezer High School,secondary,8.469970,4.584856,Kwara State Government House,Agba-Dam Road,node/13047975225,OpenStreetMap,2026-12-19
+GDJSS GAA-AKANBI,secondary,8.464689,4.589251,Offa Garage,,node/13048286690,OpenStreetMap,2026-12-19
+GSS,secondary,8.499322,4.575984,Kwara ADP,,node/13047974878,OpenStreetMap,2026-12-19
+Kingsland College oke foma ilorin,secondary,8.494176,4.504760,Adeta,,node/13047974838,OpenStreetMap,2026-12-19
+Lasoju comprehensive high school,secondary,8.360516,4.432141,,Lasoju Ilorin,node/6899877686,OpenStreetMap,2026-12-19
+messiah high school,secondary,8.494190,4.616969,Ministry of Health Kwara,Tipper Garage Road,node/13047974819,OpenStreetMap,2026-12-19
+Okelele Secondary School,secondary,8.513470,4.529897,Okelele,,node/13047974778,OpenStreetMap,2026-12-19
+Osin Aremu Community Secondary School,secondary,8.431987,4.572619,Offa Garage,,node/13048283398,OpenStreetMap,2026-12-19
+Queen Elizabeth Secondary School,secondary,8.476443,4.533319,University of Ilorin Teaching Hospital,Ibrahim Taiwo Road,node/13047974744,OpenStreetMap,2026-12-19
+Sango Junior Secondary School,secondary,8.504057,4.596772,Basin,,node/13047974735,OpenStreetMap,2026-12-19
+Senior Secondary School Danialu,secondary,8.457640,4.612255,,Agbabiaka Road,node/13048283377,OpenStreetMap,2026-12-19
+St. Joseph Centenary Catholic College,secondary,8.485919,4.570950,High Court of Justice Ilorin,Office Road,node/13048283368,OpenStreetMap,2026-12-19
+Union Baptist Grammar School,secondary,8.462649,4.585177,Offa Garage,1 Yashikira Road,node/13047972500,OpenStreetMap,2026-12-19
+Al-Hikmah University,tertiary,8.483321,4.505634,Al-Hikmah University,Adeta Road,node/13047975294,OpenStreetMap,2026-12-19
+Galad College Of Advanced Studies,tertiary,8.481014,4.612157,Ministry of Health Kwara,Tanke Road,node/13048286693,OpenStreetMap,2026-12-19
+HisGrace College of Education Ilorin,tertiary,8.502954,4.572388,Kwara ADP,Mubo Street,node/13047974868,OpenStreetMap,2026-12-19
+Kwara polytechnics,tertiary,8.537336,4.544392,Sobi,,node/13048286655,OpenStreetMap,2026-12-19
+Kwara State Polytechnic,tertiary,8.543344,4.634256,Nigeria Immigration Service Ilorin,Share-Oja Oba Road,node/13048286653,OpenStreetMap,2026-12-19
+Michael Imoudu National Institute Ilorin lFor Labour Studies,tertiary,8.438948,4.595456,Afon Park,,node/13047974818,OpenStreetMap,2026-12-19
+Muyhideen College of Education,tertiary,8.527832,4.585850,New Kulende Market,Federal Road,node/13048286630,OpenStreetMap,2026-12-19
+National Open University,tertiary,8.514200,4.582642,Sango,Sango Road,node/13047974810,OpenStreetMap,2026-12-19
+National Open University Sobi Study Center,tertiary,8.562530,4.558434,,Sobi Road,node/13048286629,OpenStreetMap,2026-12-19
+Shamsudeen College of Arabic and Islamic Studies,tertiary,8.507830,4.552422,Kankatu Market,,node/13047974732,OpenStreetMap,2026-12-19
+University of Ilorin,tertiary,8.485896,4.674583,University of Ilorin,,node/13048283346,OpenStreetMap,2026-12-19
+University of Ilorin,tertiary,8.476599,4.657739,University of Ilorin,,way/1482800400,OpenStreetMap,2026-12-19
+YUSJIB COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY (YUSCOHTECH),tertiary,8.432521,4.595734,Afon Park,,node/13058331564,OpenStreetMap,2026-12-19

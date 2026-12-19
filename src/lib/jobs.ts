@@ -651,6 +651,16 @@ export const JOBS: Job[] = [
 	},
 	// Education
 	{
+		id: "schools",
+		shape: "lookup",
+		plannedShape: "lookup",
+		group: "education",
+		title: "School finder",
+		description:
+			"Find the nearest primary, secondary and tertiary schools to an area in Ilorin, from OpenStreetMap, with distance in km. No fees, ratings, results or admission dates. Call lookup with job schools, their words as query and the area if they gave one.",
+		examples: ["Secondary school near Tanke", "Primary school for Sango", "Which school dey near Fate?"],
+	},
+	{
 		id: "schoolfees",
 		shape: "soon",
 		plannedShape: "lookup",
