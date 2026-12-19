@@ -1,6 +1,6 @@
-import { YORUBA_PROMPT, yorubaFare, type SpeechTicket } from "@/lib/yoruba";
+import { YORUBA_FEEDBACK, YORUBA_PROMPT, type SpeechTicket } from "@/lib/yoruba";
 import { issueSpeech } from "@/lib/voice-server";
-import { clarifiedTrip } from "@/lib/route-planner";
+import { routeRequest } from "@/lib/route-request";
 import { lookupFare, recordRouteFeedback } from "@/lib/fares";
 import { fixLabelLines } from "@/lib/sample-label";
 import Anthropic from "@anthropic-ai/sdk";
@@ -51,7 +51,9 @@ export async function POST(request: Request) {
 	if (!mini.ok) return Response.json({ error: mini.error }, { status: mini.status });
 
 	const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
-	const yoruba = mini.ctx.role === "resident" && parsed.data.language === "yo";
+	const route = mini.ctx.role === "resident" ? routeRequest(history) : null;
+	const yoruba = mini.ctx.role === "resident" && (parsed.data.language === "yo" || !!route?.yoruba ||
+		(history.at(-2)?.content.endsWith(YORUBA_FEEDBACK) && /^(?:bẹ́ẹ̀ ni|bee ni|rárá|rara)[.!]?$/iu.test(history.at(-1)!.content)));
 	const system = [buildSystemPrompt(todayInKwara()), mini.prompt, yoruba && YORUBA_PROMPT].filter(Boolean).join("\n\n");
 	const tools = [...TOOLS, ...mini.tools];
 	const reportCtx = {
@@ -73,7 +75,7 @@ export async function POST(request: Request) {
 				if (event.type === "sample") sample = true;
 				controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
 			};
-			const ctx = { ...reportCtx, onFiled: (code: string) => send({ type: "filed", code }) };
+			const ctx = { ...reportCtx, yoruba, onFiled: (code: string) => send({ type: "filed", code }) };
 			// The fixed label lines lookup tools hand back (sample, source, date). Once a tool has
 			// returned one, the rest of the reply is held back and cleaned before it is sent: any
 			// label line the agent wrote itself (exact, reworded, its own "checked <date>") is taken
@@ -138,17 +140,13 @@ export async function POST(request: Request) {
 					send({ type: "text", text: feedback });
 					wroteText = true;
 				}
-				const original = history.at(-3);
-				const clarification = mini.ctx.role === "resident" && previous?.role === "assistant" && original?.role === "user"
-					? clarifiedTrip(original.content, previous.content, reportCtx.lastUser)
-					: null;
-				if (clarification) {
-					const fare = await lookupFare(clarification);
+				if (!feedback && route) {
+					const fare = await lookupFare({ ...route, yoruba });
 					if (fare.usedSample) send({ type: "sample" });
-					send({ type: "text", text: yoruba ? yorubaFare(fare.reply) : fare.reply });
+					send({ type: "text", text: fare.reply });
 					wroteText = true;
 				}
-				for (let round = 0; !feedback && !clarification && round < MAX_TOOL_ROUNDS; round++) {
+				for (let round = 0; !feedback && !route && round < MAX_TOOL_ROUNDS; round++) {
 					const { message, held } = await callModel(round === 0 || sayLines.size > 0);
 
 					if (message.stop_reason === "refusal") {
@@ -181,7 +179,7 @@ export async function POST(request: Request) {
 					);
 					// Preserve the planner's exact stops, totals, source lines and final question.
 					if (finalReply) {
-						send({ type: "text", text: yoruba ? yorubaFare(finalReply) : finalReply });
+						send({ type: "text", text: finalReply });
 						wroteText = true;
 						break;
 					}

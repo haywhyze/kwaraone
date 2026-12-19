@@ -93,6 +93,15 @@ assert(data.paths[keke]!.metres > data.paths[cab]!.metres);
 assert.notEqual(data.paths[keke]!.metres, data.paths[key("Tanke|Post Office|keke")]!.metres);
 const good = roadVersion + "-" + keke + "." + key("Tanke|University of Ilorin|cab");
 assert.equal(mapLegs(good, data)?.length, 2);
+assert.equal(mapLegs("8a2c37f2d18f-29s.8s", data)?.at(-1)?.to, "Ipata");
+const market = key("Ipata|Ojagboro Market|walk");
+assert.equal(mapLegs("8a2c37f2d18f-29s.8s." + market, data), null);
+assert.equal(mapLegs(roadVersion + "-29s.8s." + market, data)?.at(-1)?.metres, 253);
+for (const path of data.paths.slice(data.baseCount)) {
+	assert.equal(path.mode, "walk");
+	assert(path.metres <= 5000);
+	assert(roadIndex[[path.to, path.from, "walk"].join("|")]);
+}
 for (const token of ["", "javascript:alert(1)", "000000000000-1", roadVersion + "-99999", good + ".0.0.0", good + "." + keke, roadVersion + "-" + keke + "." + cab]) {
 	assert.equal(mapLegs(token, data), null);
 }

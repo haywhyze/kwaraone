@@ -13,7 +13,10 @@ export type RoadPath = {
 	kinds: string[];
 	line: number[];
 };
-export type NetworkData = { timestamp: string; version: string; coords: Coordinate[]; paths: RoadPath[] };
+export type NetworkData = {
+	timestamp: string; version: string; coords: Coordinate[]; paths: RoadPath[];
+	baseVersion?: string; baseCount?: number;
+};
 export type MapLeg = RoadPath & { points: Coordinate[]; fare?: ReturnType<typeof sampleFare> };
 
 // s = sample seat or bike, c = sample charter. Published prices never travel in a link.
@@ -22,11 +25,16 @@ export function mapId(leg: { id: number; mode: RoadPath["mode"]; isSample: boole
 	return leg.id + (leg.basis.includes("charter") ? "c" : "s");
 }
 export function mapLegs(token: string, network: NetworkData): MapLeg[] | null {
-	if (!tripToken.test(token) || !token.startsWith(network.version + "-")) return null;
+	if (!tripToken.test(token)) return null;
+	const [version, ids] = token.split("-");
+	const limit = version === network.version ? network.paths.length : version === network.baseVersion ? network.baseCount : 0;
+	if (!limit) return null;
 	const legs: MapLeg[] = [];
-	for (const id of token.split("-")[1]!.split(".")) {
+	for (const id of ids!.split(".")) {
 		const basis = id.match(/[sc]$/)?.[0];
-		const path = network.paths[Number.parseInt(id, 10)];
+		const index = Number.parseInt(id, 10);
+		if (index >= limit) return null;
+		const path = network.paths[index];
 		const last = legs.at(-1);
 		if (!path || path.line.length < 2 || legs.some(l => l.from === path.to)) return null;
 		if (last && (last.to !== path.from || last.line.at(-1) !== path.line[0])) return null;
