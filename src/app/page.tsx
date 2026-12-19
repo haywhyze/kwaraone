@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
+import { shrinkPhoto } from "@/lib/photo";
 import { ManageLink } from "@/components/manage-link";
 import { AppHeader, Card, HeaderLink, SampleTag } from "@/components/ui";
 
@@ -16,12 +17,18 @@ const SUGGESTIONS = [
 
 const LIVE_COUNT = JOBS.filter(isLive).length;
 
+// What the chat shows in place of a photo of a letter. The photo itself is never kept.
+const LETTER_PHOTO = "Photo of a letter";
+
 export default function Home() {
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
 	const [input, setInput] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [slow, setSlow] = useState(false);
 	const endRef = useRef<HTMLDivElement>(null);
+	const fileRef = useRef<HTMLInputElement>(null);
+	// The last photo sent, kept in memory only so "Try again" can resend it.
+	const lastPhoto = useRef<File | null>(null);
 
 	// While a reply is on its way: after a few seconds say it's still checking (lookups arrive in one
 	// piece, so the dots can look stuck).
@@ -51,7 +58,47 @@ export default function Home() {
 	function retry() {
 		const last = messages.at(-1);
 		if (busy || !last?.error) return;
+		if (messages.at(-2)?.content === LETTER_PHOTO && lastPhoto.current) {
+			void explainLetter(lastPhoto.current, messages.slice(0, -2));
+			return;
+		}
 		void run(messages.slice(0, -1));
+	}
+
+	/** Job 10: a photo of a letter goes to /api/letter (shrunk under 1 MB first) and the explanation comes back as a reply. */
+	async function explainLetter(file: File, history: ChatMessage[] = messages) {
+		if (busy) return;
+		lastPhoto.current = file;
+		setMessages([...history, { role: "user", content: LETTER_PHOTO }, { role: "assistant", content: "" }]);
+		setBusy(true);
+		setSlow(false);
+		const controller = new AbortController();
+		const timeout = setTimeout(() => controller.abort(), 60_000);
+		const fail = (message: string) => updateLast((m) => ({ ...m, content: message, error: true }));
+		try {
+			let photo: Awaited<ReturnType<typeof shrinkPhoto>>;
+			try {
+				photo = await shrinkPhoto(file);
+			} catch {
+				fail("KwaraOne couldn't open that picture. Take a photo of the letter and send it again.");
+				return;
+			}
+			const res = await fetch("/api/letter", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(photo),
+				signal: controller.signal,
+			});
+			const body = (await res.json().catch(() => null)) as { text?: string; error?: string } | null;
+			if (!res.ok || !body?.text) fail(body?.error ?? "Something went wrong. Please try again.");
+			else updateLast((m) => ({ ...m, content: body.text! }));
+		} catch {
+			fail(controller.signal.aborted ? "That took too long, so I stopped waiting." : "Couldn't reach KwaraOne. Check your connection.");
+		} finally {
+			clearTimeout(timeout);
+			setBusy(false);
+			setSlow(false);
+		}
 	}
 
 	async function run(history: ChatMessage[]) {
@@ -162,6 +209,34 @@ export default function Home() {
 				}}
 			>
 				<div className="mx-auto flex w-full max-w-md items-end gap-2">
+					{/* Attach a photo of a letter: no capture attribute, so the phone offers camera or gallery. */}
+					<input
+						ref={fileRef}
+						type="file"
+						accept="image/*"
+						className="hidden"
+						tabIndex={-1}
+						aria-hidden
+						onChange={(e) => {
+							const file = e.target.files?.[0];
+							e.target.value = "";
+							if (file) void explainLetter(file);
+						}}
+					/>
+					<button
+						type="button"
+						data-attach-photo
+						disabled={busy}
+						onClick={() => fileRef.current?.click()}
+						aria-label="Send a photo of a letter to explain"
+						title="Send a photo of a letter to explain"
+						className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-sunken text-ink-2 active:bg-accent-soft disabled:opacity-40"
+					>
+						<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+							<path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
+							<circle cx="12" cy="13" r="3.2" />
+						</svg>
+					</button>
 					<label htmlFor="message" className="sr-only">
 						Message
 					</label>
