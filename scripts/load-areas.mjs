@@ -21,6 +21,9 @@ const rows = lines.map((line) => {
 		kind: v.kind || "area",
 		aliases: v.aliases ? v.aliases.split("|") : [],
 		osm_ref: v.osm_ref || null,
+		// Blank means the point is the OSM feature in osm_ref; 'override' rows give their reason in point_note.
+		point_source: v.point_source || (v.osm_ref && v.lat ? "osm" : null),
+		point_note: v.point_note || null,
 	};
 });
 

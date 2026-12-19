@@ -22,3 +22,6 @@ overpass-api.de, bbox 8.45,4.54 to 8.51,4.61): 13047974743 (Radio Kwara, Ilofa R
 13047974879 (Fate Road), 13047975226 (Ahmadu Bello Way), 13047975369 (Ipaye Road), 13048283352 (Flower Garden Road),
 13048286702 (Forest Road), 13048286719 (Aderemi Adeleye Street), 13048286734 (Umaru Audi Road). It was the Ipaye Road
 node alone, on the south-west edge and about 1.5 km from this centre.
+
+`areas.point_source` says where a point comes from: `osm` (the feature in `osm_ref`) or `override` (our own point,
+reason in `point_note`). In `areas.csv` a blank `point_source` means `osm`; only overrides fill the last two columns.
