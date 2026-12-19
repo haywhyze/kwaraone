@@ -26,11 +26,11 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
 export function AppHeader({ title, subtitle, sticky, children }: { title?: string; subtitle?: ReactNode; sticky?: boolean; children?: ReactNode }) {
 	return (
 		<header className={`z-[1001] border-b border-line bg-surface ${sticky ? "sticky top-0" : ""}`}>
-			<div className="mx-auto flex min-h-16 max-w-6xl items-center gap-1 px-4 py-2 sm:gap-2 sm:px-8 sm:py-3">
-				<Link href="/" className="-ml-1 flex min-h-11 shrink-0 items-center gap-2 rounded-control pl-1 pr-1.5" aria-label="KwaraOne home">
-					<Logo className="size-9" />
+			<div className="@container mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-1 px-3 py-2 min-[360px]:px-4 sm:gap-2 sm:px-8 sm:py-3">
+				<Link href="/" className="flex min-h-11 items-center gap-1.5 rounded-control min-[360px]:gap-2" aria-label="KwaraOne home">
+					<Logo className="size-8 min-[360px]:size-9" />
 					<span className="flex flex-col leading-tight">
-						<span className="text-xl font-bold tracking-tight text-ink">KwaraOne</span>
+						<span className="text-lg font-bold tracking-tight text-ink min-[360px]:text-xl">KwaraOne</span>
 						{subtitle}
 					</span>
 				</Link>
@@ -42,16 +42,46 @@ export function AppHeader({ title, subtitle, sticky, children }: { title?: strin
 						<h1 className="pl-1 text-base font-semibold text-ink">{title}</h1>
 					</>
 				)}
-				{children && <nav className="ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">{children}</nav>}
+				{children && (
+					<nav aria-label="Main" className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 min-[360px]:gap-2">
+						{children}
+					</nav>
+				)}
 			</div>
 		</header>
 	);
 }
 
-/** A link in the top bar: a full-height touch target with a quiet fill instead of a border. */
-export function HeaderLink({ href, children }: { href: string; children: ReactNode }) {
+const headerIcons = {
+	map: (
+		<>
+			<path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z" />
+			<circle cx="12" cy="10" r="2.5" />
+		</>
+	),
+	tracker: (
+		<>
+			<rect x="5" y="4" width="14" height="17" rx="2.5" />
+			<path d="M10 2h4a1 1 0 0 1 1 1v3H9V3a1 1 0 0 1 1-1Z" fill="var(--color-surface)" />
+			<path d="m9 13 2 2 4-4" />
+		</>
+	),
+	manage: <path d="M3 10l2-7h14l2 7a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm2 3v8h14v-8M9 21v-5h6v5" />,
+};
+
+/** Keep the complete label below its icon on phones, including the provider-only action. */
+export function HeaderLink({ href, icon, children }: { href: string; icon?: keyof typeof headerIcons; children: ReactNode }) {
+	const layout = icon
+		? "min-h-[48px] flex-col gap-0.5 px-[4px] text-xs @xl:flex-row @xl:gap-2 @xl:px-4 @xl:text-base"
+		: "min-h-11 px-2 text-sm @xl:px-4 @xl:text-base";
+	const tone = icon === "manage" ? "bg-accent-soft hover:bg-line" : "hover:bg-sunken";
 	return (
-		<Link href={href} className="flex h-11 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-accent-strong hover:bg-sunken active:bg-accent-soft sm:px-4 sm:text-base">
+		<Link href={href} className={`inline-flex min-w-[44px] items-center justify-center rounded-control font-semibold text-accent-strong active:bg-line ${layout} ${tone}`}>
+			{icon && (
+				<svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+					{headerIcons[icon]}
+				</svg>
+			)}
 			{children}
 		</Link>
 	);

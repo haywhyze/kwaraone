@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { HeaderLink } from "@/components/ui";
 
 // Shown only when the browser holds the provider sign-in (the readable k1_mgr flag cookie,
 // set beside the signed httpOnly provider cookie).
@@ -17,12 +17,5 @@ export function ManageLink() {
 		() => null,
 	);
 	if (!miniapp) return null;
-	return (
-		<Link
-			href={`/manage/${encodeURIComponent(miniapp)}`}
-			className="flex h-11 items-center rounded-control bg-accent-soft px-3 text-sm font-medium text-accent-strong active:bg-line"
-		>
-			Manage
-		</Link>
-	);
+	return <HeaderLink href={`/manage/${encodeURIComponent(miniapp)}`} icon="manage">Manage</HeaderLink>;
 }
