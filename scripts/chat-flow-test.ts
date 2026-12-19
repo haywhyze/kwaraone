@@ -4,11 +4,14 @@ import assert from "node:assert/strict";
 import { register } from "node:module";
 import test from "node:test";
 import { sendChat } from "../src/lib/chat-client.ts";
+import { writeThread } from "../src/lib/chat-store.ts";
 import type { Pickup, PickupWalk } from "../src/lib/pickup.ts";
 
 const calls: string[] = [];
 let modelInput = "";
 export const TOOLS = [];
+export const getIdentity = async () => null;
+export const signInLink = () => "http://localhost/signin";
 export const getMiniAppChat = () => ({ ok: true, ctx: { role: "resident" }, tools: [] });
 export const buildSystemPrompt = () => "test";
 export const todayInKwara = () => "2026-12-19";
@@ -71,8 +74,14 @@ test("chat sends only stop and distance and restores the local geometry for the 
 		return new Response(JSON.stringify({ type: "text", text: "Trip", pickup: true }) + "\n");
 	});
 	let walk;
-	await sendChat([{ role: "user", content: "Tanke", pickup }], {
+	const message = { role: "user" as const, content: "Tanke", pickup };
+	await sendChat([message], {
 		onText: (_, value) => { walk = value; }, onSample: () => {}, onError: assert.fail,
 	});
 	assert.equal(walk, pickup);
+	let saved = "";
+	writeThread({ getItem: () => null, setItem: (_, data) => { saved = data; } }, "test", [
+		message, { ...message, role: "assistant", content: "Trip" },
+	]);
+	assert.deepEqual(JSON.parse(saved)[0].messages, [{ role: "user", content: "Tanke" }, { role: "assistant", content: "Trip" }]);
 });
