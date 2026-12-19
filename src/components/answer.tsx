@@ -1,0 +1,158 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+/**
+ * Shows a reply as designed content instead of one block of text. Nothing is added or removed:
+ * the same words, laid out by what each line is.
+ *   - "- item" lines become rows, "1. step" lines become numbered steps
+ *   - a short line ending in ":" just before a list becomes its label
+ *   - money amounts (₦1,500–₦1,800) stand out
+ *   - the source-and-date lines the tools add sit apart, smaller and quieter
+ *   - report, request and web links are tappable
+ * It works on partial text too, so streamed replies settle into shape as they arrive.
+ */
+
+type Block =
+	| { kind: "text"; lines: string[] }
+	| { kind: "list"; items: string[] }
+	| { kind: "steps"; items: { n: string; text: string }[] }
+	| { kind: "note"; lines: string[] };
+
+const BULLET = /^\s*[-•]\s+(.*)$/;
+const STEP = /^\s*(\d{1,2})[.)]\s+(.*)$/;
+// The fixed label lines from lib/sample-label.ts and the lookup tools: where a figure came from and when.
+const NOTE =
+	/\(source:|^Source:|^Checked on |^Published estimates?,|^Posted by the |^Figures marked |^Listings marked |\b(?:written|taken on|counted on) \d{4}-\d{2}-\d{2}/i;
+
+function parse(text: string): Block[] {
+	const blocks: Block[] = [];
+	let open: Block | null = null;
+	const push = (block: Block) => {
+		blocks.push(block);
+		open = block;
+	};
+	for (const line of text.split("\n")) {
+		if (!line.trim()) {
+			open = null;
+			continue;
+		}
+		const current = open as Block | null;
+		const bullet = BULLET.exec(line);
+		const step = bullet ? null : STEP.exec(line);
+		if (bullet) {
+			if (current?.kind === "list") current.items.push(bullet[1]!);
+			else push({ kind: "list", items: [bullet[1]!] });
+		} else if (step) {
+			if (current?.kind === "steps") current.items.push({ n: step[1]!, text: step[2]! });
+			else push({ kind: "steps", items: [{ n: step[1]!, text: step[2]! }] });
+		} else if (NOTE.test(line)) {
+			if (current?.kind === "note") current.lines.push(line);
+			else push({ kind: "note", lines: [line] });
+		} else if (current?.kind === "text") current.lines.push(line);
+		else push({ kind: "text", lines: [line] });
+	}
+	return blocks;
+}
+
+// A report or request page ("/r/KW-4821", or its full URL), any other web address, or a naira amount or range.
+const TOKEN = /((?:https?:\/\/[^\s/]+)?\/(?:r|req)\/(?:KW|RQ)-\d{4,6}|https?:\/\/[^\s<>"]+|₦\s?[\d,]+(?:\.\d+)?(?:\s?(?:–|-|to)\s?₦\s?[\d,]+(?:\.\d+)?)?)/gi;
+const PAGE = /^(?:https?:\/\/[^\s/]+)?(\/(?:r|req)\/(?:KW|RQ)-\d{4,6})$/i;
+const LINK = "font-medium underline underline-offset-2";
+
+function inline(text: string): ReactNode[] {
+	return text.split(TOKEN).map((part, i) => {
+		if (i % 2 === 0) return part;
+		if (part.startsWith("₦")) {
+			return (
+				<strong key={i} className="font-semibold whitespace-nowrap tabular-nums">
+					{part}
+				</strong>
+			);
+		}
+		const page = PAGE.exec(part);
+		if (page) {
+			return (
+				<Link key={i} href={page[1]!} className={LINK}>
+					{part}
+				</Link>
+			);
+		}
+		// A full stop or bracket after a web address belongs to the sentence, not the address.
+		const url = part.replace(/[.,;:!?)\]]+$/, "");
+		const rest = part.slice(url.length);
+		let own: string | null = null;
+		try {
+			const parsed = new URL(url);
+			if (typeof window !== "undefined" && parsed.host === window.location.host) own = parsed.pathname + parsed.search;
+		} catch {
+			return part;
+		}
+		return (
+			<span key={i}>
+				{own ? (
+					<Link href={own} className={LINK}>
+						{url}
+					</Link>
+				) : (
+					<a href={url} target="_blank" rel="noopener noreferrer" className={`${LINK} break-all`}>
+						{url}
+					</a>
+				)}
+				{rest}
+			</span>
+		);
+	});
+}
+
+const lines = (rows: string[]) => rows.flatMap((row, i) => (i ? ["\n", ...inline(row)] : inline(row)));
+
+export function Answer({ text }: { text: string }) {
+	const blocks = parse(text);
+	return (
+		<div className="flex flex-col gap-3 break-words">
+			{blocks.map((block, i) => {
+				if (block.kind === "list") {
+					return (
+						<ul key={i} className="-my-1 divide-y divide-line">
+							{block.items.map((item, j) => (
+								<li key={j} className="flex items-baseline gap-2.5 py-2">
+									<span aria-hidden className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-accent" />
+									<span className="min-w-0 flex-1 leading-normal">{inline(item)}</span>
+								</li>
+							))}
+						</ul>
+					);
+				}
+				if (block.kind === "steps") {
+					return (
+						<ol key={i} className="flex flex-col gap-3">
+							{block.items.map((item, j) => (
+								<li key={j} className="flex gap-3">
+									<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-strong tabular-nums">
+										{item.n}
+									</span>
+									<span className="min-w-0 flex-1 leading-normal">{inline(item.text)}</span>
+								</li>
+							))}
+						</ol>
+					);
+				}
+				if (block.kind === "note") {
+					return (
+						<p key={i} className="border-t border-line pt-2.5 text-sm leading-normal whitespace-pre-wrap text-ink-3">
+							{lines(block.lines)}
+						</p>
+					);
+				}
+				// A short line ending in ":" right above a list is that list's label.
+				const next = blocks[i + 1];
+				const label = block.lines.length === 1 && block.lines[0]!.length <= 60 && /:\s*$/.test(block.lines[0]!) && (next?.kind === "list" || next?.kind === "steps");
+				return (
+					<p key={i} className={`whitespace-pre-wrap ${label ? "-mb-1.5 font-semibold" : ""}`}>
+						{lines(block.lines)}
+					</p>
+				);
+			})}
+		</div>
+	);
+}

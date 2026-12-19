@@ -6,6 +6,7 @@ import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { shrinkPhoto } from "@/lib/photo";
 import { ManageLink } from "@/components/manage-link";
+import { Answer } from "@/components/answer";
 import { AppHeader, Card, HeaderLink, SampleTag, SectionLabel } from "@/components/ui";
 
 const SUGGESTIONS = [
@@ -176,7 +177,7 @@ export default function Home() {
 							>
 								{m.sample && <SampleTag className="mb-1.5" />}
 								{m.content ? (
-									<p className="whitespace-pre-wrap break-words">{linkify(m.content)}</p>
+									<Answer text={m.content} />
 								) : (
 									<span className="inline-flex items-center gap-1 py-1.5" aria-label="KwaraOne is typing">
 										<Dot delay="0ms" />
@@ -353,18 +354,4 @@ function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disable
 			</p>
 		</section>
 	);
-}
-
-// Report and request pages in a reply become tappable links ("/r/KW-4821", or the full URL).
-const PAGE_LINK = /((?:https?:\/\/[^\s/]+)?\/(?:r|req)\/(?:KW|RQ)-\d{4,6})/gi;
-function linkify(text: string) {
-	return text.split(PAGE_LINK).map((part, i) => {
-		if (i % 2 === 0) return part;
-		const path = part.replace(/^https?:\/\/[^/]+/i, "");
-		return (
-			<Link key={i} href={path} className="font-medium underline underline-offset-2">
-				{part}
-			</Link>
-		);
-	});
 }
