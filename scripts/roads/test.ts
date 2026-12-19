@@ -100,6 +100,8 @@ console.log("PASS", data.paths.length, "mapped paths, valid transfers and reject
 
 // Offa Garage stays on Pipeline through CBN Junction, then changes vehicles
 // at Tipper Garage. Test both the selected roads and the per-seat map prices.
+const unity = mapLegs(roadVersion + "-" + key("Post Office|Unity|keke") + "s", data)![0]!;
+assert.deepEqual([unity.fare?.min, unity.fare?.max], [250, 300]);
 const pipeline = key("Offa Garage|Tipper Garage|keke");
 const campus = key("Tipper Garage|University of Ilorin|cab");
 const through = mapLegs(roadVersion + "-" + pipeline + "s." + campus + "s", data)!;
