@@ -156,6 +156,11 @@ html[data-theme="dark"] {
 	--shadow-float: 0 0 0 1px #e8f0eb1f, 0 8px 24px -8px #000000b3;
 }
 
+/* Sheets dim the page behind them with the ink colour, which is light in the dark theme. */
+html[data-theme="dark"] dialog::backdrop {
+	background: #000000a6;
+}
+
 @layer base {
 	html {
 		color-scheme: light;
