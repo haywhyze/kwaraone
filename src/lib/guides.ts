@@ -4,7 +4,8 @@ import { sayLine } from "@/lib/sample-label";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // Job 5: government how-tos. Guides live in public.guides (job 'howto'), written from the official
-// pages in supabase/seed/guides.csv. A question matches the guide whose keywords (English and
+// pages in supabase/seed/guides.csv. Job 15 (farming tips, job 'farmtips') uses the same matcher,
+// with guides from official extension pages in supabase/seed/farmtips.csv. A question matches the guide whose keywords (English and
 // Pidgin) it contains; the most specific match wins ("NIN for my pikin" beats plain "NIN").
 
 export type GuideResult = { data: Record<string, unknown>; usedSample: boolean };
@@ -48,22 +49,22 @@ export function bestGuide<T extends { keywords: string[] }>(question: string, gu
 	return best?.guide ?? null;
 }
 
-async function logDemand(text: string) {
-	const { error } = await createSupabaseAdminClient().from("demand").insert({ job: "howto", text: text.slice(0, 500) });
-	if (error) console.error("howto: log demand failed", error.message);
+async function logDemand(text: string, job: string) {
+	const { error } = await createSupabaseAdminClient().from("demand").insert({ job, text: text.slice(0, 500) });
+	if (error) console.error(`${job}: log demand failed`, error.message);
 }
 
-export async function askGuide(topic: string): Promise<GuideResult> {
+export async function askGuide(topic: string, job: "howto" | "farmtips" = "howto"): Promise<GuideResult> {
 	const db = createSupabaseAdminClient();
 	const { data, error } = await db
 		.from("guides")
 		.select("topic, keywords, steps, cost, where_to_go, source_url, checked_on, note")
-		.eq("job", "howto");
+		.eq("job", job);
 	if (error) throw error;
 	const guides = (data ?? []) as Guide[];
 	const guide = bestGuide(topic, guides);
 	if (!guide) {
-		await logDemand(topic);
+		await logDemand(topic, job);
 		return {
 			data: {
 				ok: true,
@@ -86,7 +87,10 @@ export async function askGuide(topic: string): Promise<GuideResult> {
 			...(guide.note ? { note: guide.note } : {}),
 			say: sayLine("guide", { is_sample: false, source: guide.source_url, observed_on: guide.checked_on }),
 			message:
-				"Give the steps as a short numbered list (at most 6, as written), then cost and where to go in a line each. Don't write the source link or the date yourself: the say line carries them and is added for you. Never ask for or repeat a NIN, BVN or any ID number, and never take a payment: point to the official place instead.",
+				"Give the steps as a short numbered list (at most 6, as written), then cost and where to go in a line each. Don't write the source link or the date yourself: the say line carries them and is added for you. " +
+				(job === "howto"
+					? "Never ask for or repeat a NIN, BVN or any ID number, and never take a payment: point to the official place instead."
+					: "Give only what the guide says; don't add advice, chemicals or doses of your own. If there's a note, give it in one short line."),
 		},
 		usedSample: false,
 	};

@@ -237,8 +237,8 @@ async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutco
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "ask") return refuse(`"${job.id}" is not a guide job. Use lookup.`);
-	if (job.id === "howto") {
-		const found = await askHowtoGuide(input.topic);
+	if (job.id === "howto" || job.id === "farmtips") {
+		const found = await askHowtoGuide(input.topic, job.id);
 		return result(found.data, found.usedSample);
 	}
 

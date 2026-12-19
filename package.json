@@ -22,7 +22,8 @@
 		"health:sql": "node --no-warnings scripts/health-sql.ts > supabase/seed/health.sql",
 		"motorpark:sql": "node --no-warnings scripts/motorpark-sql.ts > supabase/seed/motorparks.sql",
 		"classifieds:sql": "node --no-warnings scripts/classifieds-sql.ts",
-		"reps:sql": "node --no-warnings scripts/reps-sql.ts > supabase/seed/reps.sql"
+		"reps:sql": "node --no-warnings scripts/reps-sql.ts > supabase/seed/reps.sql",
+		"farmtips:sql": "node --no-warnings scripts/farmtips-sql.ts > supabase/seed/farmtips.sql"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.22.0",
