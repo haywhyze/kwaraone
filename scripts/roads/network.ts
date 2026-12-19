@@ -8,7 +8,7 @@ type Extract = {
 	nodes: [number, number, number, Tags?][];
 	ways: [number, number[], Tags, string][];
 };
-export type Mode = "walk" | "okada" | "keke" | "bus" | "ride";
+export type Mode = "walk" | "okada" | "keke" | "cab" | "ride";
 export type Point = { lat: number; lng: number };
 type Road = { id: number; name: string; tags: Tags; major: boolean; blocked: boolean };
 export type Vertex = Point & {
@@ -62,7 +62,7 @@ export function readNetwork() {
 }
 
 function access(t: Tags, mode: Mode) {
-	const override = mode === "walk" ? t.foot : mode === "okada" ? t.motorcycle : mode === "bus" ? t.bus ?? t.psv : t.motorcar;
+	const override = mode === "walk" ? t.foot : mode === "okada" ? t.motorcycle : mode === "cab" ? t.taxi ?? t.psv ?? t.motorcar : t.motorcar;
 	const value = override ?? (mode !== "walk" ? t.motor_vehicle ?? t.vehicle : undefined) ?? t.access;
 	if (value && !/^(yes|permissive|designated|official|public)$/.test(value)) return false;
 	if (t.barrier && !value && !/^(cattle_grid|toll_booth|entrance)$/.test(t.barrier)) return false;
@@ -79,9 +79,9 @@ export function speed(from: Vertex, edge: Edge, mode: Mode) {
 	const t = road.tags;
 	const kind = t.highway!.replace(/_link$/, "");
 	if (!access(t, mode) || !access(from.tags, mode) || !access(to.tags, mode) || t.area === "yes") return 0;
-	const oneway = t["oneway:" + (mode === "walk" ? "foot" : mode === "okada" ? "motorcycle" : mode)] ?? (mode === "walk" ? "no" : t.oneway ?? (t.junction === "roundabout" || kind === "motorway" ? "yes" : "no"));
+	const oneway = t["oneway:" + (mode === "walk" ? "foot" : mode === "okada" ? "motorcycle" : mode === "cab" ? "taxi" : "motorcar")] ?? (mode === "walk" ? "no" : t.oneway ?? (t.junction === "roundabout" || kind === "motorway" ? "yes" : "no"));
 	if (reverse ? /^(yes|1|true)$/.test(oneway) : oneway === "-1") return 0;
-	if (mode !== "bus" && mode !== "ride" && (kind === "motorway" || t.motorroad === "yes")) return 0;
+	if (mode !== "cab" && mode !== "ride" && (kind === "motorway" || t.motorroad === "yes")) return 0;
 	if (mode === "walk") return speeds[kind] || /^(footway|path|pedestrian|steps|track)$/.test(kind) ? 4.5 : 0;
 	// Exclude shared nodes too: KWARTMA prohibits crossing the corridor.
 	if ((mode === "keke" || mode === "okada") && (road.blocked || from.restricted || to.restricted)) return 0;
@@ -165,11 +165,11 @@ function measure(path: Vertex[], metres: number, seconds: number, mode: Mode) {
 // each direction and count boarding just once across the two searches.
 export function viaBello(from: Vertex, to: Vertex, waypoint: Vertex) {
 	if (!waypoint?.restricted) throw Error("Check Ahmadu Bello Way mapping");
-	const first = search(from, "bus", new Set([waypoint]))(waypoint);
-	const last = search(waypoint, "bus", new Set([to]))(to);
+	const first = search(from, "cab", new Set([waypoint]))(waypoint);
+	const last = search(waypoint, "cab", new Set([to]))(to);
 	if (!first || !last) throw Error("Missing Ahmadu Bello Way segment");
 	const path = [...first.path.slice(0, -1), ...last.path];
 	if (path.length !== new Set(path).size) throw Error("Check for a detour on the GRA route");
 	const metres = path.slice(1).reduce((total, v, i) => total + distance(path[i]!, v), 0);
-	return measure(path, metres, first.seconds + last.seconds, "bus");
+	return measure(path, metres, first.seconds + last.seconds, "cab");
 }

@@ -39,7 +39,7 @@ export const TOOLS: Anthropic.Tool[] = [
 				area: { type: "string", description: "Area or market in Kwara, if they gave one." },
 				from: { type: "string", description: "Fares only: where the trip starts, e.g. 'Post Office'." },
 				to: { type: "string", description: "Fares and motor parks: where the trip ends, e.g. 'Unity' or 'Lagos'." },
-				mode: { type: "string", enum: ["keke", "okada", "bus", "walk"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
+				mode: { type: "string", enum: ["keke", "okada", "cab", "bus", "walk"], description: "Fares only: the mode they asked about. Leave out if they didn't say." },
 				unit: { type: "string", description: "Prices only: the unit they asked for as they said it (derica, mudu, paint bucket, 50kg bag, crate). Leave out if they didn't say." },
 			},
 			required: ["job", "query"],

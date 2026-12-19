@@ -69,13 +69,33 @@ updating the fixtures. Old map links expire when the path version changes.
   29 December 2025. Other fares, additional connections in `src/lib/sample-corridors.ts` and
   journey times are samples. A road connection alone never creates a vehicle service.
 
+### Sample local fares
+
+Shared keke and cabs are priced per passenger, okada per bike. Round each end of a
+sample fare up to ₦50 with a ₦200 minimum for each paid leg and at least ₦50 between
+the two estimates. Walks cost nothing. These rates are demo assumptions in
+`src/lib/fare-model.ts` and are not an official tariff.
+
+| Mode | Sample per km | Whole vehicle |
+| --- | --- | --- |
+| Keke | ₦60–₦80 | 3 seat fares |
+| Cab | ₦80–₦100 | 4 seat fares |
+| Bike | ₦100–₦150 | Already whole vehicle |
+
+The seed lists amounts in the printed direction. Recalculate sample prices on the
+selected road path before comparing routes. Published amounts and vehicle descriptions
+stay unchanged. Four older sample bus records map to the corresponding compiled cab
+links for compatibility. A bus-only query asks about alternatives. Intercity motor parks
+are separate. Offa Garage to Tipper Garage via Pipeline is a sample connection. No
+operator schedule or through service has been verified.
+
 ### Restrictions checked on 19 December 2026
 
 - [Kwara State, 13 November 2024](https://kwarastate.gov.ng/press_releases/kwara-govt-says-shuttle-buses-taxi-permitted-on-ahmadu-bello-way/)
-  permits shuttle buses on Ahmadu Bello Way. [KWARTMA, 5 April 2025](https://www.kwaramoc.com.ng/2025/04/kwartma-outlines-alternative-routes-as.html)
+  permits taxis and shuttle buses on Ahmadu Bello Way. [KWARTMA, 5 April 2025](https://www.kwaramoc.com.ng/2025/04/kwartma-outlines-alternative-routes-as.html)
   bars commercial motorcycles and tricycles from both using and crossing it. The compiler
   blocks every mapped spelling, two connecting circles and their shared vertices for these
-  modes. The GRA bus uses an explicit waypoint on the appropriate carriageway in each direction.
+  modes. The GRA cab uses an explicit waypoint on the appropriate carriageway in each direction.
 - [Kwara State, 15 October 2026](https://www.kwaramoc.com.ng/2026/10/kwsg-community-policing-council-urge.html?hl=en_US)
   confirms 6 am to 9 pm for commercial motorcycles and tricycles. Untimed requests give a
   daytime plan. Timed requests check each leg in Lagos time, including its estimated end.
