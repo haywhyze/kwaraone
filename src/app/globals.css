@@ -215,6 +215,13 @@ html[data-theme="dark"] dialog::backdrop {
 	width: 8px;
 	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' fill='none' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 0Q7.6 4 4 8T4 16' stroke='%23B8975A'/%3E%3Cpath d='M4 0Q.4 4 4 8T4 16' stroke='%2308694C'/%3E%3C/svg%3E") center top / 8px 16px repeat-y;
 }
+.thread-h {
+	height: 8px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' fill='none' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 4Q4 7.6 8 4T16 4' stroke='%23B8975A'/%3E%3Cpath d='M0 4Q4 .4 8 4T16 4' stroke='%2308694C'/%3E%3C/svg%3E") left center / 16px 8px repeat-x;
+}
+html[data-theme="dark"] .thread-h {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' fill='none' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 4Q4 7.6 8 4T16 4' stroke='%23D9BF7A'/%3E%3Cpath d='M0 4Q4 .4 8 4T16 4' stroke='%237DD9B0'/%3E%3C/svg%3E");
+}
 html[data-theme="dark"] .thread-v {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' fill='none' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 0Q7.6 4 4 8T4 16' stroke='%23D9BF7A'/%3E%3Cpath d='M4 0Q.4 4 4 8T4 16' stroke='%237DD9B0'/%3E%3C/svg%3E");
 }

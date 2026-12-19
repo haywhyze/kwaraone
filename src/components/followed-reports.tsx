@@ -3,26 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SampleTag } from "@/components/ui";
-import { STATUS, type ReportStatus } from "@/lib/report-lifecycle";
+import type { ReportStatus } from "@/lib/report-lifecycle";
 import { useLive } from "@/lib/use-live";
+import { useReport } from "@/lib/use-report";
 
 type Update = { id: number; kind: ReportStatus; stage_label: string | null; created_at: string; note: string | null; has_media: boolean };
 type FollowedReport = { code: string; summary: string; is_sample: boolean; updates: Update[] };
-
-const time = new Intl.DateTimeFormat("en-GB", {
-	timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-});
-
-function UpdateLine({ update }: { update: Update }) {
-	return (
-		<p className="break-words">
-			<span className="font-semibold text-accent-strong">{update.stage_label ?? STATUS[update.kind]}</span>
-			{" · "}<time dateTime={update.created_at} className="text-xs text-ink-3">{time.format(new Date(update.created_at))}</time>
-			{update.has_media && <span className="text-xs text-ink-3"> · Evidence attached</span>}
-			{update.note && <span className="mt-0.5 block text-ink-2">{update.note}</span>}
-		</p>
-	);
-}
 
 /** Only the current browser's follows. Re-fetch the whole history after a missed ping. */
 export function FollowedReports() {
@@ -44,29 +30,66 @@ export function FollowedReports() {
 
 	if (!reports.length) return null;
 	return (
-		<section id="following" aria-label="Reports you follow" className="my-5 scroll-mt-16 rounded-control bg-surface px-4 py-3 text-sm text-ink shadow-card">
-			<h2 className="font-semibold">Reports you follow</h2>
-			<ul className="divide-y divide-line" aria-live="polite">
+		<section id="following" aria-label="Reports you follow" className="my-5 scroll-mt-16">
+			<ul className="space-y-3" aria-live="polite">
 				{reports.map((r) => (
-					<li key={r.code} className="py-1">
-						<Link href={`/r/${r.code}`} className="block min-h-11 py-2">
-							<p className="mb-1 break-words text-ink-2">
-								<span className="font-bold text-accent-strong tabular-nums">{r.code}</span>{" "}
-								{r.is_sample && <SampleTag />} {r.summary}
-							</p>
-							{r.updates.length ? <UpdateLine update={r.updates[0]} /> : <span className="text-ink-3">Following · Waiting for an update</span>}
+					<li key={r.code}>
+						<Link href={`/r/${r.code}`} className="block rounded-control bg-surface p-4 text-ink shadow-card">
+							<span className="flex items-center gap-2">
+								<span className="text-xs font-semibold tracking-wider text-ink-3 uppercase">Your report</span>
+								{r.is_sample && <SampleTag />}
+								<span className="ml-auto text-sm font-semibold text-accent-strong tabular-nums">{r.code}</span>
+							</span>
+							<span className="mt-3 block text-base leading-snug font-semibold break-words">{r.summary}</span>
+							<MiniThread code={r.code} fixed={r.updates[0]?.kind === "fixed"} />
 						</Link>
-						{r.updates.length > 1 && (
-							<details>
-								<summary className="min-h-11 cursor-pointer py-3 text-accent-strong underline">Earlier updates ({r.updates.length - 1})</summary>
-								<ol className="space-y-2 border-l-2 border-line pl-3">
-									{r.updates.slice(1).map((e) => <li key={e.id}><Link href={`/r/${r.code}`} className="block min-h-11"><UpdateLine update={e} /></Link></li>)}
-								</ol>
-							</details>
-						)}
 					</li>
 				))}
 			</ul>
 		</section>
+	);
+}
+
+const ALIGN = ["text-left", "text-center", "text-center", "text-right"];
+
+/**
+ * Filed, Routed, Chased, Fixed, joined by the thread up to where the report has got to. Each stop
+ * is ticked only from the report itself: an office it was sent to, a posted chase, the fix.
+ */
+function MiniThread({ code, fixed }: { code: string; fixed: boolean }) {
+	const { page } = useReport(code, 30_000);
+	const done = [
+		true,
+		!!page && (!!page.report.office || page.events.some((e) => e.kind === "routed")),
+		!!page && page.events.some((e) => e.kind === "chased"),
+		fixed || page?.report.status === "fixed",
+	];
+	const labels = ["Filed", "Routed", "Chased", "Fixed"];
+	const current = done.lastIndexOf(true);
+	return (
+		<>
+			<span aria-hidden className="mt-4 flex items-center">
+				{done.map((reached, i) => (
+					<span key={i} className={`flex items-center ${i < 3 ? "flex-1" : ""}`}>
+						<span className={`grid size-4 shrink-0 place-items-center rounded-full ${reached ? "bg-accent text-white" : "border-2 border-line bg-surface"}`}>
+							{reached && (
+								<svg viewBox="0 0 24 24" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+									<path d="M5 12.5l4.5 4.5L19 7.5" />
+								</svg>
+							)}
+						</span>
+						{i < 3 && (i < current ? <span className="thread-h flex-1" /> : <span className="mx-1 flex-1 border-t-2 border-dotted border-line" />)}
+					</span>
+				))}
+			</span>
+			<span className="mt-1.5 flex text-xs">
+				{labels.map((label, i) => (
+					<span key={label} className={`flex-1 ${ALIGN[i]} ${i === current ? "font-bold text-ink" : "text-ink-3"}`}>
+						{label}
+						{!done[i] && <span className="sr-only"> (not yet)</span>}
+					</span>
+				))}
+			</span>
+		</>
 	);
 }
