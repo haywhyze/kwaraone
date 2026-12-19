@@ -1,31 +1,70 @@
 @import "tailwindcss";
 
+@font-face {
+	font-family: "DM Sans";
+	src: url("/type/dm-sans-latin-400-normal.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "DM Sans";
+	src: url("/type/dm-sans-latin-600-normal.woff2") format("woff2");
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "DM Sans";
+	src: url("/type/dm-sans-latin-700-normal.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Fraunces";
+	src: url("/type/fraunces-latin-500-normal.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Fraunces";
+	src: url("/type/fraunces-latin-500-italic.woff2") format("woff2");
+	font-weight: 500;
+	font-style: italic;
+	font-display: swap;
+}
+
 /*
  * Design tokens. One calm green-tinted neutral ramp, one accent (the KwaraOne green, used for
  * the main action and "live/fixed" states), amber only for the "sample" tag, red only for errors.
  *
- * Type scale (system font, no web font): 12 · 14 · 16 · 18 · 20 · 24, i.e. Tailwind's
+ * DM Sans with Fraunces for the welcome screen. Type scale: 12 · 14 · 16 · 18 · 20 · 24, i.e. Tailwind's
  * text-xs … text-2xl. Body text is 16px and nothing is smaller than 12px.
  * Spacing: the 4px grid (Tailwind's default steps). Touch targets are at least 44px.
  * Radius: 6 (tags) · 12 (controls, cards) · 20 (chat bubbles). Shadow: one soft card shadow and
  * one for things that float over the map.
  */
 @theme inline {
-	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+	--font-display: Fraunces, Georgia, serif;
+	--font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 @theme {
-	--color-paper: oklch(0.975 0.004 155);
+	--color-paper: #F7F8F3;
 	--color-surface: #ffffff;
-	--color-sunken: oklch(0.95 0.006 155);
-	--color-line: oklch(0.91 0.007 155);
-	--color-ink: oklch(0.23 0.012 155);
-	--color-ink-2: oklch(0.4 0.012 155);
-	--color-ink-3: oklch(0.5 0.01 155);
+	--color-sunken: #EDF2EE;
+	--color-line: #D9E4DD;
+	--color-ink: #08282A;
+	--color-ink-2: #344F4B;
+	--color-ink-3: #526964;
 
-	--color-accent: oklch(0.46 0.115 152);
-	--color-accent-strong: oklch(0.38 0.095 152);
-	--color-accent-soft: oklch(0.955 0.03 152);
+	--color-accent: #08694C;
+	--color-accent-strong: #055740;
+	--color-accent-soft: #E1F1E8;
+	--color-mint: #9AE7C3;
+	--color-cream: #F8F6EC;
 
 	--color-sample: oklch(0.945 0.06 88);
 	--color-sample-ink: oklch(0.4 0.09 62);
@@ -36,7 +75,7 @@
 	--radius-control: 12px;
 	--radius-bubble: 20px;
 
-	--shadow-card: 0 1px 2px oklch(0.23 0.012 155 / 0.06), 0 6px 16px -8px oklch(0.23 0.012 155 / 0.12);
+	--shadow-card: 0 0 0 1px #08282a0d, 0 4px 16px -8px #08282a20;
 	--shadow-float: 0 1px 2px oklch(0.23 0.012 155 / 0.1), 0 8px 24px -8px oklch(0.23 0.012 155 / 0.22);
 
 	/* Screens not yet restyled use Tailwind's green and neutral names: point the ones they use
@@ -54,9 +93,31 @@
 		font-family: var(--font-sans);
 	}
 
+	button:enabled, summary { cursor: pointer; }
 	:focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
+	}
+}
+
+/* Halima at her sewing table, from The next rain. Keep the subject in frame
+   as the wide cover becomes a compact invitation on a phone. */
+.welcome-art {
+	background: linear-gradient(90deg, #08282a 0%, #08282ae6 21%, transparent 62%),
+		url("/halima.webp") right 34% / 89% auto no-repeat, #08282a;
+}
+@media (width < 40rem) {
+	.welcome-art {
+		background-size: cover, auto 100%;
+		background-position: center, right -1.25rem top;
+		background-image: linear-gradient(90deg, #08282a 0%, #08282ad9 32%, transparent 67%), url("/halima.webp");
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.message-in { animation: appear 220ms cubic-bezier(.25, 1, .5, 1); }
+	@keyframes appear {
+		from { opacity: 0; transform: translateY(6px); }
 	}
 }
 

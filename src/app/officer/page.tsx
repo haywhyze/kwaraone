@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLive } from "@/lib/use-live";
-import { Logo } from "@/components/ui";
+import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 import { Evidence, ReportUpdate } from "@/components/report-update";
 import type { OfficerReport as Report } from "@/lib/officer";
 
@@ -91,27 +91,24 @@ export default function OfficerPage() {
 	}
 
 	return (
-		<div className="min-h-dvh bg-neutral-50">
-			<header className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2">
-				<Link href="/" className="flex items-center gap-2">
-					<Logo />
-					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
-				</Link>
-				<span className="text-sm text-neutral-400">/</span>
-				<h1 className="text-[15px] font-semibold text-neutral-900">Officer</h1>
-				{unseen.length > 0 && (
-					<span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white" aria-label={`${unseen.length} not seen`}>
-						{unseen.length}
-					</span>
-				)}
-				<Link href="/tracker" className="ml-auto flex min-h-11 items-center text-sm text-ink-2 underline">
-					Tracker
-				</Link>
-			</header>
-			<main className="mx-auto w-full max-w-md px-4 py-4">
-				<p className="text-sm font-semibold text-neutral-900">{view.office}</p>
-				<p className="text-xs text-neutral-500">
-					Reports on your list in KwaraOne, recently updated first. Unseen reports get a reminder after {view.minutes === 1 ? "1 minute" : `${view.minutes} minutes`}.
+		<div className="min-h-dvh bg-paper">
+			<AppHeader subtitle={<span className="text-xs text-ink-3">Officer</span>}>
+				<HeaderLink href="/tracker">Tracker</HeaderLink>
+				<HeaderLink href="/">Chat</HeaderLink>
+			</AppHeader>
+			<main className="mx-auto w-full max-w-xl px-4 py-6 md:max-w-3xl">
+				<div className="mb-2 flex flex-wrap items-center gap-2">
+					<p className="text-xs font-semibold tracking-wider text-ink-3 uppercase">Officer desk</p>
+					<SampleTag />
+				</div>
+				<h1 className="text-2xl leading-tight font-bold tracking-tight break-words">{view.office}</h1>
+				<p className="mt-2 text-sm text-ink-3">
+					Recently updated first. Unseen reports get a reminder after {view.minutes === 1 ? "1 minute" : `${view.minutes} minutes`}.
+				</p>
+				<p className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold text-ink-2 tabular-nums">
+					<span>{open.length} open</span>
+					{unseen.length > 0 && <span className="rounded-tag bg-danger-soft px-2 py-1 text-danger">{unseen.length} not seen</span>}
+					<span className="text-accent-strong">{fixed.length} fixed</span>
 				</p>
 
 				{notices.length > 0 && (
@@ -149,8 +146,8 @@ export default function OfficerPage() {
 				{open.length === 0 && <p className="mt-6 text-sm text-neutral-600">No open reports. New ones appear here as residents file them.</p>}
 				{[...groups].map(([group, items]) => (
 					<section key={group} className="mt-5">
-						<h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{group}</h2>
-						<ul className="mt-2 space-y-2">
+						<h2 className="text-xs font-semibold uppercase tracking-wider text-ink-3">{group}</h2>
+						<ul className="mt-2 space-y-4">
 							{items.map((r) => (
 								<ReportCard key={r.code} report={r} flash={flash.has(r.code)} onChange={load} />
 							))}
@@ -160,8 +157,8 @@ export default function OfficerPage() {
 
 				{fixed.length > 0 && (
 					<section className="mt-7">
-						<h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Fixed</h2>
-						<ul className="mt-2 space-y-2">
+						<h2 className="text-xs font-semibold uppercase tracking-wider text-ink-3">Fixed</h2>
+						<ul className="mt-2 space-y-4">
 							{fixed.map((r) => (
 								<ReportCard key={r.code} report={r} flash={flash.has(r.code)} onChange={load} />
 							))}
@@ -178,23 +175,24 @@ function ReportCard({ report: r, flash, onChange }: { report: Report; flash: boo
 	const event = r.dispute ?? r.last_event;
 	const media = event?.media_url ?? r.fix_photo_url;
 	return (
-		<li className={`rounded-control border bg-surface px-3 py-3 transition-colors ${flash ? "border-accent" : unseen ? "border-red-200" : "border-line"}`}>
+		<li className={`rounded-bubble border bg-surface p-4 shadow-card sm:p-5 ${flash ? "border-accent" : unseen ? "border-red-200" : "border-line"}`}>
 			<div className="flex flex-wrap items-center gap-2">
-				<Link href={`/r/${r.code}`} className="font-mono text-sm text-accent-strong underline">
+				<Link href={`/r/${r.code}`} className="-my-2 inline-flex min-h-11 items-center text-lg font-bold text-accent-strong tabular-nums hover:underline">
 					{r.code}
 				</Link>
-				{r.is_sample && <span className="rounded-tag bg-sample px-1.5 py-0.5 text-xs font-semibold uppercase text-sample-ink">sample</span>}
+				{r.is_sample && <SampleTag />}
 				{r.chased && unseen && <span className="text-xs text-ink-3">Reminder sent</span>}
-				<span className={`max-w-full rounded-tag px-2 py-1 text-xs font-semibold break-words ${unseen ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-strong"}`}>
+				<span className={`ml-auto max-w-full rounded-control px-3 py-1 text-sm font-semibold break-words ${unseen ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-strong"}`}>
 					{r.status_label}
 				</span>
 			</div>
-			<p className="mt-2 text-sm break-words text-ink">{r.line}</p>
+			<h3 className="mt-3 text-lg leading-snug font-bold break-words">{r.summary}</h3>
+			<p className="mt-1 text-sm break-words text-ink-3">{r.line.startsWith(r.summary + " · ") ? r.line.slice(r.summary.length + 3) : r.line}</p>
 			{event && (
-				<div className="mt-2 text-sm break-words text-ink-2">
+				<div className="mt-4 rounded-control bg-sunken px-3 py-3 text-sm break-words text-ink-2">
 					{r.dispute && <p className="font-semibold text-danger">Resident disputed the fix</p>}
 					{event.text && <p>{event.text}</p>}
-					<p className="text-xs text-ink-3">{when(event.created_at)}</p>
+					<p className="mt-1 text-xs text-ink-3">{when(event.created_at)}</p>
 				</div>
 			)}
 			{media && <Evidence url={media} />}
@@ -237,21 +235,17 @@ function OfficerLogin({ onDone }: { onDone: () => void }) {
 	}
 
 	return (
-		<div className="min-h-dvh bg-neutral-50">
-			<header className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2">
-				<Link href="/" className="flex items-center gap-2">
-					<Logo />
-					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
-				</Link>
-			</header>
-			<main className="mx-auto w-full max-w-md px-4 py-6">
-				<h1 className="text-xl font-bold text-neutral-900">Officer sign-in</h1>
-				<p className="mt-1 text-sm text-neutral-600">See the reports on your office&apos;s list. Demo sign-in: pick your office and enter the passcode.</p>
+		<div className="min-h-dvh bg-paper">
+			<AppHeader><HeaderLink href="/">Chat</HeaderLink></AppHeader>
+			<main className="mx-auto mt-8 w-[calc(100%-2rem)] max-w-md rounded-bubble bg-surface p-5 shadow-card sm:mt-16 sm:p-8">
+				<SampleTag />
+				<h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">Officer sign-in</h1>
+				<p className="mt-2 text-sm text-ink-3">Choose a demo office and enter its passcode to review reports and post updates.</p>
 				{!ready && <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Officer sign-in isn&apos;t set up on this server yet.</p>}
 				<form onSubmit={submit} className="mt-5 space-y-3">
 					<label className="block text-sm font-medium text-neutral-800">
 						Office
-						<select value={office} onChange={(e) => setOffice(e.target.value)} required className="mt-1 block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-[15px]">
+						<select value={office} onChange={(e) => setOffice(e.target.value)} required className="mt-1 block w-full rounded-control border border-line bg-white px-3 py-2.5 text-base">
 							<option value="">{offices ? "Choose your office" : "Loading…"}</option>
 							{offices?.map((o) => (
 								<option key={o} value={o}>
@@ -262,10 +256,10 @@ function OfficerLogin({ onDone }: { onDone: () => void }) {
 					</label>
 					<label className="block text-sm font-medium text-neutral-800">
 						Passcode
-						<input type="password" value={passcode} onChange={(e) => setPasscode(e.target.value)} required autoComplete="current-password" className="mt-1 block w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-[15px]" />
+						<input type="password" value={passcode} onChange={(e) => setPasscode(e.target.value)} required autoComplete="current-password" className="mt-1 block w-full rounded-control border border-line px-3 py-2.5 text-base" />
 					</label>
 					{error && <p className="text-sm text-red-700">{error}</p>}
-					<button type="submit" disabled={busy || !ready} className="w-full rounded-full bg-green-700 py-3 text-[15px] font-semibold text-white disabled:opacity-50">
+					<button type="submit" disabled={busy || !ready} className="w-full rounded-full bg-accent py-3 text-base font-semibold text-white disabled:opacity-50">
 						{busy ? "Signing in…" : "Sign in"}
 					</button>
 				</form>

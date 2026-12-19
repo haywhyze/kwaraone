@@ -25,23 +25,25 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
 /** Top bar: the KwaraOne mark (back to chat), an optional page title, and links on the right. */
 export function AppHeader({ title, subtitle, sticky, children }: { title?: string; subtitle?: ReactNode; sticky?: boolean; children?: ReactNode }) {
 	return (
-		<header className={`z-[1001] flex min-h-14 items-center gap-1.5 border-b border-line bg-surface px-4 py-1.5 ${sticky ? "sticky top-0" : ""}`}>
-			<Link href="/" className="-ml-1 flex min-h-11 shrink-0 items-center gap-2 rounded-control pl-1 pr-1.5" aria-label={title ? "Back to chat" : undefined}>
-				<Logo />
-				<span className="flex flex-col leading-tight">
-					<span className="text-lg font-bold tracking-tight text-ink">KwaraOne</span>
-					{subtitle}
-				</span>
-			</Link>
-			{title && (
-				<>
-					<span aria-hidden className="text-sm text-ink-3">
-						/
+		<header className={`z-[1001] border-b border-line bg-surface ${sticky ? "sticky top-0" : ""}`}>
+			<div className="mx-auto flex min-h-16 max-w-6xl items-center gap-1 px-4 py-2 sm:gap-2 sm:px-8 sm:py-3">
+				<Link href="/" className="-ml-1 flex min-h-11 shrink-0 items-center gap-2 rounded-control pl-1 pr-1.5" aria-label="KwaraOne home">
+					<Logo className="size-9" />
+					<span className="flex flex-col leading-tight">
+						<span className="text-xl font-bold tracking-tight text-ink">KwaraOne</span>
+						{subtitle}
 					</span>
-					<h1 className="pl-1 text-base font-semibold text-ink">{title}</h1>
-				</>
-			)}
-			{children && <nav className="ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">{children}</nav>}
+				</Link>
+				{title && (
+					<>
+						<span aria-hidden className="text-sm text-ink-3">
+							/
+						</span>
+						<h1 className="pl-1 text-base font-semibold text-ink">{title}</h1>
+					</>
+				)}
+				{children && <nav className="ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">{children}</nav>}
+			</div>
 		</header>
 	);
 }
@@ -49,7 +51,7 @@ export function AppHeader({ title, subtitle, sticky, children }: { title?: strin
 /** A link in the top bar: a full-height touch target with a quiet fill instead of a border. */
 export function HeaderLink({ href, children }: { href: string; children: ReactNode }) {
 	return (
-		<Link href={href} className="flex h-11 items-center gap-1.5 rounded-control bg-sunken px-3 text-sm font-medium text-ink active:bg-line">
+		<Link href={href} className="flex h-11 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-accent-strong hover:bg-sunken active:bg-accent-soft sm:px-4 sm:text-base">
 			{children}
 		</Link>
 	);

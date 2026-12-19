@@ -16,8 +16,10 @@ const ILORIN: [number, number] = [8.488, 4.568];
 // Ten hues at a similar, slightly muted strength, so the map reads as one set rather than a riot.
 const PALETTE = ["#b8433b", "#3a6fb4", "#b47d22", "#2f7d4f", "#7a55a6", "#2a8591", "#b1517d", "#6c862b", "#4c55a4", "#bf642c"];
 const SAMPLE_EDGE = "#8a5a12";
-const INK = "#2a302c";
+const INK = "#08282A";
+const JADE = "#08694C";
 function jobColour(job: string): string {
+	if (job === "report") return JADE;
 	const i = JOBS.findIndex((j) => j.id === job);
 	return PALETTE[(i < 0 ? 0 : i) % PALETTE.length]!;
 }
@@ -86,13 +88,17 @@ function formatDate(pin: Pin): string {
 }
 
 export default function MapView() {
-	const token = useSearchParams().get("trip");
-	return token !== null ? <TripMap key={token} token={token} /> : <PinsMap />;
+	const params = useSearchParams();
+	const token = params.get("trip");
+	const code = params.get("report")?.toUpperCase() ?? "";
+	const report = /^KW-\d{4,6}$/.test(code) ? code : null;
+	return token !== null ? <TripMap key={token} token={token} /> : <PinsMap key={report} report={report} />;
 }
 
-function PinsMap() {
+function PinsMap({ report }: { report: string | null }) {
 	const [pins, setPins] = useState<Pin[]>([]);
-	const [filter, setFilter] = useState<string | null>(null);
+	const [filter, setFilter] = useState<string | null>(report);
+	const [reportsReady, setReportsReady] = useState(false);
 	const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 	const [live, setLive] = useState(false);
 	const [zoom, setZoom] = useState(13);
@@ -130,7 +136,9 @@ function PinsMap() {
 			.order("created_at", { ascending: false })
 			.limit(1000)
 			.then(({ data, error }) => {
-				if (cancelled || error) return;
+				if (cancelled) return;
+				setReportsReady(true);
+				if (error) return;
 				setPins((prev) => {
 					const loaded = (data as ReportRow[]).map(reportRow).filter(hasCoords);
 					const ids = new Set(loaded.map((p) => p.id));
@@ -179,13 +187,17 @@ function PinsMap() {
 	}, [pins]);
 
 	const junctions = filter === "junctions";
-	const activeFilter = junctions || (filter && jobs.includes(filter)) ? filter : null;
-	const shown = activeFilter ? pins.filter((p) => p.job === activeFilter) : pins;
+	const focused = !!report && filter === report;
+	const activeFilter = focused || junctions || (filter && jobs.includes(filter)) ? filter : null;
+	const shown = focused ? pins.filter((pin) => pin.code === report)
+		: activeFilter ? pins.filter((p) => p.job === activeFilter) : pins;
+	const selected = focused ? shown[0] : null;
 	const placed = useMemo(() => spread(shown, zoom), [shown, zoom]);
 
 	return (
 		<div className="relative flex min-h-0 flex-1 flex-col">
 			<div className="z-[1000] flex gap-2 overflow-x-auto border-b border-line bg-surface px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="toolbar" aria-label="Filter by job">
+				{report && <Chip label={report} active={focused} onClick={() => setFilter(focused ? null : report)} />}
 				<Chip label="All" count={pins.length} active={!activeFilter} onClick={() => setFilter(null)} />
 				<Chip label="Junctions" active={junctions} colour="#2156b0" onClick={() => setFilter(junctions ? null : "junctions")} />
 				{jobs.map((id) => (
@@ -216,14 +228,14 @@ function PinsMap() {
 						<CircleMarker
 							key={pin.id}
 							center={at}
-							radius={pin.count && pin.count > 1 ? Math.min(9 + pin.count * 2, 20) : 9}
+							radius={focused ? 20 : pin.count && pin.count > 1 ? Math.min(9 + pin.count * 2, 20) : 9}
 							pathOptions={
 								pin.is_sample
-									? { color: SAMPLE_EDGE, weight: 2, dashArray: "3 3", fillColor: jobColour(pin.job), fillOpacity: 0.55 }
+									? { color: SAMPLE_EDGE, weight: 2, dashArray: "3 3", fillColor: jobColour(pin.job), fillOpacity: focused ? 1 : 0.55 }
 									: { color: "#fff", weight: 2, fillColor: jobColour(pin.job), fillOpacity: 0.9 }
 							}
 						>
-							{pin.count && pin.count > 1 ? (
+							{pin.count && (focused || pin.count > 1) ? (
 								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-xs !font-bold !text-white !shadow-none before:!hidden">
 									{pin.count}
 								</Tooltip>
@@ -252,6 +264,21 @@ function PinsMap() {
 					))}
 				</MapContainer>
 
+				{selected && (
+					<Link href={`/r/${selected.code}`} className="message-in absolute inset-x-4 bottom-8 z-[1000] mx-auto block max-w-md rounded-control bg-surface p-4 shadow-float hover:bg-sunken">
+						<span className="flex items-center gap-2 font-bold text-accent-strong">
+							{selected.code}{selected.is_sample && <SampleTag />}
+							<span className="ml-auto text-sm">View report →</span>
+						</span>
+						<span className="mt-1 line-clamp-2 text-base font-semibold break-words">{selected.title}</span>
+						<span className="text-sm text-ink-3">{selected.area ?? "Area not given"} · {formatDate(selected)}</span>
+					</Link>
+				)}
+				{focused && reportsReady && !selected && (
+					<p role="status" className="absolute inset-x-4 bottom-8 z-[1000] mx-auto max-w-sm rounded-control bg-surface p-4 text-sm shadow-float">
+						This pin isn’t available here. <Link href={`/r/${report}`} className="font-semibold text-accent-strong underline">Return to report</Link>
+					</p>
+				)}
 				{!junctions && <div className="pointer-events-none absolute top-3 right-3 left-14 z-[1000] flex flex-col items-end gap-2">
 					<span className="flex items-center gap-1.5 rounded-control bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-2 shadow-float">
 						<span aria-hidden className={`h-2 w-2 rounded-full ${live ? "bg-accent" : "bg-ink-3"}`} />
@@ -263,7 +290,7 @@ function PinsMap() {
 							Dashed = sample data
 						</span>
 					)}
-					{status === "ready" && pins.length === 0 && (
+					{!focused && status === "ready" && pins.length === 0 && (
 						<span className="rounded-control bg-surface px-3 py-2.5 text-base text-ink-2 shadow-float">No pins yet. New ones appear here as they come in.</span>
 					)}
 					{status === "error" && (
@@ -308,7 +335,7 @@ function FitToFilter({ filter, pins }: { filter: string | null; pins: Pin[] }) {
 		fitted.current = filter;
 		map.fitBounds(
 			pins.map((p) => [p.lat, p.lng] as [number, number]),
-			{ padding: [40, 40], maxZoom: 14 },
+			{ padding: [40, 40], maxZoom: filter.startsWith("KW-") ? 16 : 14, animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches },
 		);
 	}, [filter, pins, map]);
 	return null;

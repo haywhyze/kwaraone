@@ -2,41 +2,37 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { GROUPS, JOBS, isLive } from "@/lib/jobs";
+import { Invitation, Suggestions } from "@/components/welcome";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { shrinkPhoto } from "@/lib/photo";
 import { FollowedReports } from "@/components/followed-reports";
 import { ManageLink } from "@/components/manage-link";
-import { EvidencePicker, postUpdate, useEvidence } from "@/components/report-update";
+import { EvidencePicker, LocalPreview, postUpdate, useEvidence } from "@/components/report-update";
 import { useSpeechPlayer, useVoiceNote } from "@/components/voice";
 import { MAX_VOICE_SECONDS } from "@/lib/yoruba";
 import { Answer } from "@/components/answer";
-import { AppHeader, Card, HeaderLink, SampleTag, SectionLabel } from "@/components/ui";
-
-const SUGGESTIONS = [
-	"There's a big pothole on Tanke road",
-	"How much is keke from Tanke to Post Office?",
-	"Wetin be price of rice?",
-	"How do I get my NIN?",
-];
-
-const LIVE_COUNT = JOBS.filter(isLive).length;
+import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 
 // What the chat shows in place of a photo of a letter. The photo itself is never kept.
 const LETTER_PHOTO = "Photo of a letter";
 
+// UI-only data. sendChat serialises role and content, never a local File.
+type Message = ChatMessage & { reportCode?: string; preview?: File };
+
 export default function Home() {
-	const [messages, setMessages] = useState<ChatMessage[]>([]);
+	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [slow, setSlow] = useState(false);
 	const endRef = useRef<HTMLDivElement>(null);
+	const inputRef = useRef<HTMLTextAreaElement>(null);
+	const welcome = messages.length === 0;
 	const [attaching, setAttaching] = useState(false);
 	const media = useEvidence();
 	const [yoruba, setYoruba] = useState(false);
 	const [review, setReview] = useState(false);
 	const player = useSpeechPlayer();
-	const note = useVoiceNote(text => {
+	const note = useVoiceNote((text) => {
 		setInput(text);
 		setYoruba(true);
 		setReview(true);
@@ -56,16 +52,17 @@ export default function Home() {
 
 	// Follow the conversation down; the welcome screen stays at the top.
 	useEffect(() => {
-		if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+		if (messages.length > 0) endRef.current?.scrollIntoView({ block: "end" });
 	}, [messages]);
 
-	function updateLast(change: (m: ChatMessage) => ChatMessage) {
+	function updateLast(change: (m: Message) => Message) {
 		setMessages((prev) => [...prev.slice(0, -1), change(prev[prev.length - 1]!)]);
 	}
 
 	async function send(text: string) {
 		const content = text.trim();
 		if (!content || blocked) return;
+		if (!media.file) setAttaching(false);
 		setInput("");
 		setReview(false);
 		await run([...messages, { role: "user", content, yoruba, voiceNote: review }]);
@@ -83,7 +80,7 @@ export default function Home() {
 	}
 
 	/** Job 10: a photo of a letter goes to /api/letter (shrunk under 1 MB first) and the explanation comes back as a reply. */
-	async function explainLetter(file: File, history: ChatMessage[] = messages) {
+	async function explainLetter(file: File, history: Message[] = messages) {
 		if (busy) return;
 		lastPhoto.current = file;
 		setMessages([...history, { role: "user", content: LETTER_PHOTO }, { role: "assistant", content: "" }]);
@@ -118,7 +115,7 @@ export default function Home() {
 		}
 	}
 
-	async function run(history: ChatMessage[]) {
+	async function run(history: Message[]) {
 		player.stop();
 		setMessages([...history, { role: "assistant", content: "" }]);
 		setBusy(true);
@@ -132,16 +129,17 @@ export default function Home() {
 				history,
 				{
 					onFiled: async (code) => {
+						updateLast((m) => ({ ...m, reportCode: code }));
 						if (!pending) return;
 						const file = pending;
 						pending = null;
 						const error = await postUpdate(code, "attach", file);
-						updateLast((m) => ({ ...m, attachment: { code, error } }));
+						updateLast((m) => ({ ...m, attachment: { code, error }, preview: error ? undefined : file }));
 						media.clear();
 						setAttaching(false);
 					},
 					onSpeech: (ticket) => {
-						updateLast(m => ({ ...m, speech: ticket }));
+						updateLast((m) => ({ ...m, speech: ticket }));
 						if (history.at(-1)?.voiceNote) void player.play(ticket);
 					},
 					onText: (chunk) => updateLast((m) => ({ ...m, content: m.content + chunk })),
@@ -151,9 +149,7 @@ export default function Home() {
 				controller.signal,
 			);
 		} catch {
-			const message = controller.signal.aborted
-				? "That took too long, so I stopped waiting."
-				: "Couldn't reach KwaraOne. Check your connection.";
+			const message = controller.signal.aborted ? "That took too long, so I stopped waiting." : "Couldn't reach KwaraOne. Check your connection.";
 			updateLast((m) => ({ ...m, content: m.content || message, error: !m.content }));
 		} finally {
 			clearTimeout(timeout);
@@ -163,15 +159,8 @@ export default function Home() {
 	}
 
 	return (
-		<div className="flex min-h-dvh flex-col bg-paper">
-			<AppHeader
-				sticky
-				subtitle={
-					<span className="text-xs whitespace-nowrap text-ink-3" title="Jobs live now, and jobs coming soon">
-						{LIVE_COUNT} live · {JOBS.length - LIVE_COUNT} soon
-					</span>
-				}
-			>
+		<div className={welcome ? "min-h-dvh bg-paper" : "flex h-dvh flex-col overflow-hidden bg-paper"}>
+			<AppHeader subtitle={<span className="text-xs whitespace-nowrap text-ink-3">{yoruba ? "Yorùbá" : "English or Pidgin"}</span>}>
 				<HeaderLink href="/map">
 					<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
 						<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
@@ -188,119 +177,144 @@ export default function Home() {
 				<ManageLink />
 			</AppHeader>
 
-			<main className={`mx-auto w-full max-w-md flex-1 px-4 pt-6 ${attaching ? "pb-96" : review ? "pb-56" : "pb-44"}`}>
-				<FollowedReports />
-				{messages.length === 0 ? (
-					<Welcome onPick={send} disabled={blocked || review} />
-				) : (
-					<p className="text-sm text-ink-3">Ask me anything about getting things done in Kwara</p>
+			<main aria-label="KwaraOne chat" className={welcome ? "mx-auto max-w-6xl px-3 pt-4 sm:px-8 sm:pt-8" : "min-h-0 flex-1 overflow-y-auto"}>
+				{welcome && <Invitation />}
+				{!welcome && (
+					<div className="mx-auto max-w-2xl px-4 py-5">
+						<FollowedReports />
+						<ol className="flex flex-col gap-4" aria-live="polite">
+							{messages.map((m, i) => {
+								const preview = m.role === "user" ? messages[i + 1]?.preview : undefined;
+								return (
+									<li key={i} className={m.role === "user" ? "message-in flex justify-end" : "message-in flex justify-start"}>
+										<div
+											className={
+												m.role === "user"
+													? "max-w-[86%] rounded-bubble rounded-br-tag bg-accent px-4 py-3 text-base leading-normal text-white"
+													: `max-w-[96%] rounded-bubble rounded-bl-tag px-4 py-3 text-base leading-relaxed ${
+															m.error ? "bg-danger-soft text-danger" : "bg-surface text-ink shadow-card"
+														}`
+											}
+										>
+											{preview && <LocalPreview file={preview} />}
+											{m.sample && <SampleTag className="mb-1.5" />}
+											{m.content ? (
+												<Answer text={m.content} />
+											) : (
+												!m.reportCode &&
+												busy && (
+													<span className="inline-flex items-center gap-1 py-1.5" aria-label="KwaraOne is typing">
+														<Dot delay="0ms" />
+														<Dot delay="150ms" />
+														<Dot delay="300ms" />
+														{slow && i === messages.length - 1 && <span className="ml-2 text-sm text-ink-3">Still checking…</span>}
+													</span>
+												)
+											)}
+											{m.speech && player.control(m.speech, !!note.stage)}
+											{m.reportCode && (
+												<Link
+													href={`/r/${m.reportCode}`}
+													className="mt-3 flex min-h-16 items-center gap-3 rounded-control border-l-4 border-accent bg-accent-soft px-3 py-2 text-accent-strong hover:bg-sunken"
+												>
+													<span className="flex-1">
+														<strong className="block text-lg tabular-nums">{m.reportCode}</strong>
+														<span className="block text-sm font-semibold">Track report</span>
+														{m.attachment && (
+															<span className="mt-1 block text-sm">
+																{m.attachment.error ? "Evidence didn’t upload. Add it on the report page." : "Evidence added"}
+															</span>
+														)}
+													</span>
+													<svg
+														aria-hidden
+														viewBox="0 0 24 24"
+														className="size-5 shrink-0"
+														fill="none"
+														stroke="currentColor"
+														strokeWidth="2"
+														strokeLinecap="round"
+														strokeLinejoin="round"
+													>
+														<path d="m9 6 6 6-6 6" />
+													</svg>
+												</Link>
+											)}
+											{m.error && !m.reportCode && i === messages.length - 1 && !busy && (
+												<button
+													type="button"
+													onClick={retry}
+													className="mt-3 flex h-11 items-center rounded-control bg-surface px-4 text-base font-semibold text-danger shadow-card active:bg-danger-soft"
+												>
+													Try again
+												</button>
+											)}
+										</div>
+									</li>
+								);
+							})}
+						</ol>
+						<div ref={endRef} />
+					</div>
 				)}
-
-				<ol className="mt-4 flex flex-col gap-3" aria-live="polite">
-					{messages.map((m, i) => (
-						<li key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-							<div
-								className={
-									m.role === "user"
-										? "max-w-[85%] rounded-bubble rounded-br-tag bg-accent px-4 py-2.5 text-base leading-normal text-white"
-										: `max-w-[92%] rounded-bubble rounded-bl-tag px-4 py-3 text-base leading-relaxed ${
-												m.error ? "bg-danger-soft text-danger" : "bg-surface text-ink shadow-card"
-											}`
-								}
-							>
-								{m.sample && <SampleTag className="mb-1.5" />}
-								{m.content ? (
-									<Answer text={m.content} />
-								) : (
-									<span className="inline-flex items-center gap-1 py-1.5" aria-label="KwaraOne is typing">
-										<Dot delay="0ms" />
-										<Dot delay="150ms" />
-										<Dot delay="300ms" />
-										{slow && i === messages.length - 1 && <span className="ml-2 text-sm text-ink-3">Still checking…</span>}
-									</span>
-								)}
-								{m.speech && player.control(m.speech, !!note.stage)}
-								{m.attachment && (
-									<Link className="mt-2 block text-sm font-semibold text-accent-strong underline" href={`/r/${m.attachment.code}`}>
-										{m.attachment.error ? `Filed, but evidence didn’t upload. Add it on ${m.attachment.code}.` : `Evidence added to ${m.attachment.code}`}
-									</Link>
-								)}
-								{m.error && !m.attachment && i === messages.length - 1 && !busy && (
-									<button
-										type="button"
-										onClick={retry}
-										className="mt-3 flex h-11 items-center rounded-control bg-surface px-4 text-base font-semibold text-danger shadow-card active:bg-danger-soft"
-									>
-										Try again
-									</button>
-								)}
-							</div>
-						</li>
-					))}
-				</ol>
-				<div ref={endRef} className="scroll-mb-44" />
 			</main>
 
 			<form
-				className="fixed inset-x-0 bottom-0 border-t border-line bg-surface px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+				aria-label="Message KwaraOne"
+				className={
+					welcome
+						? "relative mx-auto -mt-8 w-[calc(100%-3rem)] max-w-3xl sm:w-[calc(100%-6rem)] rounded-bubble bg-surface p-2 shadow-float sm:p-3"
+						: "max-h-[65dvh] shrink-0 overflow-auto border-t border-line bg-surface px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pt-4 sm:pb-4"
+				}
 				onSubmit={(e) => {
 					e.preventDefault();
 					void send(input);
 				}}
 			>
 				{attaching && (
-					<div className="mx-auto mb-2 max-w-md rounded-control bg-sunken px-3">
+					<div className="mx-auto mb-2 max-w-2xl rounded-control bg-sunken px-3 pb-2">
 						<div className="flex items-center justify-between text-sm text-ink">
 							<strong>Evidence for your next report</strong>
-							<button type="button" className="min-h-11 underline" disabled={blocked} onClick={() => { media.clear(); setAttaching(false); }}>Cancel</button>
+							<button
+								type="button"
+								className="min-h-11 underline"
+								disabled={blocked}
+								onClick={() => {
+									media.clear();
+									setAttaching(false);
+								}}
+							>
+								Cancel
+							</button>
 						</div>
 						<EvidencePicker media={media} disabled={busy || !!note.stage} />
+						{!media.file && !media.preparing && !review && (
+							<button
+								type="button"
+								data-attach-photo
+								disabled={blocked}
+								onClick={() => fileRef.current?.click()}
+								className="flex min-h-11 w-full items-center gap-2 border-t border-line text-left text-sm font-semibold text-accent-strong hover:underline"
+							>
+								Explain a photo of a letter instead
+							</button>
+						)}
 					</div>
 				)}
-				<div className="mx-auto mb-1 flex min-h-11 max-w-md items-center justify-between gap-2 text-sm text-ink-2">
-					{note.stage ? (
-						<>
-							{note.stage === "recording" ? (
-								<button type="button" className="flex min-h-11 items-center gap-2 rounded-control bg-danger-soft px-3 font-semibold text-danger" onClick={note.finish}>
-									<span aria-hidden className="size-3 rounded-sm bg-danger" /> Stop · {note.seconds} / {MAX_VOICE_SECONDS}s
-								</button>
-							) : <span role="status">{note.stage === "permission" ? "Allow microphone access…" : "Writing your words…"}</span>}
-							<button type="button" className="min-h-11 px-2 underline" onClick={note.cancel}>Cancel</button>
-						</>
-					) : review ? (
-						<>
-							<span role="status" className="font-semibold">Check your words before sending</span>
-							<button type="button" className="min-h-11 px-2 underline" onClick={() => { setInput(""); setReview(false); }}>Discard</button>
-						</>
-					) : (
-						<>
-							{note.enabled ? <button type="button" disabled={blocked || !!input} onClick={() => { player.stop(); void note.start(); }}
-								className="flex min-h-11 items-center gap-2 rounded-control bg-accent-soft px-3 font-semibold text-accent-strong disabled:opacity-40">
-								<svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-									<rect x="9" y="2" width="6" height="13" rx="3" />
-									<path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6" />
-								</svg>
-								Speak Yorùbá
-							</button> : <span>Reply language</span>}
-							<select aria-label="Reply language" value={yoruba ? "yo" : "auto"} onChange={e => setYoruba(e.target.value === "yo")}
-								className="min-h-11 max-w-[50%] rounded-control bg-surface px-1 text-sm font-semibold text-ink-2">
-								<option value="auto">Auto language</option>
-								<option value="yo">Yorùbá</option>
-							</select>
-						</>
-					)}
-				</div>
-				{note.error ? <p role="alert" className="mx-auto mb-2 max-w-md text-sm text-danger">{note.error}</p> :
-					note.enabled && !review && !input && !busy && <p className="mx-auto mb-2 max-w-md text-xs text-ink-3">Voice via OpenRouter and Gemini · {MAX_VOICE_SECONDS}s · Review first</p>}
-				<div className="mx-auto flex w-full max-w-md items-end gap-1.5">
-					<button type="button" aria-label="Attach photo or video to a problem report" title="Attach evidence to a report"
-						aria-expanded={attaching} disabled={blocked} onClick={() => setAttaching(true)}
-						className="flex h-12 w-11 shrink-0 items-center justify-center rounded-control bg-sunken text-accent-strong disabled:opacity-40">
-						<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+				<div className="mx-auto flex w-full max-w-2xl items-end gap-1 rounded-control focus-within:ring-2 focus-within:ring-accent sm:gap-2">
+					<button
+						type="button"
+						aria-label="Attach photo or video to a problem report"
+						title="Attach evidence or explain a letter"
+						aria-expanded={attaching}
+						disabled={blocked || !!media.file}
+						onClick={() => setAttaching(!attaching)}
+						className="flex size-11 shrink-0 items-center justify-center rounded-control text-accent-strong hover:bg-sunken disabled:opacity-40"
+					>
+						<svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
 							<path d="m20 11-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8L14 6" />
 						</svg>
 					</button>
-					{/* Attach a photo of a letter: no capture attribute, so the phone offers camera or gallery. */}
 					<input
 						ref={fileRef}
 						type="file"
@@ -311,142 +325,147 @@ export default function Home() {
 						onChange={(e) => {
 							const file = e.target.files?.[0];
 							e.target.value = "";
-							if (file) void explainLetter(file);
+							if (file) {
+								setAttaching(false);
+								void explainLetter(file);
+							}
 						}}
 					/>
-					<button
-						type="button"
-						data-attach-photo
-						disabled={blocked || attaching || review}
-						onClick={() => fileRef.current?.click()}
-						aria-label="Send a photo of a letter to explain"
-						title="Send a photo of a letter to explain"
-						className={review ? "hidden" : "flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-sunken text-ink-2 active:bg-accent-soft disabled:opacity-40"}
-					>
-						<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-							<path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
-							<circle cx="12" cy="13" r="3.2" />
-						</svg>
-					</button>
 					<label htmlFor="message" className="sr-only">
 						Message
 					</label>
-					{review ? (
-						<textarea id="message" lang="yo" rows={3} value={input} maxLength={2000}
-							onChange={e => setInput(e.target.value)}
-							className="min-w-0 flex-1 rounded-control border border-accent bg-surface px-3 py-2 text-base text-ink" />
-					) : <input
+					<textarea
+						ref={inputRef}
 						disabled={!!note.stage}
+						lang={yoruba ? "yo" : undefined}
+						rows={review ? 3 : 1}
 						id="message"
+						onKeyDown={(e) => {
+							if (!review && e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+								e.preventDefault();
+								void send(input);
+							}
+						}}
 						value={input}
-						onChange={(e) => { if (note.error) note.cancel(); setInput(e.target.value); }}
-						placeholder={attaching ? "Problem and area…" : yoruba ? "Kọ síbí…" : "Message…"}
+						onChange={(e) => {
+							if (note.error) note.cancel();
+							setInput(e.target.value);
+						}}
+						placeholder={attaching ? "Problem and area…" : yoruba ? "Kọ síbí…" : "Ask KwaraOne…"}
 						autoComplete="off"
-						enterKeyHint="send"
+						enterKeyHint={review ? "enter" : "send"}
 						maxLength={2000}
-						className="h-12 min-w-0 flex-1 rounded-control border border-transparent bg-sunken px-4 text-base text-ink outline-none placeholder:text-ink-3 focus:border-accent focus:bg-surface"
-					/>}
+						className="field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none px-1 py-2.5 text-base leading-6 text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none"
+					/>
 					<button
 						type="submit"
 						disabled={blocked || !input.trim()}
 						aria-label="Send"
-						className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-accent text-white transition-opacity active:bg-accent-strong disabled:opacity-40"
+						className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-white hover:bg-accent-strong disabled:bg-sunken disabled:text-ink-3"
 					>
 						<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-							<path d="M5 12h14M13 6l6 6-6 6" />
+							<path d="M12 20V4m-7 7 7-7 7 7" />
 						</svg>
 					</button>
 				</div>
+				<div className="mx-auto mt-1 flex min-h-11 border-t border-line pt-1 max-w-2xl items-center justify-between gap-2 text-sm text-ink-2">
+					{note.stage ? (
+						<>
+							{note.stage === "recording" ? (
+								<button
+									type="button"
+									className="flex min-h-11 items-center gap-2 rounded-control bg-danger-soft px-3 font-semibold text-danger"
+									onClick={note.finish}
+								>
+									<span aria-hidden className="size-3 rounded-sm bg-danger" /> Stop · {note.seconds} / {MAX_VOICE_SECONDS}s
+								</button>
+							) : (
+								<span role="status">{note.stage === "permission" ? "Allow microphone access…" : "Writing your words…"}</span>
+							)}
+							<button type="button" className="min-h-11 px-2 underline" onClick={note.cancel}>
+								Cancel
+							</button>
+						</>
+					) : review ? (
+						<>
+							<span role="status" className="font-semibold">
+								Check your words before sending
+							</span>
+							<button
+								type="button"
+								className="min-h-11 px-2 underline"
+								onClick={() => {
+									setInput("");
+									setReview(false);
+								}}
+							>
+								Discard
+							</button>
+						</>
+					) : (
+						<>
+							{note.enabled ? (
+								<button
+									type="button"
+									disabled={blocked || !!input}
+									onClick={() => {
+										player.stop();
+										void note.start();
+									}}
+									className="flex min-h-11 items-center gap-2 rounded-control bg-accent-soft px-3 font-semibold text-accent-strong disabled:opacity-40"
+								>
+									<svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+										<rect x="9" y="2" width="6" height="13" rx="3" />
+										<path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6" />
+									</svg>
+									Speak Yorùbá
+								</button>
+							) : (
+								<span>Reply language</span>
+							)}
+							<select
+								aria-label="Reply language"
+								value={yoruba ? "yo" : "auto"}
+								onChange={(e) => setYoruba(e.target.value === "yo")}
+								className="min-h-11 max-w-[50%] rounded-control bg-surface px-1 text-sm font-semibold text-ink-2"
+							>
+								<option value="auto">Auto language</option>
+								<option value="yo">Yorùbá</option>
+							</select>
+						</>
+					)}
+				</div>
+				{note.error ? (
+					<p role="alert" className="mx-auto mb-2 max-w-2xl text-sm text-danger">
+						{note.error}
+					</p>
+				) : (
+					note.enabled &&
+					!review &&
+					!input &&
+					!busy && (
+						<p className="mx-auto mt-1 max-w-2xl px-1 text-xs text-balance text-ink-3">OpenRouter + Gemini · {MAX_VOICE_SECONDS}s · Review first</p>
+					)
+				)}
 			</form>
+			{welcome && (
+				<div className="mx-auto w-[calc(100%-2rem)] max-w-3xl pt-1 sm:w-[calc(100%-6rem)]">
+					<FollowedReports />
+					<Suggestions
+						disabled={blocked || review}
+						onPick={(text) => {
+							if (note.error) note.cancel();
+							setInput(text);
+							inputRef.current?.focus();
+							inputRef.current?.scrollIntoView({ block: "center" });
+						}}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }
 
 function Dot({ delay }: { delay: string }) {
 	return <span className="h-2 w-2 animate-bounce rounded-full bg-ink-3" style={{ animationDelay: delay }} />;
-}
-
-function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
-	return (
-		<section>
-			<h1 className="mt-2 text-3xl leading-[1.15] font-bold tracking-tight text-balance text-ink">Ask me anything about getting things done in Kwara</h1>
-
-			<div className="mt-8">
-				<SectionLabel>Try asking</SectionLabel>
-			</div>
-			<Card className="mt-2 divide-y divide-line overflow-hidden">
-				{SUGGESTIONS.map((s) => (
-					<button
-						key={s}
-						type="button"
-						disabled={disabled}
-						onClick={() => onPick(s)}
-						className="flex min-h-13 w-full items-center gap-3 px-4 py-3 text-left text-base leading-snug text-ink active:bg-accent-soft disabled:opacity-50"
-					>
-						<span className="flex-1">{s}</span>
-						<svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-							<path d="M5 12h14M13 6l6 6-6 6" />
-						</svg>
-					</button>
-				))}
-			</Card>
-
-			<details className="group/all mt-6">
-				<summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 rounded-control bg-sunken px-4 py-3 text-base font-semibold text-ink select-none active:bg-line [&::-webkit-details-marker]:hidden">
-					<span className="flex flex-1 flex-col">
-						See everything KwaraOne can do
-						<span className="text-sm font-normal text-ink-3">
-							{LIVE_COUNT} live · {JOBS.length - LIVE_COUNT} soon
-						</span>
-					</span>
-					<svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-ink-3 transition-transform group-open/all:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-						<path d="M6 9l6 6 6-6" />
-					</svg>
-				</summary>
-				<Card className="mt-3 divide-y divide-line overflow-hidden">
-					{GROUPS.map((group) => {
-						const jobs = JOBS.filter((j) => j.group === group.id);
-						const live = jobs.filter(isLive);
-						const soon = jobs.filter((j) => !isLive(j));
-						return (
-							<div key={group.id} className="px-4 pt-3.5 pb-2">
-								<p className="text-base font-semibold text-ink">{group.title}</p>
-								{live.length > 0 && (
-									<ul className="mt-1.5 space-y-1 text-base text-ink">
-										{live.map((j) => (
-											<li key={j.id} className="flex items-baseline gap-2.5">
-												<span aria-hidden className="h-2 w-2 shrink-0 -translate-y-px rounded-full bg-accent" />
-												{j.title}
-											</li>
-										))}
-									</ul>
-								)}
-								{soon.length > 0 && (
-									<details className="group mt-0.5">
-										<summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-ink-3 select-none [&::-webkit-details-marker]:hidden">
-											<span className="group-open:hidden">Coming soon ({soon.length}) ▸</span>
-											<span className="hidden group-open:inline">Coming soon ({soon.length}) ▾</span>
-										</summary>
-										<ul className="mb-2 space-y-1 text-sm text-ink-2">
-											{soon.map((j) => (
-												<li key={j.id}>{j.title}</li>
-											))}
-										</ul>
-									</details>
-								)}
-							</div>
-						);
-					})}
-				</Card>
-			</details>
-			<p className="mt-3 flex gap-5 text-base">
-				<Link href="/demand" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">
-					What people ask for
-				</Link>
-				<Link href="/tracker" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">
-					Report tracker
-				</Link>
-			</p>
-		</section>
-	);
 }

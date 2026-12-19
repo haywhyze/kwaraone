@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { prepareEvidence } from "@/lib/report-media";
 import { CLIP_SECONDS, STAGE_LIMIT, validStage } from "@/lib/report-lifecycle";
 
@@ -37,14 +37,32 @@ export function useEvidence() {
 	return { file, preparing, error, choose, clear };
 }
 
+/** The browser owns this temporary preview. It never goes in the message payload. */
+export function LocalPreview({ file, small = false }: { file: File; small?: boolean }) {
+	const style = small ? "size-14 shrink-0 rounded-tag object-cover" : "mb-2 max-h-52 w-full rounded-control object-cover";
+	const preview = useCallback((node: HTMLImageElement | HTMLVideoElement | null) => {
+		if (!node) return;
+		const url = URL.createObjectURL(file);
+		node.src = url;
+		return () => URL.revokeObjectURL(url);
+	}, [file]);
+	return file.type.startsWith("video/") ? (
+		<video ref={preview} muted playsInline controls={!small} className={style} aria-label="Report video" />
+	) : (
+		// eslint-disable-next-line @next/next/no-img-element
+		<img ref={preview} className={style} alt="Report photo" />
+	);
+}
+
 export function EvidencePicker({ media, disabled }: { media: ReturnType<typeof useEvidence>; disabled: boolean }) {
 	const { file, preparing, error, choose, clear } = media;
 	return (
 		<div className="text-sm text-ink-2">
 			<p>Public on this report. Avoid faces and personal details. Videos share the first {CLIP_SECONDS} seconds without sound.</p>
-			<div className="flex min-h-11 items-center gap-2" aria-live="polite">
+			<div className="mt-2 flex min-h-11 items-center gap-2" aria-live="polite">
 				{preparing ? "Preparing on your device…" : file ? (
 					<>
+						<LocalPreview file={file} small />
 						<span>{file.type.startsWith("video/") ? "Video" : "Photo"} ready · {Math.ceil(file.size / 1000)} KB</span>
 						<button type="button" className="ml-auto min-h-11 underline" disabled={disabled} onClick={clear}>Remove</button>
 					</>
@@ -121,7 +139,18 @@ export function ReportUpdate({ code, action, fixedAt, updatedAt, onChange }: {
 			<button type="button" onClick={editProgress} className={primary}>Post update</button>
 			<button type="button" onClick={() => setOpen("fixed")} className="min-h-11 rounded-control border border-line px-4 text-sm font-semibold text-accent-strong">Mark fixed</button>
 		</div>
-	) : <button type="button" onClick={() => setOpen(action)} className={primary}>{button}</button>;
+	) : (
+		<div className="flex flex-wrap items-center justify-between gap-2">
+			{dispute && <span className="text-sm font-semibold">Still a problem?</span>}
+			<button type="button" onClick={() => setOpen(action)}
+				className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-accent px-3 py-2 text-sm font-semibold text-accent-strong hover:bg-accent-soft">
+				<svg aria-hidden viewBox="0 0 24 24" className="size-4" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none">
+					<path d="M2 7h5l2-3h6l2 3h5v13H2z" /><circle cx="12" cy="13" r="3.5" />
+				</svg>
+				{button}
+			</button>
+		</div>
+	);
 	const invalid = open === "in_progress" && !validStage(stage);
 	return (
 		<form className="space-y-2" onSubmit={async (e) => {

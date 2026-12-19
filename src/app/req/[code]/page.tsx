@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLive } from "@/lib/use-live";
-import { AppHeader, Card, PageError, PageLoading, Pill, SampleTag, SectionLabel, Timeline, TimelineItem } from "@/components/ui";
+import { AppHeader, Card, PageError, PageLoading, SampleTag, SectionLabel, Timeline, TimelineItem } from "@/components/ui";
 
 type Page = {
 	request: {
@@ -55,42 +55,43 @@ export default function RequestPage() {
 	const { request: r, provider } = page;
 	return (
 		<div className="min-h-dvh bg-paper">
-			<AppHeader />
-			<main className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
-				<p className="font-mono text-sm text-ink-3">{r.code}</p>
-				<h1 className="mt-1 text-2xl leading-tight font-bold text-balance text-ink">{r.attributes.details ?? `Your ${page.miniapp?.requestNoun ?? "request"}`}</h1>
-				<div className="mt-4 flex flex-wrap items-center gap-2">
-					<Pill tone="accent" className="capitalize">
-						{r.status.replace(/_/g, " ")}
-					</Pill>
-					{r.quote_amount != null && (
-						<Pill className="tabular-nums">
-							{AGREED.has(r.status) ? "Agreed price" : "Quote"} {naira(r.quote_amount)}
-						</Pill>
+			<AppHeader subtitle={<span className="text-xs text-ink-3">Request details</span>} />
+			<main className="mx-auto w-full max-w-xl px-4 pt-6 pb-10">
+				<Card className="overflow-hidden p-4 sm:p-6">
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<p className="text-lg font-bold tracking-tight tabular-nums">{r.code}</p>
+						<span className="rounded-control bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong capitalize">{r.status.replace(/_/g, " ")}</span>
+					</div>
+					<h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight break-words">{r.attributes.details ?? `Your ${page.miniapp?.requestNoun ?? "request"}`}</h1>
+					{provider && (
+						<div className="mt-4 border-t border-line pt-4">
+							<SectionLabel>{page.miniapp?.providerNoun ?? "Provider"}</SectionLabel>
+							<p className="mt-1 flex flex-wrap items-center gap-2 font-bold break-words">
+								{provider.name}{provider.is_sample && <SampleTag />}
+							</p>
+							<p className="text-sm text-ink-2">{[provider.area, page.offering].filter(Boolean).join(" · ")}</p>
+							{provider.rating && (
+								<p className="mt-1 text-sm font-semibold text-accent-strong">
+									{provider.rating.count ? `★ ${provider.rating.average} (${provider.rating.count} review${provider.rating.count === 1 ? "" : "s"})` : "No reviews yet"}
+								</p>
+							)}
+						</div>
 					)}
-					{r.scheduled_at && <Pill>{when(r.scheduled_at)}</Pill>}
-				</div>
-				{provider && (
-					<p className="mt-5 text-base leading-normal text-ink-2">
-						{page.miniapp ? `${page.miniapp.providerNoun.charAt(0).toUpperCase()}${page.miniapp.providerNoun.slice(1)}: ` : ""}
-						<span className="font-semibold text-ink">{provider.name}</span>
-						{provider.area ? `, ${provider.area}` : ""}
-						{provider.is_sample && <SampleTag className="ml-1.5" />}
-						{page.offering ? ` · ${page.offering}` : ""}
-						{provider.rating && (
-							<span className="block text-ink-3">
-								{provider.rating.count ? `★ ${provider.rating.average} (${provider.rating.count} review${provider.rating.count === 1 ? "" : "s"})` : "No reviews yet"}
-							</span>
-						)}
-					</p>
-				)}
+					{r.quote_amount != null && (
+						<div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-control bg-accent-soft px-4 py-3 font-semibold text-accent-strong">
+							{AGREED.has(r.status) ? "Agreed price" : "Quote"}
+							<strong className="text-xl tabular-nums">{naira(r.quote_amount)}</strong>
+						</div>
+					)}
+					{r.scheduled_at && <p className="mt-3 text-sm font-semibold text-ink-2">{when(r.scheduled_at)}</p>}
+				</Card>
 				{r.rating != null && (
 					<Card className="mt-3 px-4 py-3 text-base text-ink">
 						<span className="text-sample-ink" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
 						{r.review ? <span className="ml-2">{r.review}</span> : null}
 					</Card>
 				)}
-				<p className="mt-1.5 text-sm leading-normal text-ink-3">Payment goes directly to the {page.miniapp?.providerNoun ?? "provider"} for now. KwaraOne records the agreed price.</p>
+				<p className="mt-3 text-sm leading-normal text-ink-3">Payment goes directly to the {page.miniapp?.providerNoun ?? "provider"} for now. KwaraOne records the agreed price.</p>
 
 				{r.attributes.student_first_name && <Lessons page={page} />}
 

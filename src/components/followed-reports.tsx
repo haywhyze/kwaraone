@@ -44,14 +44,14 @@ export function FollowedReports() {
 
 	if (!reports.length) return null;
 	return (
-		<section id="following" aria-label="Reports you follow" className="mb-5 scroll-mt-16 rounded-control bg-surface px-4 py-3 text-sm text-ink shadow-card">
+		<section id="following" aria-label="Reports you follow" className="my-5 scroll-mt-16 rounded-control bg-surface px-4 py-3 text-sm text-ink shadow-card">
 			<h2 className="font-semibold">Reports you follow</h2>
 			<ul className="divide-y divide-line" aria-live="polite">
 				{reports.map((r) => (
 					<li key={r.code} className="py-1">
 						<Link href={`/r/${r.code}`} className="block min-h-11 py-2">
 							<p className="mb-1 break-words text-ink-2">
-								<span className="font-mono text-accent-strong underline">{r.code}</span>{" "}
+								<span className="font-bold text-accent-strong tabular-nums">{r.code}</span>{" "}
 								{r.is_sample && <SampleTag />} {r.summary}
 							</p>
 							{r.updates.length ? <UpdateLine update={r.updates[0]} /> : <span className="text-ink-3">Following · Waiting for an update</span>}

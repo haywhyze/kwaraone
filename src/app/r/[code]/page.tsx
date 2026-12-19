@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLive } from "@/lib/use-live";
-import { AppHeader, Card, HeaderLink, PageError, PageLoading, Pill, SampleTag, SectionLabel, Timeline, TimelineItem } from "@/components/ui";
+import { AppHeader, Card, HeaderLink, PageError, PageLoading, SampleTag, SectionLabel } from "@/components/ui";
 import { Evidence, ReportUpdate } from "@/components/report-update";
 import { STATUS, progressLabel, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
 
@@ -37,11 +37,21 @@ type Page = {
 };
 
 const when = (iso: string) =>
-	new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+	new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(
+		new Date(iso),
+	);
+const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short" });
 const WHO = { agent: "KwaraOne", officer: "Officer", resident: "Resident" } as const;
 const KIND: Record<string, string> = {
-	...STATUS, filed: "Filed", routed: "Routed", merged: "Merged", notified: "Listed",
-	chased: "Chased", replied: "Reply", evidence: "Resident evidence", reopened: "Fix disputed · Reopened",
+	...STATUS,
+	filed: "Filed",
+	routed: "Routed",
+	merged: "Merged",
+	notified: "Listed",
+	chased: "Reminder sent",
+	replied: "Reply",
+	evidence: "Resident evidence",
+	reopened: "Fix disputed · Reopened",
 };
 
 export default function ReportPage() {
@@ -57,7 +67,10 @@ export default function ReportPage() {
 	const load = useCallback(async () => {
 		const mine = ++latest.current;
 		const res = await fetch(`/api/r/${encodeURIComponent(code)}`, { cache: "no-store" }).catch(() => null);
-		if (!res) return;
+		if (!res) {
+			if (mine === latest.current) setError("Couldn’t refresh this report. Check your connection and try again.");
+			return;
+		}
 		const body = (await res.json().catch(() => null)) as (Page & { error?: string }) | null;
 		if (mine !== latest.current) return;
 		if (!res.ok || !body) {
@@ -75,7 +88,7 @@ export default function ReportPage() {
 		setFollowError("");
 		const res = await fetch(`/api/r/${encodeURIComponent(code)}/follow`, { method: "PUT" }).catch(() => null);
 		if (!res?.ok) {
-			const body = await res?.json().catch(() => null) as { error?: string } | null;
+			const body = (await res?.json().catch(() => null)) as { error?: string } | null;
 			setFollowError(body?.error ?? "Couldn’t follow this report. Check your connection and try again.");
 		}
 		await load();
@@ -87,127 +100,191 @@ export default function ReportPage() {
 	const r = page.report;
 	const legacyFix = r.status === "fixed" && !page.events.some((e) => e.kind === "fixed");
 
-	// When many residents report the same problem the log repeats itself: a "Merged" line and a
-	// reply to that resident each time. Show the latest merge only, with the full log one tap away.
-	const lastMerge = page.events.reduce((last, e, i) => (e.kind === "merged" ? i : last), -1);
-	const brief = page.events.filter((e, i) => (e.kind === "merged" ? i === lastMerge : !(e.kind === "replied" && page.events[i - 1]?.kind === "merged")));
-	const events = showAll ? page.events : brief;
-	const latestUpdate = events.findLast((e) => e.kind !== "replied");
+	// Officers can name stages freely, repeat a stage, or fix the issue directly.
+	// Use the posted history in order, never infer missing steps from today's status.
+	const stages = page.events.filter((event) => event.actor === "officer" || event.kind === "reopened" || event.kind === "evidence");
+	const compact = stages.length ? stages : page.events;
+	const entries = showAll ? page.events : compact;
+	const latestUpdate = entries.at(-1);
+	const hasActions = page.canAttach || page.canDispute || page.followerCount != null;
+	const status = progressLabel(r.status, page.events);
 	return (
 		<div className="min-h-dvh bg-paper">
-			<AppHeader>
+			<AppHeader subtitle={<span className="text-xs text-ink-3">Report details</span>}>
 				<HeaderLink href="/map">Map</HeaderLink>
+				<HeaderLink href="/">Chat</HeaderLink>
 			</AppHeader>
-			<main className="mx-auto w-full max-w-md px-4 pt-6 pb-10">
-				<p className="flex items-center gap-2 font-mono text-sm text-ink-3">
-					{r.code}
-					{r.is_sample && <SampleTag />}
-				</p>
-				<h1 className="mt-1 text-2xl leading-tight font-bold text-balance text-ink">{r.summary}</h1>
-				<p className="mt-2 text-base text-ink-2">
-					{r.area ?? "Area not placed"}
-					{r.lga ? `, ${r.lga}` : ""} · <span className="capitalize">{r.category}</span>
-				</p>
-				<Card className="mt-5 px-4 pt-4 pb-3.5">
-					<div role="status">
-						<p className="text-lg font-semibold break-words text-accent-strong">{progressLabel(r.status, page.events)}</p>
-						<p className="mt-1 text-sm text-ink-3">
-							{r.status === "fixed" ? `Marked fixed · ${when(r.fixed_at ?? r.updated_at)}`
-								: r.status === "new" ? "Waiting for the office to respond."
-								: r.status === "reopened" ? "The office has been alerted to the dispute."
-								: "Open · Updates from the office appear here."}
-						</p>
-					</div>
-					{latestUpdate && (
-						<a href="#latest-update" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-strong underline underline-offset-2">
-							Latest update · {when(latestUpdate.created_at)}
-						</a>
-					)}
-					{page.followerCount != null && (
-						<div className="mt-1 mb-2 border-t border-line pt-3 text-sm text-ink-2">
-							<div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
-								<span>{page.followerCount} {page.followerCount === 1 ? "follower" : "followers"}</span>
-								{page.following ? (
-									<Link href="/#following" className="inline-flex min-h-11 items-center font-semibold text-accent-strong underline underline-offset-2">
-										Following · View updates
-									</Link>
-								) : page.followButton && (
-									<button type="button" disabled={joining} onClick={follow}
-										className="min-h-11 rounded-control bg-accent px-3 py-2 font-semibold text-white disabled:opacity-50">
-										{joining ? "Joining…" : page.followButton}
-									</button>
+			<main className="mx-auto w-full max-w-xl px-4 pt-5 pb-10 sm:pt-8 lg:max-w-5xl lg:px-8">
+				{error && (
+					<p role="alert" className="mb-4 text-sm text-danger">
+						{error}
+					</p>
+				)}
+				<div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr] lg:gap-6">
+					<Card className="min-w-0 overflow-hidden">
+						<div className="border-b border-line px-4 py-4 sm:px-6 sm:py-5">
+							<div className="flex flex-wrap items-center gap-2">
+								<p className="text-lg font-bold tracking-tight tabular-nums">{r.code}</p>
+								{r.is_sample && <SampleTag />}
+								<span
+									role="status"
+									className={`ml-auto max-w-full rounded-control px-3 py-1 text-sm font-semibold break-words ${r.status === "reopened" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-strong"}`}
+								>
+									{status}
+								</span>
+							</div>
+							<h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight break-words text-ink">{r.summary}</h1>
+							<p className="mt-1 text-sm break-words text-ink-3">
+								{[r.area ?? "Area not placed", r.lga].filter(Boolean).join(", ")} · <span className="capitalize">{r.category}</span>
+							</p>
+							{r.status === "new" && <p className="mt-2 text-sm text-ink-2">Waiting for the office to respond.</p>}
+							{r.status === "reopened" && <p className="mt-2 text-sm text-danger">The office has been alerted to the dispute.</p>}
+							{legacyFix && (
+								<div className="mt-3 rounded-control bg-accent-soft p-3 text-sm break-words text-accent-strong">
+									<p className="font-semibold">Marked fixed · {when(r.fixed_at ?? r.updated_at)}</p>
+									{r.fix_note && <p className="mt-1">{r.fix_note}</p>}
+									{r.fix_photo_url && <Evidence url={r.fix_photo_url} />}
+								</div>
+							)}
+						</div>
+						<div className="px-4 pt-4 sm:px-6">
+							<div className="mb-4 flex items-center justify-between gap-2">
+								<SectionLabel>Report timeline</SectionLabel>
+								{entries.length > 5 && (
+									<a href="#latest-update" className="-my-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent-strong hover:underline">
+										Latest update ↓
+									</a>
 								)}
 							</div>
-							{(page.following || r.status !== "fixed") && (
-								<p className="mt-1 leading-snug">
-									{page.following ? "Updates appear in chat on this browser." : "Get updates in chat. No name or contact details needed."}
-								</p>
+							{!entries.length && <p className="pb-4 text-sm text-ink-3">No updates logged yet.</p>}
+							<ol className="pb-4">
+								{entries.map((event) => (
+									<UpdateRow key={event.id} event={event} latest={event === latestUpdate} detailed={showAll || !stages.length} />
+								))}
+							</ol>
+							{compact.length < page.events.length && (
+								<button
+									type="button"
+									onClick={() => setShowAll(!showAll)}
+									aria-expanded={showAll}
+									className="flex min-h-12 w-full items-center justify-between border-t border-line text-sm font-semibold text-accent-strong hover:underline"
+								>
+									{showAll ? "Show progress only" : `Show all ${page.events.length} entries`}
+									<span aria-hidden className="text-xl">
+										{showAll ? "−" : "+"}
+									</span>
+								</button>
 							)}
-							{followError && !page.following && <p role="alert" className="mt-1 text-danger">{followError}</p>}
 						</div>
-					)}
-					{(page.canAttach || page.canDispute) && (
-						<div className="mt-1">
-							<ReportUpdate key={r.fixed_at ?? r.code} code={r.code} action={page.canDispute ? "dispute" : "attach"} fixedAt={r.fixed_at} onChange={load} />
-						</div>
-					)}
-				</Card>
-				<div className="mt-3 flex flex-wrap items-center gap-2">
-					<Pill>
-						{r.report_count} {r.report_count === 1 ? "report" : "reports"}
-					</Pill>
-					{r.pinned && (
-						<Pill tone="link" href="/map">
-							On the map
-						</Pill>
-					)}
-				</div>
-				<div className="mt-5 space-y-1.5">
-					{r.office && (
-						<p className="text-base leading-normal text-ink-2">
-							On the list for <span className="font-semibold text-ink">{r.office}</span> in KwaraOne.
-						</p>
-					)}
-					<p className="text-sm leading-normal text-ink-3">
-						Office from KwaraOne&apos;s directory notes{r.office_source ? ` (${r.office_source})` : ""}. This directory doesn’t confirm that the office accepts reports here.
-					</p>
-				</div>
-
-				{legacyFix && (r.fix_note || r.fix_photo_url) && (
-					<div className="mt-5 rounded-control bg-accent-soft px-4 py-3 text-base leading-normal text-accent-strong">
-						{r.fix_note && <p>Office note: {r.fix_note}</p>}
-						{r.fix_photo_url && <Evidence url={r.fix_photo_url} />}
+					</Card>
+					<div className="min-w-0 space-y-4">
+						{hasActions && (
+							<Card className="px-4 pt-3 pb-2 sm:px-5">
+								{(page.canAttach || page.canDispute) && (
+									<div className={page.followerCount != null ? "mb-2 border-b border-line pb-3" : "pb-1"}>
+										<ReportUpdate key={r.fixed_at ?? r.code} code={r.code} action={page.canDispute ? "dispute" : "attach"} fixedAt={r.fixed_at} onChange={load} />
+									</div>
+								)}
+								{page.followerCount != null && (
+									<div className="pb-2 text-sm text-ink-2">
+										<div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
+											<span>
+												{page.followerCount} {page.followerCount === 1 ? "follower" : "followers"}
+											</span>
+											{page.following ? (
+												<Link href="/#following" className="inline-flex min-h-11 items-center font-semibold text-accent-strong underline underline-offset-2">
+													Following · View updates
+												</Link>
+											) : (
+												page.followButton && (
+													<button
+														type="button"
+														disabled={joining}
+														onClick={follow}
+														className="min-h-11 rounded-control bg-accent px-3 py-2 font-semibold text-white hover:bg-accent-strong disabled:opacity-50"
+													>
+														{joining ? "Joining…" : page.followButton}
+													</button>
+												)
+											)}
+										</div>
+										{(page.following || r.status !== "fixed") && (
+											<p className="mt-1 leading-snug">
+												{page.following ? "Updates appear in chat on this browser." : "Get updates in chat. No name or contact details needed."}
+											</p>
+										)}
+										{followError && !page.following && (
+											<p role="alert" className="mt-1 text-danger">
+												{followError}
+											</p>
+										)}
+									</div>
+								)}
+							</Card>
+						)}
+						<Card className="px-4 pt-4 pb-2 sm:px-5">
+							<div className="flex items-center gap-2">
+								<SectionLabel>Office</SectionLabel>
+								{r.office && <SampleTag />}
+							</div>
+							<p className="mt-2 font-semibold break-words">{r.office ?? "No office listed"}</p>
+							<p className="mt-1 text-sm break-words text-ink-3">
+								{r.office_source ?? "KwaraOne directory"} · This demo doesn’t confirm that an office accepts reports here.
+							</p>
+							<div className="mt-3 flex min-h-12 items-center justify-between gap-2 border-t border-line text-sm">
+								<span className="font-semibold">
+									{r.report_count} {r.report_count === 1 ? "report" : "reports"}
+								</span>
+								{r.pinned && (
+									<Link
+										href={`/map?report=${encodeURIComponent(r.code)}`}
+										className="inline-flex min-h-11 items-center font-semibold text-accent-strong hover:underline"
+									>
+										View on map →
+									</Link>
+								)}
+							</div>
+						</Card>
+						<Link href="/" className="inline-flex min-h-11 items-center px-1 font-semibold text-accent-strong hover:underline">
+							← Back to chat
+						</Link>
 					</div>
-				)}
-
-				<div className="mt-8">
-					<SectionLabel>Report timeline</SectionLabel>
 				</div>
-				<Card className="mt-2 px-4 py-4">
-					{page.events.length === 0 && <p className="text-base text-ink-3">Nothing logged yet.</p>}
-					<Timeline>
-						{events.map((e) => (
-							<TimelineItem key={e.id} tone={e.kind === "merged" ? "sample" : "accent"} meta={`${WHO[e.actor]} · ${when(e.created_at)}`}>
-								<span id={e === latestUpdate ? "latest-update" : undefined} className="scroll-mt-5 font-semibold break-words">{e.stage_label ?? KIND[e.kind] ?? e.kind}.</span> {e.text}
-								{e.media_url && <Evidence url={e.media_url} />}
-							</TimelineItem>
-						))}
-					</Timeline>
-					{brief.length < page.events.length && (
-						<button
-							type="button"
-							onClick={() => setShowAll(!showAll)}
-							aria-expanded={showAll}
-							className="mt-4 flex h-11 w-full items-center justify-center rounded-control bg-sunken text-base font-medium text-ink active:bg-line"
-						>
-							{showAll ? "Show fewer" : `Show all ${page.events.length} entries`}
-						</button>
-					)}
-				</Card>
-				<Link href="/" className="mt-3 inline-flex min-h-11 items-center text-base text-accent-strong underline underline-offset-2">
-					Report another problem
-				</Link>
 			</main>
 		</div>
+	);
+}
+
+function UpdateRow({ event, latest, detailed }: { event: ReportEvent; latest: boolean; detailed: boolean }) {
+	const dispute = event.kind === "reopened";
+	const label = event.stage_label ?? KIND[event.kind] ?? event.kind;
+	const stamp = when(event.created_at);
+	return (
+		<li id={latest ? "latest-update" : undefined} className="message-in group relative scroll-mt-4 pb-4 pl-9 last:pb-0">
+			<span aria-hidden className="absolute top-5 bottom-0 left-[11px] w-0.5 bg-accent group-last:hidden" />
+			<span
+				aria-hidden
+				className={`absolute top-0 left-0 grid size-6 place-items-center rounded-full text-white ${dispute ? "bg-danger" : "bg-accent"} ${latest && !dispute ? "ring-4 ring-accent-soft" : ""}`}
+			>
+				<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+					<path d={dispute ? "M12 6v8m0 4h.01" : "m5 12 4 4L19 6"} />
+				</svg>
+			</span>
+			<div className="flex items-baseline justify-between gap-2">
+				<p className={`min-w-0 font-bold break-words ${dispute ? "text-danger" : "text-ink"}`}>{label}</p>
+				{!detailed && (
+					<time dateTime={event.created_at} title={stamp} aria-label={stamp} className="shrink-0 text-xs font-semibold text-ink-3">
+						{day.format(new Date(event.created_at))}
+					</time>
+				)}
+			</div>
+			{event.text && event.text !== label && <p className="mt-0.5 text-sm leading-normal break-words text-ink-2">{event.text}</p>}
+			{event.media_url && <Evidence url={event.media_url} />}
+			{detailed && (
+				<p className="mt-1 text-xs text-ink-3">
+					{WHO[event.actor]} · <time dateTime={event.created_at}>{stamp}</time>
+				</p>
+			)}
+		</li>
 	);
 }
