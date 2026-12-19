@@ -373,12 +373,13 @@ export const JOBS: Job[] = [
 	// Health
 	{
 		id: "clinicbook",
-		shape: "soon",
+		shape: "miniapp",
 		plannedShape: "post",
 		group: "health",
 		title: "Book a clinic visit",
-		description: "Book an appointment at a clinic.",
-		examples: ["Book me a clinic appointment for tomorrow", "I wan see doctor for General Hospital", "Can I book a visit at the health centre in Sango?"],
+		description:
+			"Book, move or cancel an appointment at a sample clinic in Ilorin (mini app 'clinic'): free weekly slots by area and day. No medical advice; anything urgent gets the nearest hospital and 112.",
+		examples: ["I wan book clinic for Tanke tomorrow morning", "Move my appointment to Friday", "Cancel my clinic appointment"],
 	},
 	{
 		id: "healthcheck",

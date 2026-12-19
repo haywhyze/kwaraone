@@ -182,6 +182,36 @@ export const MINIAPPS: MiniApp[] = [
 				"Lesson teachers (tutor): for 'Who I teach this week?' or 'Which lesson I get tomorrow?' call list_my_lessons (range 'week' covers today and the next six days; pick out the day they asked about) and answer by day: time, student, subject, level, and the code. New bookings waiting for them are listed separately; accept or decline them with act. To mark a lesson, find the student's code with list_my_lessons, then call mark_held (with any note and homework they gave) or mark_missed. When they say a lesson was held, mark it straight away, even if no weekly lesson is due today: mark_held records it as an extra lesson today. Students are named by first name only. Write plain text: no asterisks or other markdown. Earlier turns show only your replies, not the tools you called, so never apologise for not having checked.",
 		},
 	},
+	// Clinic appointments: a resident books a free weekly slot at a sample clinic; the clinic
+	// confirms, marks the visit attended or missed. The resident can move or cancel, always after a
+	// one-line confirmation. No medical advice; urgent symptoms get the nearest hospital and 112.
+	{
+		id: "clinic",
+		title: "Clinic appointments",
+		providerNoun: "clinic",
+		requestNoun: "appointment",
+		states: ["requested", "confirmed", "attended", "missed", "declined", "cancelled"],
+		finalStates: ["attended", "missed", "declined", "cancelled"],
+		quietStates: ["confirmed"],
+		transitions: [
+			{ action: "accept", from: "requested", to: "confirmed", by: "provider", label: "Appointment confirmed" },
+			{ action: "decline", from: "requested", to: "declined", by: "provider", label: "Declined" },
+			{ action: "reschedule", from: "requested", to: "requested", by: "resident", label: "Moved by resident", needs: "scheduled_at", commits: true },
+			{ action: "reschedule", from: "confirmed", to: "confirmed", by: "resident", label: "Moved by resident", needs: "scheduled_at", commits: true },
+			{ action: "reschedule", from: "confirmed", to: "confirmed", by: "provider", label: "Moved by clinic", needs: "scheduled_at" },
+			{ action: "cancel", from: "requested", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "cancel", from: "confirmed", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "mark_attended", from: "confirmed", to: "attended", by: "provider", label: "Attended" },
+			{ action: "no_show", from: "confirmed", to: "missed", by: "provider", label: "Did not come" },
+		],
+		residentTools: ["find_clinic", "book_appointment", "my_requests", "act_on_request"],
+		providerTools: PROVIDER_TOOLS,
+		console: { columns: ["requested", "confirmed"], actions: ["accept", "decline", "reschedule", "mark_attended", "no_show"] },
+		prompt: {
+			resident:
+				"Clinic appointments (clinic): KwaraOne books visits; it never gives medical advice, never suggests a diagnosis, medicine or dose, and never asks about symptoms. If they describe anything urgent (bleeding, chest pain, can't breathe, fainting, labour, a child very ill), don't book: tell them to go to the nearest hospital now or call 112. To book: call find_clinic with their area, day and time of day, show up to three clinics marked (sample) with a few free times, then book_appointment with the clinic, the date find_clinic returned and an exact free time. Ask only for a first name if they want to give one; never a surname or any ID number. Always confirm in one line ending 'Shall I go ahead?' before booking, moving or cancelling, and call the tool with confirmed: true only after they say yes. To move an appointment: call my_requests to find it, call find_clinic with that clinic's name and the new day to get free times, ask which time if they didn't say one, confirm, then act_on_request with action reschedule and scheduled_at as YYYY-MM-DDTHH:MM:00+01:00. To cancel: act_on_request with action cancel after confirming. After booking give the code and /req/<code>. Write plain text: no asterisks or other markdown.",
+		},
+	},
 ];
 
 export function getMiniApp(id: string): MiniApp | undefined {
