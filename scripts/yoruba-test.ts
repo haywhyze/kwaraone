@@ -64,3 +64,11 @@ test("audio keeps substantive answers and appointments while dropping metadata-o
 	assert.equal(speechText("Ẹ wá ní 10:30 ní 2026-12-20.\nRQ-12345\nThese are sample clinics with made-up names."), "Ẹ wá ní 10:30 ní 2026-12-20.");
 	assert.equal(speechText("KW-8913\n/r/KW-8913\nSource: directory\nChecked on 2026-12-19."), "");
 });
+
+test("the first paragraph carries the answer, even when the report footer is free-form Yoruba", () => {
+	const reply = "Ìròyìn KW-8913 ti di **Ti ṣe**. Ọ̀nà omi ti ṣí. (19 Dec 2026, 07:28 WAT)\n\nÈyí jẹ́ àpẹẹrẹ (sample) data. Ọjọ́ tí a ṣàyẹ̀wò rẹ̀ ni 19 Dec 2026.\n\nÌjábọ̀: https://example.org/r/KW-8913";
+	assert.equal(speechText(reply), "Ìròyìn ti di Ti ṣe. Ọ̀nà omi ti ṣí.");
+	assert.equal(speechText("Ọ̀nà omi ti ṣí.\nÈyí jẹ́ àpẹẹrẹ (sample) data.\nỌjọ́ tí a ṣàyẹ̀wò rẹ̀ ni 19 Dec 2026."), "Ọ̀nà omi ti ṣí.");
+	assert.equal(speechText("Ẹ fẹ́ ra ìrẹsì.\n\nSource: sample\nShall I go ahead?"), "Ẹ fẹ́ ra ìrẹsì. Ṣé kí n tẹ̀ síwájú?");
+	assert.equal(speechText(yorubaFare("Where are you travelling from and to?")), "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?");
+});
