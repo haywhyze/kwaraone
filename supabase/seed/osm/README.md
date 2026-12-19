@@ -78,10 +78,14 @@ proportionally. For example, a bike trip of 2.5 km costs ₦200 + ₦160 + ₦64
 before rounding. The unrounded base approaches ₦750 per shared seat and
 ₦1,000 per bike on a long single leg. A transfer starts a new fare.
 
-Round the base to the nearest ₦10 once per leg. Allow ₦50 above that amount
-for the upper end of the sample range. A charter multiplies both ends by three
-for keke or four for cab. Walking is free. These are sample assumptions in
-`src/lib/fare-model.ts`. They are not an official tariff.
+Allow ₦50 per seat or bike above the base for the upper estimate. For a
+charter, multiply both ends by three for keke or four for cab before rounding.
+Round each end up to a multiple of ₦50 through ₦500 and ₦100 above ₦500.
+Keep at least one price step between estimates. For instance, a 2 km shared
+seat costs ₦300 to ₦350 and a 2 km bike costs ₦400 to ₦450. Walking is free.
+Apply the same rounding to all-sample trip totals and flag any adjustment.
+Trips with published fares retain the exact sum. These are sample assumptions
+in `src/lib/fare-model.ts`.
 
 The seed lists amounts in the printed direction. Recalculate sample prices on the
 selected road path before comparing routes. Published amounts and vehicle descriptions

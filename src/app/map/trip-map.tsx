@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import { formatDistance, mapLegs, tripToken, type MapLeg, type NetworkData } from "@/lib/trip-map";
-import { range } from "@/lib/fare-model";
+import { range, sampleTotalRange } from "@/lib/fare-model";
 import { SampleTag } from "@/components/ui";
 
 const colours = { keke: "#08714e", cab: "#2156b0", okada: "#b64914", walk: "#343c4a", ride: "#79398c" };
@@ -98,7 +98,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 					<div className="flex items-center justify-between gap-3 py-3">
 						<div>
 							<h2 className="font-semibold">{first.from} → {last.to}</h2>
-							{showTotal && <p className="mt-1 font-semibold text-accent-strong tabular-nums">{range(total("min"), total("max"))}</p>}
+							{showTotal && <p className="mt-1 font-semibold text-accent-strong tabular-nums">{sampleTotalRange(total("min"), total("max"))}</p>}
 							<p className="mt-1 text-sm text-ink-2">{formatDistance(distance)} · about {duration} min <SampleTag className="ml-1" /></p>
 						</div>
 						<button type="button" onClick={() => { setFocus(null); setReset(n => n + 1); }} aria-pressed={focus === null} className="min-h-11 shrink-0 rounded-control bg-sunken px-3 text-sm font-semibold aria-pressed:bg-ink aria-pressed:text-white">Full trip</button>

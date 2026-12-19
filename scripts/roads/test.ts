@@ -107,7 +107,7 @@ assert.equal(through.length, 2);
 assert(through[0]!.points.some(([lat, lng]) => lat === 8.468237 && lng === 4.587463));
 assert(!through[0]!.kinds.includes("residential"));
 assert(through[0]!.metres + through[1]!.metres < 15100);
-assert.deepEqual(through.map(l => [l.fare?.min, l.fare?.max]), [[500, 550], [670, 720]]);
+assert.deepEqual(through.map(l => [l.fare?.min, l.fare?.max]), [[500, 600], [700, 800]]);
 assert.equal(mapLegs(roadVersion + "-" + pipeline + "c", data)![0]!.fare?.min, 1500);
 assert.equal(mapLegs(roadVersion + "-" + key("Offa Garage|Tipper Garage|okada") + "c", data), null);
 assert.equal(mapLegs(roadVersion + "-" + key("Olunlade|Offa Garage|ride") + "s", data), null);
