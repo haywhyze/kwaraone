@@ -1,4 +1,5 @@
 import { YORUBA_FEEDBACK } from "@/lib/yoruba";
+import { readableJunctions } from "@/lib/junction-names";
 import { FEEDBACK_QUESTION, tripToken } from "@/lib/trip-map";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -124,7 +125,7 @@ function inline(text: string): ReactNode[] {
 const lines = (rows: string[]) => rows.flatMap((row, i) => (i ? ["\n", ...inline(row)] : inline(row)));
 
 export function Answer({ text }: { text: string }) {
-	const blocks = parse(text);
+	const blocks = parse(readableJunctions(text, text.endsWith(YORUBA_FEEDBACK)));
 	return (
 		<div className="flex flex-col gap-3 break-words">
 			{blocks.map((block, i) => {

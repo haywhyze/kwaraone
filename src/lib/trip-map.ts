@@ -1,5 +1,5 @@
 import { sampleFare } from "./fare-model.ts";
-import { junctionLabel, junctionPath, type JunctionMap, type JunctionMode } from "./junction-graph.ts";
+import { junctionPath, type JunctionMap, type JunctionMode } from "./junction-graph.ts";
 
 export const FEEDBACK_QUESTION = "Did I get this right?";
 
@@ -24,7 +24,7 @@ export type NetworkData = {
 export type MapLeg = RoadPath & {
 	points: Coordinate[];
 	fare?: ReturnType<typeof sampleFare>;
-	inferred?: { fromLabel: string; toLabel: string };
+	inferred?: boolean;
 };
 
 // s = sample seat or bike, c = sample charter. Published prices never travel in a link.
@@ -53,7 +53,7 @@ function inferredLeg(token: string, network: JunctionMap): MapLeg[] | null {
 	const from = network.names[Number(a)]!, to = network.names[Number(b)]!;
 	return [{
 		from, to, mode, fare,
-		inferred: { fromLabel: junctionLabel(network, from), toLabel: junctionLabel(network, to) },
+		inferred: true,
 		metres: path.metres, minutes: path.minutes, kinds: [], line, points,
 	}];
 }

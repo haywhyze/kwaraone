@@ -4,7 +4,8 @@ import { landmarksNear, type Place } from "@/lib/places";
 import { accessWalks, junctionIds, roadDate, roadIndex, roadVersion } from "@/lib/roads.generated";
 import { range, sampleTotalRange, SAMPLE_DATE } from "@/lib/fare-model";
 import { FEEDBACK_QUESTION, formatDistance, mapId } from "@/lib/trip-map";
-import { belloWay, bestTrip, isTerminal, MAX_STEPS, metres, RESTRICTED_ROADS, roadTrip, terminalLabel, transitGraph, type FareRow, type Leg } from "@/lib/transit";
+import { belloWay, bestTrip, isTerminal, MAX_STEPS, metres, RESTRICTED_ROADS, roadTrip, transitGraph, type FareRow, type Leg } from "@/lib/transit";
+import { junctionLabel, readableJunctions } from "@/lib/junction-names";
 
 import { departure, hireType, isYorubaRoute, splitRoute, stopName, toMode, type FareInput } from "@/lib/route-request";
 export type { FareInput } from "@/lib/route-request";
@@ -101,6 +102,13 @@ function sources(legs: Leg[], yo: boolean): string[] {
 
 export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], places: Place[], now = new Date()): RouteReply {
 	const yo = input.yoruba || isYorubaRoute(input.query);
+	const result = plan(input, rows, areas, places, now, yo);
+	// Also cover clarifications, partial routes, restrictions and older
+	// walking/through paths. Internal identifiers stay in the graph.
+	return { ...result, reply: readableJunctions(result.reply, yo) };
+}
+
+function plan(input: FareInput, rows: FareRow[], areas: Area[], places: Place[], now: Date, yo: boolean): RouteReply {
 	const { text, minutes } = departure(input.query, now);
 	const ends = splitRoute(text) ?? (input.from && input.to ? [input.from, input.to] : null);
 	if (!ends) return plain(yo ? "Ibo lẹ ti fẹ́ gbéra, ibo lẹ sì ń lọ sí?" : "Where are you travelling from and to?");
@@ -182,8 +190,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	if (!trip) return plain(yo ? `Mi ò rí ọ̀nà láti ${from} lọ sí ${to}. Ibùdó mìíràn wo lẹ lè lò?`
 		: `I don't have ${mode === "okada" ? "an" : "a"} ${mode ? mode + " " : ""}route from ${from} to ${to} yet. Which other stop could you use?`, true);
 
-	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction"))
-		?? (inferred ? terminalLabel(name) : name);
+	const display = (name: string) => areas.find((a) => a.name === name)?.aliases.find((a) => a.endsWith(" Junction")) ?? name;
 	const hasPublishedFare = trip.legs.some((leg) => !leg.isSample);
 	const last = trip.legs.at(-1)!;
 	let steps = trip.legs.map((leg, i) => step(leg, display(leg.to), hasPublishedFare, yo, trip.legs[i - 1]));
@@ -198,11 +205,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	// Keep directions and conditional walks above the total. General notes
 	// go between the map and feedback so the chat can fold them together.
 	let fallback = "";
-	if (inferred && last.mode !== "walk") {
-		notes.push(yo
-			? "Àpẹẹrẹ ọ̀nà lórí máàpù ni èyí. Ẹ béèrè lọ́wọ́ awakọ̀ bóyá ó ń lọ síbẹ̀ àti iye owó ọkọ kí ẹ tó wọ̀ ọ́."
-			: "Sample route inferred from mapped roads. Confirm the destination and fare with the driver before boarding.");
-	} else if (last.via) {
+	if (last.via) {
 		const walk = roadIndex[[last.via, to, "walk"].join("|")]!;
 		const distance = formatDistance(walk[1]);
 		fallback = yo
@@ -228,7 +231,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	}
 	const total = trip.rides === 0 ? "₦0" : hasPublishedFare ? range(trip.min, trip.max) : sampleTotalRange(trip.min, trip.max);
 	const reply = [
-		`${from} → ${to}`, partial, warning,
+		`${junctionLabel(from, yo)} → ${junctionLabel(to, yo)}`, partial, warning,
 		...steps.map((s, i) => `${i + 1}. ${s}`),
 		fallback,
 		yo ? `${YORUBA_TOTAL} ${total.replace(" to ", " sí ")} · nǹkan bí ìṣẹ́jú ${trip.minutes}.` : `Total fare ${total} · about ${trip.minutes} min.`,
@@ -244,7 +247,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 export function routeFeedback(previous: string, answer: string) {
 	if (![FEEDBACK_QUESTION, YORUBA_FEEDBACK].some(q => previous.endsWith("\n" + q)) || !(previous.includes("\nTotal fare ₦") || previous.includes(`\n${YORUBA_TOTAL} ₦`))) return null;
 	const route = previous.split("\n")[0]!;
-	if (!/^[\p{L}0-9 .,'’-]{1,80} → [\p{L}0-9 .,'’-]{1,80}$/u.test(route)) return null;
+	if (!/^[\p{L}\p{M}0-9 .,'’-]{1,100} → [\p{L}\p{M}0-9 .,'’-]{1,100}$/u.test(route)) return null;
 	const words = normalise(answer);
 	if (/^(yes|bee ni|beeni|yeah|yep|correct|na so|e correct)( o| please| thanks| thank you)?$/.test(words)) return { route, vote: "yes" };
 	if (/^(no|rara|nope|wrong|e no correct|no be so)( o| thanks| thank you)?$/.test(words)) return { route, vote: "no" };

@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { bestTrip, MAX_STEPS, type Leg } from "../../src/lib/transit.ts";
 import { accessWalks, junctionIds, roadDate, roadIndex } from "../../src/lib/roads.generated.ts";
 import { junctionIndex } from "../../src/lib/junctions.generated.ts";
+import { junctionLabel } from "../../src/lib/junction-names.ts";
 import { formatDistance, type NetworkData } from "../../src/lib/trip-map.ts";
 
 type Graph = Map<string, Leg[]>;
@@ -51,7 +52,7 @@ export function writeInventory(core: Graph, expanded: Graph, network: NetworkDat
 		"",
 		"These counts measure road access. A shared vehicle may stop earlier or follow a different route. Inferred journeys are marked sample and ask the passenger to check with the driver. Passing a junction adds no transfer, boarding time or extra fare. Existing direct rides keep their corridor and fare rules.",
 		"",
-		"Use the Junctions layer on the map to find a code. Try “J1818779405 to J3460498828” or “Abeg, how I go reach J3460498828 from J1818779405?”",
+		"On the map, open Junctions, pick a starting point and tap the destination. Choose **Plan trip in chat** to review the trip before sending. You can also type named stops such as “Pakata Roundabout to Ilorin Train Station”.",
 		"",
 		"## Existing fares and corridors",
 		"",
@@ -63,7 +64,7 @@ export function writeInventory(core: Graph, expanded: Graph, network: NetworkDat
 		"| --- | ---: |",
 		...byMode(direct).map(([mode, legs]) => `| ${mode} | ${legs.length / 2} |`),
 		"",
-		`Including the ${landmarks.length} additional named places and ${junctions.length} junction codes gives **${expanded.size} distinct endpoints**. The map file contains ${network.paths.length.toLocaleString("en-US")} directed paths, including ${network.paths.filter(p => p.mode === "walk").length.toLocaleString("en-US")} walking paths. Many of these load only for a particular trip.`,
+		`Including the ${landmarks.length} additional named places and ${junctions.length} unnamed junctions gives **${expanded.size} distinct endpoints**. The map file contains ${network.paths.length.toLocaleString("en-US")} directed paths, including ${network.paths.filter(p => p.mode === "walk").length.toLocaleString("en-US")} walking paths. Many of these load only for a particular trip.`,
 		"",
 		"## Core nodes and their direct connections",
 		"",
@@ -88,13 +89,14 @@ export function writeInventory(core: Graph, expanded: Graph, network: NetworkDat
 		"| Destination | Via | Ask at |", "| --- | --- | --- |");
 	for (const name of destinations.sort((a,b) => Number(coded(a)) - Number(coded(b)))) {
 		const options = extra.filter(l => l.to === name).map(l => `${l.from} (${l.mode})`).sort();
-		doc.push(`| ${name} | ${accessWalks[name]} | ${options.join(" • ")} |`);
+		doc.push(`| ${junctionLabel(name)} | ${accessWalks[name]} | ${options.join(" • ")} |`);
 	}
 	doc.push("", "## Junctions without a local name", "",
-		"Each code identifies one mapped junction. Codes are grouped by the stop used for walking access. Named junctions already appear above.", "",
-		"| Stop | Junction codes |", "| --- | --- |");
-	for (const stop of distinct(junctions.map(n => accessWalks[n]!))) {
-		doc.push(`| ${stop} | ${junctions.filter(n => accessWalks[n] === stop).join(" • ")} |`);
+		"Several junctions can share a landmark. Selecting a pin keeps its exact location. The nearest boarding stop on foot may differ from the nearest landmark.", "",
+		"| Map label | Junctions |", "| --- | ---: |");
+	const labels = Map.groupBy(junctions, name => junctionLabel(name));
+	for (const label of [...labels.keys()].sort()) {
+		doc.push(`| ${label} | ${labels.get(label)!.length} |`);
 	}
 	writeFileSync("docs/TRANSIT_GRAPH.md", doc.join("\n") + "\n");
 }

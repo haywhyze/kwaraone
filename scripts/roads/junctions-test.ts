@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { search, speed, type Vertex } from "./network.ts";
+import { distance, search, speed, type Vertex } from "./network.ts";
 import { junctionIds } from "../../src/lib/roads.generated.ts";
+import { pinNames } from "../../src/lib/junction-names.generated.ts";
+import { junctionLabel } from "../../src/lib/junction-names.ts";
+import { stops } from "./stops.ts";
 import { junctionIndex } from "../../src/lib/junctions.generated.ts";
 import { junctionPath, type JunctionMap } from "../../src/lib/junction-graph.ts";
 import { mapLegs } from "../../src/lib/trip-map.ts";
@@ -15,6 +18,24 @@ export function checkJunctions(nodes: Map<number, Vertex>) {
 		vertex: nodes.get(Number(code.slice(1)))!, index: names.indexOf(name),
 	}));
 	assert(pins.every(p => p.vertex && p.index >= 0));
+	const directory = stops();
+	const places = new Map([...directory.points, ...directory.landmarks]);
+	assert.deepEqual(Object.keys(pinNames).sort(), Object.keys(junctionIds).sort());
+	for (const [code, stop] of Object.entries(junctionIds)) {
+		const [name, metres, side] = pinNames[code]!;
+		if (stop !== code) {
+			assert.equal(junctionLabel(code), stop);
+			continue;
+		}
+		const point = nodes.get(Number(code.slice(1)))!;
+		const reference = places.get(name)!;
+		assert(reference && side);
+		assert.equal(metres, Math.round(distance(point, reference)));
+		assert.equal(metres, Math.round(Math.min(...[...places.values()].map(p => distance(point, p)))));
+		assert.equal(junctionLabel(code).startsWith("Near "), metres <= 750);
+		for (const yo of [true, false]) assert(junctionLabel(code, yo).includes(name) && !/J\d{6,}/.test(junctionLabel(code, yo)));
+	}
+	console.log("PASS every pin uses its stop name or the closest mapped landmark");
 
 	// Resolve the exported coordinates independently. Several OSM vertices
 	// can round to the same point, so retain every matching vertex.

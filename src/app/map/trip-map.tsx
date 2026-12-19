@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import { formatDistance, mapLegs, tripToken, type MapLeg, type NetworkData } from "@/lib/trip-map";
 import type { JunctionMap } from "@/lib/junction-graph";
+import { junctionLabel } from "@/lib/junction-names";
 import { range, sampleTotalRange } from "@/lib/fare-model";
 import { SampleTag } from "@/components/ui";
 
@@ -67,10 +68,10 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 	const total = (key: "min" | "max") => legs.reduce((sum, leg) => sum + (leg.fare?.[key] ?? 0), 0);
 	const stops = [
 		...legs.map((leg, i) => ({
-			at: leg.points[0]!, name: leg.inferred?.fromLabel ?? leg.from, colour: colours[leg.mode],
+			at: leg.points[0]!, name: junctionLabel(leg.from), colour: colours[leg.mode],
 			action: leg.mode === "walk" ? "Start walking" : (i && legs[i - 1]!.mode !== "walk" ? "Change to " : "Board · ") + modeLabel(leg),
 		})),
-		{ at: last.points.at(-1)!, name: last.inferred?.toLabel ?? last.to, colour: "#232d28", action: "Arrive" },
+		{ at: last.points.at(-1)!, name: junctionLabel(last.to), colour: "#232d28", action: "Arrive" },
 	];
 	return (
 		<main className="flex min-h-0 flex-1 flex-col">
@@ -99,7 +100,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 				<div className="mx-auto max-w-xl">
 					<div className="flex items-center justify-between gap-3 py-3">
 						<div>
-							<h2 className="font-semibold">{first.from} → {last.to}</h2>
+							<h2 className="font-semibold">{stops[0]!.name} → {stops.at(-1)!.name}</h2>
 							{showTotal && <p className="mt-1 font-semibold text-accent-strong tabular-nums">{sampleTotalRange(total("min"), total("max"))}</p>}
 							<p className="mt-1 text-sm text-ink-2">{formatDistance(distance)} · about {duration} min <SampleTag className="ml-1" /></p>
 						</div>
@@ -121,13 +122,11 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 						))}
 						<li className="flex items-center gap-3 px-1 py-2 text-sm font-semibold">
 							<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">{stops.length}</span>
-							Arrive at {stops.at(-1)!.name}
+							Arrive at {junctionLabel(last.to, false, true)}
 						</li>
 					</ol>
 					<p className="mt-2 text-xs leading-relaxed text-ink-3">
-						{first.inferred && first.mode !== "walk"
-							? "Sample route inferred from mapped roads. Confirm the destination and fare with the driver before boarding."
-							: "Sample trip on mapped roads. Stops and times are approximate. Confirm service locally."}
+						{legs.some(l => l.mode !== "walk") && "Confirm the fare with the driver."}
 						{legs.some(l => l.mode === "okada" || l.mode === "keke") && " Keke and okada only from 6 am to 9 pm (Kwara State, 15 Oct 2026)."}
 						{" "}© <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, {date}.
 					</p>

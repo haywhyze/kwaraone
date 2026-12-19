@@ -49,8 +49,12 @@ updating the fixtures. Old map links expire when the path version changes.
   primary, secondary or tertiary roads including their links. All 467 are shown. Including
   all 36 roundabout ways adds 16 points, for 483 total. Split carriageways may have several
   points. This counts OSM junction nodes, not separately named neighbourhoods.
-- Four motorway forks are map-only. The other 479 have a stop name or a J-prefixed OSM node
-  code. Enter two codes, two names or a mix in chat. The planner retains direct fares and
+- Four motorway forks are map-only. The other 479 keep their exact routing keys internally.
+  Use the Junctions layer to select pins or type familiar stop names in chat. Matching stops
+  use their names. Other pins use the closest named stop or landmark from the seed directory,
+  measured from its original coordinates. Beyond 750 m the label gives a compass direction
+  instead of saying “near”. A shared label never moves a pin or merges two carriageways.
+  The planner retains direct fares and
   corridors, including their vehicle and hire rules. Between junctions it can infer a single
   ride instead of detouring through the nearest walking stops. It also checks for a road
   path when no listed itinerary connects two anchors. These routes are samples. Ask the

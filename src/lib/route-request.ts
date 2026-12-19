@@ -3,6 +3,7 @@ import { accessWalks, junctionIds, stopAliases } from "@/lib/roads.generated";
 import type { Hire } from "@/lib/fare-model";
 import type { Preference } from "@/lib/transit";
 import { YORUBA_FEEDBACK } from "@/lib/yoruba";
+import { junctionLabel } from "@/lib/junction-names";
 
 export type FareInput = {
 	query: string; from?: string; to?: string; mode?: string; yoruba?: boolean;
@@ -116,7 +117,10 @@ function clarification(prompt: string, ends: [string, string]) {
 	if (/I can't place your starting point yet\.|Mi ò tíì mọ ibi tí ẹ ti fẹ́ gbéra\.|Mi ò tíì ní ọ̀nà láti /.test(line)) side = 0;
 	else if (/I can't place your destination yet\.|Mi ò tíì mọ ibi tí ẹ ń lọ\.|Mi ò tíì ní ọ̀nà sí /.test(line)) side = 1;
 	else if (label) {
-		const matches = (end: string) => compact(stopName(end) ?? end) === compact(label);
+		const matches = (end: string) => {
+			const name = stopName(end) ?? end;
+			return [name, junctionLabel(name, false, true), junctionLabel(name, true, true)].some(s => compact(s) === compact(label));
+		};
 		side = matches(ends[0]) || (!matches(ends[1]) && !stopName(ends[0]) && !!stopName(ends[1])) ? 0 : 1;
 	} else return null;
 	const hint = walk?.[2] ?? walk?.[4] ?? /(?:Is it near |Ṣé ó sún mọ́ )(.+?)(?: or another | tàbí )/.exec(line)?.[1];
@@ -165,9 +169,14 @@ export function routeRequest(history: Turn[]): FareInput | null {
 	// the trip. Confirm how to reach it, never treat this as a vote.
 	const stop = placeAnswer(query);
 	if (stop && prompt.content.includes("\n/map?trip=")) {
-		const destination = prompt.content.split("\n")[0]!.split(" → ")[1];
+		const header = prompt.content.split("\n")[0]!.split(" → ")[1];
+		const prior = splitRoute(original.content) ? original : earlier;
+		// Two pins can have the same public landmark. Only restore the
+		// original pin from this conversation, never reverse-guess a code.
+		const end = prior?.role === "user" && splitRoute(departure(prior.content, new Date()).text)?.[1];
+		const pin = end && stopName(end);
+		const destination = pin && junctionLabel(pin, prompt.content.endsWith(YORUBA_FEEDBACK)) === header ? pin : header;
 		if (destination && accessWalks[destination] === stop) {
-			const prior = splitRoute(original.content) ? original : earlier;
 			if (prior?.role !== "user") return null;
 			if (prior === earlier && (firstPrompt?.role !== "assistant" ||
 				(!firstPrompt.content.includes("\n/map?trip=") && !clarifiedTrip(prior.content, firstPrompt.content, original.content)))) return null;

@@ -15,11 +15,6 @@ export type JunctionMap = JunctionIndex & {
 	shapes: number[][];
 };
 
-// A road name can recur at several forks. Always retain the precise code.
-export function junctionLabel(index: JunctionIndex, name: string) {
-	return index.roads[name] ? `${index.roads[name]} (${name})` : name;
-}
-
 // The server and map use the same weights, ordering and tie handling.
 // The links are road segments, not passenger transfers or fare boundaries.
 export function junctionPath(index: JunctionIndex, from: number, to: number, mode: JunctionMode) {

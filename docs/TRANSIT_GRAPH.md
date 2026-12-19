@@ -14,7 +14,7 @@ The road graph connects **479 major junctions** and includes 553 distinct juncti
 
 These counts measure road access. A shared vehicle may stop earlier or follow a different route. Inferred journeys are marked sample and ask the passenger to check with the driver. Passing a junction adds no transfer, boarding time or extra fare. Existing direct rides keep their corridor and fare rules.
 
-Use the Junctions layer on the map to find a code. Try “J1818779405 to J3460498828” or “Abeg, how I go reach J3460498828 from J1818779405?”
+On the map, open Junctions, pick a starting point and tap the destination. Choose **Plan trip in chat** to review the trip before sending. You can also type named stops such as “Pakata Roundabout to Ilorin Train Station”.
 
 ## Existing fares and corridors
 
@@ -30,7 +30,7 @@ Only 3 of the 102 ride options have published fare estimates. The rest use sampl
 | vehicle unspecified | 3 |
 | walk | 4 |
 
-Including the 66 additional named places and 468 junction codes gives **608 distinct endpoints**. The map file contains 4,311 directed paths, including 4,034 walking paths. Many of these load only for a particular trip.
+Including the 66 additional named places and 468 unnamed junctions gives **608 distinct endpoints**. The map file contains 4,311 directed paths, including 4,034 walking paths. Many of these load only for a particular trip.
 
 ## Core nodes and their direct connections
 
@@ -196,102 +196,153 @@ The planner can suggest 73 one-way extensions to 39 endpoints (4 named places an
 | Ilorin South Local Government Secretariat | Ipata | Balogun Fulani Road (cab) • Gambari Junction (cab) • Oja Oba (keke) • Oja Oba (okada) |
 | Ojagboro Market | Ipata | Post Office (keke) |
 | Stella Obasanjo Hall | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
-| J13203217353 | Tanke | Flower Garden (cab) • Post Office (cab) |
-| J1818779348 | Ipata | Gambari Junction (cab) • Oja Oba (okada) |
-| J1818779466 | Basin | Sango (keke) |
-| J1818779613 | Kwara State Polytechnic | Post Office (cab) • Sango (cab) |
-| J2139319469 | Unity | Adewole (keke) • Agbooba Taiwo Junction (cab) • Ita Amodu (cab) • Stadium Road Junction (cab) • Taiwo (keke) • University of Ilorin Teaching Hospital (keke) |
-| J2139319721 | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
-| J2139319957 | Ita Amodu | Unity (cab) |
-| J2139320374 | Unity | Adewole (keke) • Agbooba Taiwo Junction (cab) • Ita Amodu (cab) • Stadium Road Junction (cab) • Taiwo (keke) • University of Ilorin Teaching Hospital (keke) |
-| J2139336865 | Oja Oba | Oja Tuntun (cab) • Surulere Road (cab) |
-| J2296120779 | Kwara State Government House | Post Office (cab) |
-| J2296147078 | Flower Garden | Tanke (cab) |
-| J2296229040 | Sango | Maraba (keke) • Post Office (cab) • Post Office (keke) |
-| J2296237136 | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
-| J2296318149 | Ita-Amon Junction | Adewole (cab) |
-| J2296485094 | Adeta | Taiwo (keke) |
-| J2296485208 | Ita-Amon Junction | Adewole (cab) |
-| J2296505482 | Oke-Odo | Tipper Garage (keke) |
-| J2297068320 | New Shao Garage | Oja Oba (cab) |
-| J2477691199 | GSS Roundabout | Post Office (cab) |
-| J5052329231 | Kwara State Government House | Post Office (cab) |
-| J5559195731 | Mandate | Adewole (keke) • Geri Alimi (keke) • Post Office (keke) |
-| J5559195745 | Mandate | Adewole (keke) • Geri Alimi (keke) |
-| J5559195772 | Mandate | Adewole (keke) • Geri Alimi (keke) • Post Office (keke) |
-| J5561326950 | Sango | Kulende Estate Junction (cab) • Kwara State Polytechnic (cab) • Oyun Bridge (cab) |
-| J5561326952 | Sango | Kulende Estate Junction (cab) • Kwara State Polytechnic (cab) • Oyun Bridge (cab) |
-| J5563823335 | Oke-Odo | Tipper Garage (keke) |
-| J5576051823 | Oke-Odo | Tipper Garage (keke) |
-| J5576051880 | Oke-Odo | Tipper Garage (keke) |
-| J5578224755 | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
-| J5579712544 | Kwara Furniture Junction | Gaa Akanbi (cab) |
-| J5580495619 | Kwara State Government House | Post Office (cab) |
-| J5580496621 | Kwara State Government House | Post Office (cab) |
-| J5587787923 | Taiwo | Oja Oba (keke) • Post Office (keke) |
-| J5689568499 | Ilorin International Airport | Tanke (keke) |
-| J5727312297 | Ipata | Post Office (keke) |
+| Near Government Day Secondary School, Tanke | Tanke | Flower Garden (cab) • Post Office (cab) |
+| Near Ilorin South Local Government Secretariat | Ipata | Gambari Junction (cab) • Oja Oba (okada) |
+| Near Basin | Basin | Sango (keke) |
+| East of Kwara State Polytechnic | Kwara State Polytechnic | Post Office (cab) • Sango (cab) |
+| Near A Division | Unity | Adewole (keke) • Agbooba Taiwo Junction (cab) • Ita Amodu (cab) • Stadium Road Junction (cab) • Taiwo (keke) • University of Ilorin Teaching Hospital (keke) |
+| Near Bishop Smith Junction | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
+| Near Ita Amodu | Ita Amodu | Unity (cab) |
+| Near Obo Market | Unity | Adewole (keke) • Agbooba Taiwo Junction (cab) • Ita Amodu (cab) • Stadium Road Junction (cab) • Taiwo (keke) • University of Ilorin Teaching Hospital (keke) |
+| Near Emir's Palace Roundabout | Oja Oba | Oja Tuntun (cab) • Surulere Road (cab) |
+| Near Ilorin National Museum | Kwara State Government House | Post Office (cab) |
+| Near GRA | Flower Garden | Tanke (cab) |
+| Near Sango | Sango | Maraba (keke) • Post Office (cab) • Post Office (keke) |
+| Near Stella Obasanjo Hall | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
+| North of Ipata Oloje Spare Parts Market | Ita-Amon Junction | Adewole (cab) |
+| Near Government Day Secondary School, Adeta | Adeta | Taiwo (keke) |
+| North of Ipata Oloje Spare Parts Market | Ita-Amon Junction | Adewole (cab) |
+| East of Oke-Odo | Oke-Odo | Tipper Garage (keke) |
+| Near New Shao Garage | New Shao Garage | Oja Oba (cab) |
+| Near GSS Roundabout | GSS Roundabout | Post Office (cab) |
+| Near Ilorin National Museum | Kwara State Government House | Post Office (cab) |
+| Near Al-Hikmah University | Mandate | Adewole (keke) • Geri Alimi (keke) • Post Office (keke) |
+| Near Al-Hikmah University | Mandate | Adewole (keke) • Geri Alimi (keke) |
+| Near Mandate | Mandate | Adewole (keke) • Geri Alimi (keke) • Post Office (keke) |
+| Near Sango | Sango | Kulende Estate Junction (cab) • Kwara State Polytechnic (cab) • Oyun Bridge (cab) |
+| Near Sango | Sango | Kulende Estate Junction (cab) • Kwara State Polytechnic (cab) • Oyun Bridge (cab) |
+| Near Oke-Odo | Oke-Odo | Tipper Garage (keke) |
+| East of Oke-Odo | Oke-Odo | Tipper Garage (keke) |
+| East of Oke-Odo | Oke-Odo | Tipper Garage (keke) |
+| Near Bishop Smith Junction | Gaa Akanbi | Kwara Furniture Junction (cab) • Offa Garage (keke) |
+| Near Kwara Furniture Junction | Kwara Furniture Junction | Gaa Akanbi (cab) |
+| Near Kwara State Government House | Kwara State Government House | Post Office (cab) |
+| Near Kwara State Government House | Kwara State Government House | Post Office (cab) |
+| Near First ECWA Church | Taiwo | Oja Oba (keke) • Post Office (keke) |
+| South of Ilorin International Airport | Ilorin International Airport | Tanke (keke) |
+| Near Ojagboro Market | Ipata | Post Office (keke) |
 
 ## Junctions without a local name
 
-Each code identifies one mapped junction. Codes are grouped by the stop used for walking access. Named junctions already appear above.
+Several junctions can share a landmark. Selecting a pin keeps its exact location. The nearest boarding stop on foot may differ from the nearest landmark.
 
-| Stop | Junction codes |
-| --- | --- |
-| Adeta | J12684662690 • J12684662691 • J12684662693 • J12696557326 • J1818779141 • J1818779147 • J1818779149 • J1818779150 • J1818779159 • J1818779161 • J1818779167 • J1818779168 • J1818779175 • J1818779177 • J2296386915 • J2296386918 • J2296386920 • J2296485094 |
-| Adewole | J1818778938 • J2139080814 • J2296378974 • J2296378992 • J5544996481 • J5547846698 • J5547846699 • J5547964365 • J5559799859 |
-| Afon Park | J2156204756 • J2624642077 |
-| Agbooba Taiwo Junction | J2139319624 • J2139336856 |
-| Balogun Fulani Road | J1818779356 • J1818779450 • J2391051123 • J2391051206 • J2391051212 • J2391051309 • J3005773800 • J5578747645 • J5578747667 • J5578747685 • J5580546147 • J5580546148 • J5580546150 |
-| Basin | J1818779466 • J5563316881 |
-| CBN Junction | J1818778925 • J2296277401 • J5578224756 |
-| F Division | J1818779408 |
-| Fate | J2477690698 • J2477690720 • J2477690772 • J2477690836 • J2477690925 • J2477691117 • J2477691209 • J5576190352 |
-| Flower Garden | J2296147063 • J2296147068 • J2296147078 • J2296147083 • J2296147126 |
-| GRA | J5575988978 |
-| GSS Roundabout | J2477690782 • J2477690833 • J2477690875 • J2477690907 • J2477690923 • J2477690990 • J2477691112 • J2477691127 • J2477691199 • J5525544805 |
-| Gaa Akanbi | J2139319721 • J2296237105 • J2296237136 • J5578224755 • J5578224757 • J5578224758 • J5578224760 • J5578224763 |
-| Gaa Akanbi Roundabout | J1818778863 • J5577510643 • J5581869464 • J5581869467 • J5581869474 • J5581869476 • J5581869477 • J5581869478 • J5581869479 • J5581869480 • J5727407601 |
-| Ganmo Market | J2625805616 • J3247595320 • J8920347534 • J8947465032 • J9049157912 |
-| General Hospital Ilorin | J5578227481 |
-| General Roundabout | J2139318727 • J2139318913 • J2139318973 • J2139319636 • J2139319638 • J2139319800 • J2139319856 • J5689655702 • J5689655703 |
-| Geri Alimi | J2139079941 • J2139079991 • J2139080005 • J2139080043 • J2139080053 • J2139080123 • J2139080242 • J2139080259 • J2139080367 • J2139080561 • J2139080595 • J2139080600 • J2139080659 • J2139080668 • J2139080749 • J2139080775 • J2139080813 • J2139080815 • J2139080821 • J2139320044 • J2139320052 • J2139320347 • J2296499924 • J2296499981 • J4030116890 • J5533586641 • J5533586658 • J5533586661 • J5533608136 • J5543127851 • J5543127852 • J5559194707 • J5559194708 • J5572568290 • J5572568291 • J5572639778 • J5572949139 • J5572949153 • J5572949154 • J5572949155 • J5572949159 • J5572949169 • J5572949170 • J5572949171 • J5727162222 • J5727162223 • J6668996357 • J6668996365 • J6668996369 • J6668996372 • J6668996379 • J6668996380 • J6669003590 • J6669004685 |
-| Ilorin Central Mosque | J2139318686 • J2139319717 • J2139320045 • J2139320131 |
-| Ilorin International Airport | J13071074143 • J1810724342 • J1810724430 • J1810724467 • J2139080010 • J2139080310 • J2139080607 • J2139080725 • J2139080730 • J2139080771 • J2139080800 • J2297045994 • J2297068245 • J3832681173 • J5533296500 • J5558983536 • J5558983537 • J5567212072 • J5689568498 • J5689568499 |
-| Ipata | J1818779340 • J1818779348 • J1818779438 • J3005773786 • J5689739172 • J5727312297 • J5727312298 |
-| Ita Amodu | J13170597280 • J1818779089 • J2139318981 • J2139319017 • J2139319167 • J2139319746 • J2139319866 • J2139319957 • J2139319967 • J2139320108 • J2139320161 • J2139320223 • J2139320381 • J3661911110 • J5588555734 • J5590049627 • J5590049628 • J5590049629 |
-| Ita-Amon Junction | J12684676512 • J12684676521 • J12684676537 • J12696557324 • J12696557325 • J12702196660 • J12702196661 • J12702196664 • J12988971582 • J12988971583 • J2296318149 • J2296485208 • J937787681 |
-| Kwara Furniture Junction | J5578224725 • J5578224726 • J5579712544 • J5579712545 |
-| Kwara Mall | J2296147435 |
-| Kwara State Government House | J2296120779 • J2296120812 • J2296120816 • J2296120828 • J2296120840 • J2296146944 • J5052329231 • J5402007476 • J5580495618 • J5580495619 • J5580495620 • J5580496621 |
-| Kwara State Polytechnic | J1816954890 • J1816954922 • J1818779613 • J3234553907 • J3247596227 • J3832437845 • J3832438776 • J3832776878 • J5703562398 |
-| Kwara State Stadium | J2139319781 |
-| Mandate | J14485933479 • J1818778879 • J1818778946 • J2139080273 • J3832717679 • J5559194710 • J5559194713 • J5559194714 • J5559195728 • J5559195731 • J5559195743 • J5559195745 • J5559195746 • J5559195748 • J5559195771 • J5559195772 • J5559195777 • J5577598462 |
-| Maraba | J2477690736 • J2477690966 • J2477691057 • J2477691111 • J2477691163 • J5576661768 • J5576661769 |
-| Ministry of Works and Transport | J2139319124 • J2139319885 • J2139320130 • J2139320221 • J2139320319 |
-| NYSC Kwara State Secretariat | J2296147069 |
-| New Shao Garage | J2297068320 |
-| Offa Garage | J2139318697 • J2139319230 • J2139319631 • J2139320203 • J2139320285 • J2297046108 • J4030116892 |
-| Oja Oba | J1818779241 • J2139318753 • J2139319018 • J2139319178 • J2139319794 • J2139319840 • J2139319955 • J2139320170 • J2139320174 • J2139320373 • J2139336825 • J2139336827 • J2139336845 • J2139336854 • J2139336865 • J2296103312 |
-| Oja Tuntun | J2139336821 • J2139336841 |
-| Oke-Odo | J1818778880 • J1818779020 • J2296505430 • J2296505482 • J5563823335 • J5563823336 • J5563823361 • J5565669022 • J5567246228 • J5567246229 • J5576051823 • J5576051828 • J5576051880 • J5576051881 |
-| Oko-Olowo Junction | J13071074144 • J2178993234 • J2296318360 |
-| Old Shao Garage | J2296081622 • J2296318341 |
-| Olunlade | J5557214967 • J5557214968 • J5558953641 • J5558953642 |
-| Omoda Roundabout | J1818779414 • J1818779529 • J2139079997 • J2139080040 • J2139080080 • J2139080097 • J2139080141 • J2139080158 • J2139080222 • J2139080696 • J2139080759 • J2139080855 • J2178992934 • J2178993126 • J2296318079 • J2296318164 • J2296318273 • J5572579215 • J5580032126 • J5580032127 • J5580032128 |
-| Oyun Bridge | J13167694086 • J13167694100 • J3832592706 |
-| Pakata Roundabout | J1818779405 • J5577631242 • J5577631246 • J5577631250 • J5727125067 • J5727125069 • J5727125075 |
-| Pipeline Junction, Offa Garage Road | J2139319973 • J2139319990 • J2297034548 • J5533548929 • J5534145426 |
-| Post Office | J2139319376 • J3460498828 • J3460498830 • J5580774209 • J5580774210 |
-| Sango | J1818779565 • J2296229040 • J2477691102 • J5561326947 • J5561326949 • J5561326950 • J5561326951 • J5561326952 |
-| Sawmill | J2296410608 • J5572949136 • J5572949137 • J5572949145 • J5572949146 • J5572949147 • J5572949148 • J5572949149 • J5572949150 • J5578325301 |
-| Sobi Hill | J13071074342 • J13071074360 • J1583116200 • J2178992998 • J2296485299 • J3832752578 • J3835538709 • J937788438 |
-| Soludero Bus Terminal | J2139318637 • J2139318658 • J2139319110 • J2139319447 • J2139319534 • J2139319618 • J2139319637 • J2139319935 • J2139319941 • J2139320012 • J2139320297 • J5580935024 • J5580935025 |
-| Stadium Road Junction | J5588555683 |
-| Surulere Road | J2139336868 |
-| Taiwo | J2139318783 • J2139318960 • J2139319007 • J2139319032 • J2139319038 • J2139319104 • J2139319241 • J2139319692 • J2139320033 • J2139320193 • J2139320205 • J2296071027 • J4086657668 • J5578803709 • J5578803710 • J5580935022 • J5587787922 • J5587787923 |
-| Tanke | J11397339479 • J13203217353 • J1818779097 • J5052329269 • J5052336408 • J5052337122 • J5582380487 • J5582380514 |
-| Tipper Garage | J1818779046 • J5582182302 • J5582182305 • J5582182306 • J5582182315 • J5582182316 • J5582182318 |
-| Unity | J2139319231 • J2139319441 • J2139319469 • J2139319724 • J2139319827 • J2139320343 • J2139320374 • J2296354651 • J5576364377 • J5576364378 • J5576364403 • J5727249206 • J5727249207 • J8941175230 • J8941175231 |
-| University of Ilorin | J1818778973 • J3234553491 • J3234553724 • J3236973150 • J3247596103 • J3832217515 |
-| University of Ilorin Teaching Hospital | J2296410723 |
+| Map label | Junctions |
+| --- | ---: |
+| East of Ganmo Central Mosque | 2 |
+| East of Geri Alimi | 4 |
+| East of Ilorin International Airport | 1 |
+| East of Kwara State Polytechnic | 7 |
+| East of Oke-Odo | 7 |
+| East of Oko-Olowo Junction | 1 |
+| East of Unilorin Central Mosque | 2 |
+| Near A Division | 6 |
+| Near A Division Police Station | 2 |
+| Near Adeta | 18 |
+| Near Adewole | 2 |
+| Near Afon Park | 2 |
+| Near Agbooba Taiwo Junction | 1 |
+| Near Ago | 2 |
+| Near Al-Hikmah University | 7 |
+| Near B Division Police Station | 4 |
+| Near Baba Ode | 2 |
+| Near Baboko Market | 4 |
+| Near Balogun Fulani Road | 13 |
+| Near Basin | 1 |
+| Near Bishop Smith Junction | 2 |
+| Near CBN Junction | 1 |
+| Near Computer Village Ilorin | 15 |
+| Near Dada Pottery | 1 |
+| Near Emir's Palace Roundabout | 8 |
+| Near F Division | 1 |
+| Near Fate | 7 |
+| Near Federal Government College, Ilorin | 1 |
+| Near First ECWA Church | 2 |
+| Near Flower Garden | 1 |
+| Near GRA | 5 |
+| Near GSS Roundabout | 10 |
+| Near Gaa Akanbi | 5 |
+| Near Gaa Akanbi Roundabout | 11 |
+| Near Gaa Saka | 1 |
+| Near General Hospital Ilorin | 1 |
+| Near General Roundabout | 5 |
+| Near Geri Alimi | 26 |
+| Near Government Day Secondary School, Adeta | 1 |
+| Near Government Day Secondary School, Tanke | 2 |
+| Near High Court of Justice Ilorin | 1 |
+| Near Ilorin Central Mosque | 6 |
+| Near Ilorin International Airport | 1 |
+| Near Ilorin National Museum | 6 |
+| Near Ilorin South Local Government Secretariat | 3 |
+| Near Ilorin Train Station | 6 |
+| Near Ipata | 2 |
+| Near Irewolede | 4 |
+| Near Ita Alamu | 4 |
+| Near Ita Amodu | 8 |
+| Near Ita-Amon Junction | 7 |
+| Near Kankatu Market | 1 |
+| Near Kwara Furniture Junction | 4 |
+| Near Kwara Mall | 1 |
+| Near Kwara State Government House | 8 |
+| Near Lajorin Junction | 7 |
+| Near Mandate | 7 |
+| Near Ministry of Health Kwara | 1 |
+| Near Ministry of Works and Transport | 5 |
+| Near New Kulende Market | 1 |
+| Near New Shao Garage | 1 |
+| Near Obo Market | 1 |
+| Near Offa Garage | 5 |
+| Near Oja Oba | 2 |
+| Near Ojagboro Market | 2 |
+| Near Oke-Odo | 2 |
+| Near Okelele | 8 |
+| Near Oko-Olowo Junction | 1 |
+| Near Olorunsogo | 2 |
+| Near Omoda Roundabout | 11 |
+| Near Opo Malu | 6 |
+| Near Oyun Bridge | 3 |
+| Near Pakata Roundabout | 7 |
+| Near Pipeline Junction, Offa Garage Road | 3 |
+| Near Queen Elizabeth School | 2 |
+| Near Royals Junction | 1 |
+| Near Sango | 7 |
+| Near Sawmill | 2 |
+| Near Sobi Hill | 1 |
+| Near Sobi Specialist Hospital | 1 |
+| Near Soludero Bus Terminal | 10 |
+| Near St Barnabas Junction | 2 |
+| Near St Joseph's Cathedral | 2 |
+| Near Stella Obasanjo Hall | 1 |
+| Near Taiwo | 10 |
+| Near Tanke | 6 |
+| Near Tipper Garage | 7 |
+| Near Unilorin Central Mosque | 2 |
+| Near University of Ilorin Teaching Hospital | 1 |
+| Near Winners Chapel Adewole | 7 |
+| North of Basin | 1 |
+| North of Idofian | 1 |
+| North of Ipata Oloje Spare Parts Market | 5 |
+| North of Kwara State Polytechnic | 2 |
+| North of Okelele | 1 |
+| North of Oko-Olowo Junction | 2 |
+| North of Old Shao Garage | 4 |
+| South of Baba Ode | 2 |
+| South of Ganmo Market | 1 |
+| South of Geri Alimi | 2 |
+| South of Ilorin International Airport | 13 |
+| South of Irewolede | 8 |
+| South of University of Ilorin | 5 |
+| West of Gaa Saka | 2 |
+| West of Idofian | 2 |
+| West of Ilorin International Airport | 5 |
+| West of Irewolede | 18 |
+| West of University of Ilorin | 1 |

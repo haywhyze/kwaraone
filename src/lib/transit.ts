@@ -5,7 +5,7 @@ import { accessWalks, continuations, roadIndex } from "@/lib/roads.generated";
 import { sampleCorridors } from "@/lib/sample-corridors";
 import { normalise, type Area } from "@/lib/areas";
 import { junctionIndex } from "@/lib/junctions.generated";
-import { junctionLabel, junctionPath } from "@/lib/junction-graph";
+import { junctionPath } from "@/lib/junction-graph";
 import type { Place } from "@/lib/places";
 
 export const MODES = ["keke", "okada", "cab"] as const;
@@ -133,7 +133,6 @@ type Trip = { legs: Leg[]; rides: number; min: number; max: number; minutes: num
 
 const terminals = new Map(junctionIndex.names.map((name, i) => [name, i]));
 export const isTerminal = (name: string) => terminals.has(name);
-export const terminalLabel = (name: string) => junctionLabel(junctionIndex, name);
 
 /** Infer a possible single ride from road access, never a scheduled service.
  * A trip has one boarding and is priced once over the whole directed path.

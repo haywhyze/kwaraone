@@ -11,13 +11,14 @@ import { EvidencePicker, LocalPreview, postUpdate, useEvidence } from "@/compone
 import { useSpeechPlayer, useVoiceNote } from "@/components/voice";
 import { MAX_VOICE_SECONDS } from "@/lib/yoruba";
 import { Answer } from "@/components/answer";
+import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 
 // What the chat shows in place of a photo of a letter. The photo itself is never kept.
 const LETTER_PHOTO = "Photo of a letter";
 
 // UI-only data. sendChat serialises role and content, never a local File.
-type Message = ChatMessage & { reportCode?: string; preview?: File };
+type Message = ChatMessage & { reportCode?: string; preview?: File; display?: string };
 
 export default function Home() {
 	const [messages, setMessages] = useState<Message[]>([]);
@@ -28,6 +29,7 @@ export default function Home() {
 	const threadRef = useRef<HTMLElement>(null);
 	const conversationRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLTextAreaElement>(null);
+	const mapDraft = useRef<{ label: string; query: string } | null>(null);
 	const welcome = messages.length === 0;
 	const [attaching, setAttaching] = useState(false);
 	const media = useEvidence();
@@ -40,6 +42,23 @@ export default function Home() {
 		setReview(true);
 	});
 	const blocked = busy || media.preparing || !!note.stage;
+	// Two pins may share a landmark. Carry the exact selection once, in
+	// this tab only. The passenger reviews the names and decides to send.
+	useEffect(() => {
+		if (location.hash !== "#directions") return;
+		const frame = requestAnimationFrame(() => {
+			const stored = sessionStorage.getItem("kwaraone.trip");
+			sessionStorage.removeItem("kwaraone.trip");
+			if (!stored) return;
+			const pins = stored.split("\n");
+			if (pins.length !== 2 || !pins.every(p => /^[\p{L}0-9 .,'’-]{1,80}$/u.test(p))) return;
+			const label = pins.map(p => junctionLabel(p)).join(" to ");
+			mapDraft.current = { label, query: pins.join(" to ") };
+			setInput(label);
+			inputRef.current?.focus();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, []);
 	const fileRef = useRef<HTMLInputElement>(null);
 	// The last photo sent, kept in memory only so "Try again" can resend it.
 	const lastPhoto = useRef<File | null>(null);
@@ -114,12 +133,17 @@ export default function Home() {
 	}
 
 	async function send(text: string) {
-		const content = text.trim();
+		const draft = mapDraft.current;
+		// A rider can add a mode or departure time. If the endpoints change,
+		// use their new text instead of silently reusing the selected pins.
+		const display = draft && text.includes(draft.label) ? text.trim() : undefined;
+		const content = display && draft ? display.replace(draft.label, draft.query) : text.trim();
 		if (!content || blocked) return;
+		mapDraft.current = null;
 		if (!media.file) setAttaching(false);
 		setInput("");
 		setReview(false);
-		await run([...messages, { role: "user", content, yoruba, voiceNote: review }]);
+		await run([...messages, { role: "user", content, display, yoruba, voiceNote: review }]);
 	}
 
 	/** Ask again after a failed reply: the same conversation, the failed reply dropped. */
@@ -242,7 +266,7 @@ export default function Home() {
 											{preview && <LocalPreview file={preview} />}
 											{m.sample && <SampleTag className="mb-1.5" />}
 											{m.content ? (
-												<Answer text={m.content} />
+												<Answer text={m.display ?? m.content} />
 											) : (
 												!m.reportCode &&
 												busy && (
