@@ -1,0 +1,96 @@
+// pnpm routes:test — exercise the same listings and place names offline, without
+// calling a model or writing test enquiries and votes to the demo database.
+import { readFileSync } from "node:fs";
+import type { Area } from "../src/lib/areas.ts";
+import type { Place } from "../src/lib/places.ts";
+import type { FareRow } from "../src/lib/transit.ts";
+
+await import("./alias-loader.mjs");
+const { planRoute, routeFeedback } = await import("../src/lib/route-planner.ts");
+const { bestTrip, transitGraph } = await import("../src/lib/transit.ts");
+
+const seed = (file: string) => readFileSync(new URL(`../supabase/seed/${file}`, import.meta.url), "utf8").trim();
+function csv(file: string) {
+	const [header, ...rows] = seed(file).split("\n");
+	const columns = header!.split(",");
+	return rows.map((line) => Object.fromEntries(line.split(",").map((value, i) => [columns[i]!, value.trim()])));
+}
+const areas: Area[] = csv("areas.csv").map((a) => ({
+	name: a.name!, lat: a.lat ? Number(a.lat) : null, lng: a.lng ? Number(a.lng) : null,
+	lga: a.lga || null, kind: a.kind as Area["kind"], aliases: a.aliases?.split("|") ?? [],
+}));
+const places: Place[] = JSON.parse(seed("places.json"));
+const rows: FareRow[] = csv("fares.csv").map((r) => ({
+	attrs: { from: r.from!, to: r.to!, mode: r.mode as FareRow["attrs"]["mode"], basis: r.basis!, via: r.via?.split("|") },
+	price_min: Number(r.price_min), price_max: Number(r.price_max), source: r.source!, observed_on: r.observed_on!, is_sample: r.is_sample === "true",
+}));
+
+function check(ok: unknown, message: string) {
+	if (!ok) throw new Error(message);
+}
+
+const cases: [string, string[], string | null][] = [
+	["Post Office to Tanke", ["Post Office → Tanke", "Take a keke to Tanke Junction"], "₦300 to ₦400"],
+	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take an okada to Tanke", "2. Take a bus to University of Ilorin"], "₦800 to ₦1,300"],
+	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦300"],
+	["How much is keke from Post Office to Unity?", ["shared seat", "2026-12-18", "Coca-Cola Junction"], "₦200 to ₦300"],
+	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦300 to ₦500"],
+	["Bus from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a bus"], "₦300 to ₦500"],
+	["Olunlade to Offa Garage", ["vehicle unspecified", "Daily Trust, 2025-12-29"], "₦200 to ₦250"],
+	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦300"], "₦650 to ₦800"],
+	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a bus"], "₦200 to ₦300"],
+	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction", "2. Take a keke to Offa Garage", "3. Take a keke to Gaa Akanbi Junction"], "₦400 to ₦600"],
+	["How I go reach Atlantis from Tanke?", ["destination", "landmark"], null],
+	["Mystery Lane near Oja Oba to Sango", ["starting point", "Ilorin Central Mosque"], null],
+];
+
+for (const [query, phrases, total] of cases) {
+	const { reply, usedSample, missing } = planRoute({ query }, rows, areas, places);
+	const steps = reply.match(/^\d+\. /gm)?.length ?? 0;
+	const detail = `${query}\n${reply}`;
+	for (const phrase of phrases) check(reply.includes(phrase), `Expected "${phrase}" for ${detail}`);
+	if (total) {
+		check(!missing && steps > 0 && steps <= 4 && /about \d+ min/.test(reply), detail);
+		check(reply.includes(`Total fare ${total}`) && reply.endsWith("Did I get this right?"), detail);
+		check(usedSample && /sample/i.test(reply) && reply.includes("2026-12-19"), detail);
+	} else {
+		check(missing && !usedSample && steps === 0 && !reply.includes("₦") && reply.split("?").length === 2, detail);
+	}
+	console.log("PASS", query);
+}
+
+const graph = transitGraph(rows, areas, places);
+const trip = (a: string, b: string) => bestTrip(graph, a, b, null);
+check(trip("Tanke", "Fate")?.legs[0]?.mode === "keke", "lower fare breaks a tie between direct rides");
+check(trip("Offa Garage", "Tanke")?.legs[0]?.mode === "okada", "direct ride before transfer");
+check(trip("Unity", "GRA")?.legs.at(-1)?.mode === "bus", "restriction on a later leg");
+for (const mode of ["okada", "keke"] as const) {
+	check(!bestTrip(graph, "GRA", "Unity", mode), `restricted reverse leg by ${mode}`);
+}
+check(!trip("Tanke", "Atlantis") && !trip("Tanke", "Tanke"), "no invented or circular journeys");
+check(trip("Kilanko Junction", "Adeta")?.legs.length === 4, "four steps including the walk");
+const detour = transitGraph(rows.filter((r) => !(r.attrs.from === "Challenge" && r.attrs.to === "Taiwo")), areas, places);
+check(bestTrip(detour, "Offa Garage", "Adeta", null)?.legs.length === 4, "four rides without the shortcut");
+check(!bestTrip(detour, "Kilanko Junction", "Adeta", null), "no truncated journey beyond four steps");
+// A cheaper two-ride option must still lose to a single ride. Published
+// observations supersede even newer samples of the same service.
+const published: FareRow = {
+	attrs: { from: "Tanke", to: "Fate", mode: "keke", basis: "shared seat" },
+	price_min: 900, price_max: 950, source: "Test fixture", observed_on: "2025-12-29", is_sample: false,
+};
+const withPublished = transitGraph([...rows, published], areas, places);
+const direct = bestTrip(withPublished, "Fate", "Tanke", "keke");
+check(direct?.legs.length === 1 && direct.min === 900 && !direct.legs[0]?.isSample, "published fare and fewest changes");
+const transfer = trip("Offa Garage", "Post Office");
+check(transfer?.legs[0]?.to === "Challenge" && transfer.min === 400 && transfer.max === 600, "cheapest transfer among equal ride counts");
+const unknown = planRoute({ query: cases[10]![0], from: "Tanke", to: "Fate" }, rows, areas, places);
+check(unknown.missing && !unknown.reply.includes("₦"), "model suggestions must not replace an unknown destination");
+const corrected = planRoute({ query: "Unilorin", from: "Tanke", to: "Unilorin" }, rows, areas, places);
+check(corrected.reply.startsWith("Tanke → University of Ilorin"), "follow-up from the original stop");
+const sourced = planRoute({ query: cases[6]![0] }, rows, areas, places);
+check(!sourced.reply.includes("sample fares") && sourced.reply.includes("sample times"), "published fare, sample duration");
+const answer = planRoute({ query: cases[0]![0] }, rows, areas, places).reply;
+check(routeFeedback(answer, "Yes!")?.vote === "yes" && routeFeedback(answer, "no")?.vote === "no", "yes/no votes");
+check(routeFeedback(answer, "na so")?.route === "Post Office → Tanke", "vote contains its route");
+check(!routeFeedback("Shall I post it?", "yes") && !routeFeedback(answer, "No, book a clinic"), "no unrelated votes");
+console.log(`${cases.length} phrases passed plus route and feedback checks (${graph.size} stops).`);

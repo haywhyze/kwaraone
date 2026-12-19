@@ -1,3 +1,4 @@
+import { recordRouteFeedback } from "@/lib/fares";
 import { fixLabelLines } from "@/lib/sample-label";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -116,7 +117,16 @@ export async function POST(request: Request) {
 			}
 
 			try {
-				for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+				// A vote belongs only to the immediately preceding route, never to a post or a booking.
+				const previous = history.at(-2);
+				const feedback = mini.ctx.role === "resident" && previous?.role === "assistant"
+					? await recordRouteFeedback(previous.content, reportCtx.lastUser)
+					: null;
+				if (feedback) {
+					send({ type: "text", text: feedback });
+					wroteText = true;
+				}
+				for (let round = 0; !feedback && round < MAX_TOOL_ROUNDS; round++) {
 					const { message, held } = await callModel(round === 0 || sayLines.size > 0);
 
 					if (message.stop_reason === "refusal") {
@@ -135,9 +145,11 @@ export async function POST(request: Request) {
 
 					// Append the whole assistant turn (thinking blocks included) unchanged.
 					messages.push({ role: "assistant", content: message.content });
+					let finalReply: string | undefined;
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
 							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, miniCtx) : await runTool(tool.name, tool.input, reportCtx);
+							if (toolUses.length === 1) finalReply = outcome.finalReply;
 							for (const line of sayLinesIn(outcome.content)) sayLines.add(line);
 							if (outcome.usedSample && !sentSample) {
 								sentSample = true;
@@ -146,6 +158,12 @@ export async function POST(request: Request) {
 							return { type: "tool_result", tool_use_id: tool.id, content: outcome.content, is_error: outcome.isError };
 						}),
 					);
+					// Preserve the planner's exact stops, totals, source lines and final question.
+					if (finalReply) {
+						send({ type: "text", text: finalReply });
+						wroteText = true;
+						break;
+					}
 					messages.push({ role: "user", content: results });
 				}
 				if (!wroteText) send({ type: "text", text: "Sorry, I couldn't finish that. Please try again." });

@@ -15,6 +15,7 @@
 		"miniapps:sql": "node --no-warnings scripts/miniapps-sql.ts > supabase/miniapps.sql",
 		"places:sql": "node --no-warnings scripts/places-sql.ts > supabase/seed/places.sql",
 		"places:test": "node --no-warnings scripts/places-test.ts",
+		"routes:test": "node --no-warnings scripts/routes-test.ts",
 		"fares:sql": "node --no-warnings scripts/fares-sql.ts > supabase/seed/fares.sql",
 		"prices:sql": "node --no-warnings scripts/prices-sql.ts > supabase/seed/prices.sql",
 		"harvest:sql": "node --no-warnings scripts/harvest-sql.ts > supabase/seed/harvest.sql",
