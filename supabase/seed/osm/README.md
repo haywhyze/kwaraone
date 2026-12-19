@@ -85,7 +85,7 @@ Halfway amounts round up. Keep at least one price step between estimates.
 At 2 km the keke base of ₦180 rounds to ₦200, the cab base of ₦270
 rounds to ₦250 and the bike base of ₦360 rounds to ₦350. The sample ranges
 are ₦200 to ₦250 for keke, ₦250 to ₦300 for cab and ₦350 to ₦400 for bike. Walking is free.
-Apply the same rounding to all-sample trip totals and flag any adjustment.
+Apply the same rounding to all-sample trip totals. Keep the calculation details internal.
 Trips with published fares retain the exact sum. These are sample assumptions
 in `src/lib/fare-model.ts`.
 

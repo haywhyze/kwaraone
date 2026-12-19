@@ -30,25 +30,26 @@ function check(ok: unknown, message: string) {
 }
 
 const cases: [string, string[], string | null][] = [
-	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction", "shared seat"], "₦400 to ₦450"],
-	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "15.1 km"], "₦1,100 to ₦1,200 (rounded)"],
+	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction (₦400 to ₦450, 3.2 km"], "₦400 to ₦450"],
+	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "15.1 km"], "₦1,100 to ₦1,200"],
 	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦250"],
-	["How much is keke from Post Office to Unity?", ["shared seat", "2026-12-19", "Coca-Cola Junction"], "₦150 to ₦200"],
+	["How much is keke from Post Office to Unity?", ["Take a keke to Unity Junction", "2026-12-19", "Coca-Cola Junction"], "₦150 to ₦200"],
 	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦400 to ₦450"],
 	["Bus from Tipa Garage to UNILORIN main campus", ["confirmed bus", "shared cab or keke"], null],
 	["Olunlade to Offa Garage", ["vehicle unspecified", "Daily Trust, 2025-12-29"], "₦200 to ₦250"],
 	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦300"], "₦650 to ₦750"],
 	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a cab"], "₦350 to ₦400"],
-	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction", "2. Take a keke to Offa Garage", "3. Take a keke to Gaa Akanbi Junction"], "₦600 to ₦700 (rounded)"],
+	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction", "2. Take a keke to Offa Garage", "3. Take a keke to Gaa Akanbi Junction"], "₦600 to ₦700"],
 	["How I go reach Atlantis from Tanke?", ["destination", "landmark"], null],
 	["Mystery Lane near Oja Oba to Sango", ["starting point", "Ilorin Central Mosque"], null],
-	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab", "shared seat"], "₦500 to ₦600"],
+	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Tipper Garage (₦500 to ₦600, 4.9 km"], "₦500 to ₦600"],
 	["How much to charter a cab from Offa Garage to Tipper Garage?", ["Charter a cab", "whole vehicle"], "₦2,000 to ₦2,200"],
 	["Offa Garage to Tipper Garage by chattered keke", ["Charter a keke", "whole vehicle"], "₦1,000 to ₦1,100"],
 	["Abeg, bike from Offa Garage to Tipper Garage na how much?", ["Take an okada", "whole vehicle"], "₦700 to ₦800"],
-	["Keke from Offa Garage to Tipper Garage", ["Take a keke", "shared seat"], "₦350 to ₦400"],
+	["Keke from Offa Garage to Tipper Garage", ["Take a keke to Tipper Garage (₦350 to ₦400, 4.9 km"], "₦350 to ₦400"],
 	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab"], "₦700 to ₦800"],
-	["Keke from Post Office to Taiwo", ["Take a keke", "shared seat", "694 m"], "₦100 to ₦150"],
+	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150, 694 m"], "₦100 to ₦150"],
+	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400, 5.4 km, about 19 min).", "2. Take a keke to Ipata (₦200 to ₦250, 2.0 km, about 9 min).", "Total fare ₦600 to ₦700 · 7.4 km · 28 min."], "₦600 to ₦700"],
 ];
 
 for (const [query, phrases, total] of cases) {
@@ -57,6 +58,7 @@ for (const [query, phrases, total] of cases) {
 	const detail = `${query}\n${reply}`;
 	for (const phrase of phrases) check(reply.includes(phrase), `Expected "${phrase}" for ${detail}`);
 	if (total) {
+		check(!/shared seat|\(rounded\)|each extra km|20% less/i.test(reply), detail);
 		check(!missing && steps > 0 && steps <= 4 && /about \d+ min/.test(reply), detail);
 		check(reply.includes(`Total fare ${total}`) && reply.endsWith("Did I get this right?"), detail);
 		check(usedSample && /sample/i.test(reply) && reply.includes("2026-12-19"), detail);
@@ -173,7 +175,7 @@ for (const [amount, expected] of [
 ] as const) {
 	check(roundFare(amount) === expected, "round to nearest for " + amount);
 }
-check(sampleTotalRange(850, 950) === "₦900 to ₦1,000 (rounded)", "flag rounded transfer totals");
+check(sampleTotalRange(850, 950) === "₦900 to ₦1,000", "round transfer totals without a label");
 check(sampleTotalRange(1200, 1400) === "₦1,200 to ₦1,400", "exact transfer totals");
 for (const [km, keke, cab, bike] of [
 	[1, 100, 150, 200], [2, 200, 250, 350], [3, 250, 350, 500],
