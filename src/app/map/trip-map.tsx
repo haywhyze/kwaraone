@@ -87,7 +87,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 					))}
 					{stops.map((stop, i) => (
 						<CircleMarker key={i} center={stop.at} radius={13} pathOptions={{ color: "#fff", weight: 3, fillOpacity: 1, fillColor: stop.colour }}>
-							<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-sm !font-bold !text-white !shadow-none before:!hidden">
+							<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-sm !font-bold !text-on-dark !shadow-none before:!hidden">
 								{i + 1}
 							</Tooltip>
 							<Popup><div className="pr-5"><strong>{stop.name}</strong><br />{stop.action}</div></Popup>
@@ -110,7 +110,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 						{legs.map((leg, i) => (
 							<li key={i}>
 								<button type="button" onClick={() => setFocus(i === focus ? null : i)} aria-pressed={focus === i} className="flex w-full items-center gap-3 px-1 py-2 text-left aria-pressed:bg-accent-soft">
-									<span style={{ backgroundColor: colours[leg.mode] }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white">{i + 1}</span>
+									<span style={{ backgroundColor: colours[leg.mode] }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-on-dark">{i + 1}</span>
 									<span className="flex-1 text-sm">
 										<span className="block font-semibold">{stops[i]!.name}</span>
 										<span style={{ color: colours[leg.mode] }} className="font-medium">{modeLabel(leg)}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
