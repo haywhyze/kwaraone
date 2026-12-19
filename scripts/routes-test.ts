@@ -103,6 +103,7 @@ for (const [query, phrases, total] of cases) {
 		if (legs[0]?.inferred) {
 			const leg = legs[0];
 			check(legs.length === 1 && reply.startsWith(leg.from + " → " + leg.to), detail);
+			if (leg.mode !== "walk") check(reply.indexOf("Sample route inferred") > reply.indexOf("/map?trip="), detail);
 			check(leg.mode === "walk" || (leg.fare && reply.includes("Sample route inferred") &&
 				total === sampleTotalRange(leg.fare.min, leg.fare.max)), detail);
 		}
@@ -327,7 +328,8 @@ const inferredYo = replay("Láti J1818779405 sí J3460498828");
 check(replay("Abeg, how I go reach J3460498828 from J1818779405?").includes("Sample route inferred"), "Pidgin junction request");
 check(replay("Keke from J1818779405 to J3460498828 tonight").includes("9 pm to 6 am"), "timed junction request");
 check(!routeRequest(turns("Report a pothole from J1818779405 to J3460498828")), "leave incident reports to the agent");
-check(inferredYo.includes("Àpẹẹrẹ ọ̀nà") && inferredYo.includes("₦350 sí ₦400") &&
+check(inferredYo.indexOf("Àpẹẹrẹ ọ̀nà") > inferredYo.indexOf("/map?trip=") && inferredYo.includes("₦350 sí ₦400") &&
+	!speechText(inferredYo).includes("Àpẹẹrẹ ọ̀nà") && speechText(inferredYo).includes("₦350 sí ₦400") &&
 	routeFeedback(inferredYo, "Rárá")?.vote === "no" && !speechText(inferredYo).includes("trip="), inferredYo);
 check(yoruba.startsWith("Tanke → Ojagboro Market\n1. Ẹ wọ kẹ̀kẹ́ lọ sí Post Office") &&
 	yoruba.includes("2. Ẹ wọ kẹ̀kẹ́ mìíràn kọjá Ipata lọ sí Ojagboro Market") && !yoruba.includes("\n3. ") &&

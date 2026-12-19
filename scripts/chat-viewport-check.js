@@ -6,7 +6,7 @@ async (page) => {
 	const url = new URL(page.url());
 	if (!["localhost", "127.0.0.1"].includes(url.hostname)) throw Error("Open the local app first.");
 	const original = page.viewportSize();
-	const reply = "Take a keke to Ipata. ".repeat(120);
+	let reply = "Take a keke to Ipata. ".repeat(120);
 	const mock = (route) => {
 		const path = new URL(route.request().url()).pathname;
 		if (path === "/api/chat") {
@@ -59,6 +59,30 @@ async (page) => {
 		await check("landscape");
 		await page.setViewportSize({ width: 360, height: 800 });
 		await check("portrait");
+		reply = [
+			"Tanke → Ipata", "1. Take a keke to Post Office.", "2. Take another keke to Ipata.",
+			"Total fare ₦600 to ₦700 · about 28 min.", "/map?trip=8a2c37f2d18f-29s.8s",
+			"Source: sample fares and times, written 2026-12-19.", "Roads © OpenStreetMap contributors, 2026-12-19.",
+			"Confirm fares locally.", "Daytime plan. Keke and okada are restricted from 9 pm to 6 am in Kwara.",
+			"Did I get this right?",
+		].join("\n");
+		await page.locator("#message").fill("Tanke to Ipata");
+		await page.locator("#message").press("Enter");
+		const summary = page.locator("main ol[aria-live] summary");
+		await summary.waitFor();
+		const notes = page.getByText(/Roads © OpenStreetMap/);
+		if (await notes.isVisible() || !await page.getByText("Did I get this right?").isVisible() ||
+			!await summary.evaluate(el => {
+				const range = document.createRange();
+				range.selectNodeContents(el);
+				return range.getClientRects().length === 1;
+			})) {
+			throw Error("Trip notes should occupy one line with feedback outside");
+		}
+		await summary.click();
+		await notes.waitFor();
+		await summary.click();
+		await notes.waitFor({ state: "hidden" });
 		return "Chat bounds and latest message passed";
 	} finally {
 		if (original) await page.setViewportSize(original);
