@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/voice-benchmark/
 
 # next.js
 /.next/
