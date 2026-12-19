@@ -23,7 +23,9 @@
 		"motorpark:sql": "node --no-warnings scripts/motorpark-sql.ts > supabase/seed/motorparks.sql",
 		"classifieds:sql": "node --no-warnings scripts/classifieds-sql.ts",
 		"reps:sql": "node --no-warnings scripts/reps-sql.ts > supabase/seed/reps.sql",
-		"farmtips:sql": "node --no-warnings scripts/farmtips-sql.ts > supabase/seed/farmtips.sql"
+		"farmtips:sql": "node --no-warnings scripts/farmtips-sql.ts > supabase/seed/farmtips.sql",
+		"areas:sql": "node --no-warnings scripts/areas-sql.ts > supabase/seed/areas.sql",
+		"demo:reset": "node --no-warnings --env-file=.env.local scripts/reset-demo.ts"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.22.0",

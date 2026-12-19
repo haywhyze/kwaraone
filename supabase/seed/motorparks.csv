@@ -11,3 +11,7 @@ Maraba Motor Park,Maraba,8.49449,4.56988,Mokwa,bus,From about 6:00; whenever a b
 Sawmill Garage,Sawmill,8.47046,4.5316,Lagos,bus,First bus about 6:30; then whenever a bus is full until about 13:00,12000,15000,per seat,2026-12-19,sample,true
 Sawmill Garage,Sawmill,8.47046,4.5316,Oyo,bus,From about 7:00; whenever a bus is full until about 17:00,5000,7000,per seat,2026-12-19,sample,true
 Sawmill Garage,Sawmill,8.47046,4.5316,Ibadan,bus,From about 7:00; whenever a bus is full until about 16:00,7000,9000,per seat,2026-12-19,sample,true
+Ilorin (park not named in the source),Ilorin,,,Lagos,not stated,Not published,10000,15000,per passenger,2025-12-29,Daily Trust,false
+Ilorin (park not named in the source),Ilorin,,,Abuja,not stated,Not published,26000,28000,fare as reported (unit not stated),2025-12-29,Daily Trust,false
+Ilorin (park not named in the source),Ilorin,,,Ibadan,not stated,Not published,8000,10000,fare as reported (unit not stated),2025-12-29,Daily Trust,false
+Ilorin (park not named in the source),Ilorin,,,Omu-Aran,not stated,Not published,4000,4000,about (unit not stated),2025-12-29,Daily Trust,false

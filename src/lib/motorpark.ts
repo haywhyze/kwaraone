@@ -35,6 +35,7 @@ const TOWNS: [RegExp, string][] = [
 	[/\b(jebba)\b/, "Jebba"],
 	[/\b(mokwa)\b/, "Mokwa"],
 	[/\b(oyo)\b/, "Oyo"],
+	[/\b(omu[ -]?aran)\b/, "Omu-Aran"],
 ];
 
 /** Parks as people say them. */
@@ -47,12 +48,18 @@ const PARKS: [RegExp, string][] = [
 const find = (list: [RegExp, string][], text: string) => list.find(([re]) => re.test(normalise(text)))?.[1] ?? null;
 const naira = (n: number | null) => (n == null ? "?" : `₦${Number(n).toLocaleString("en-NG")}`);
 
-/** The fixed label for every result: all rows so far are samples. */
+/** Park rows named in no source carry this as their park: a published fare from Ilorin, park not named. */
+export const UNNAMED_PARK = "Ilorin (park not named in the source)";
+
+/** One label for the whole result: sample rows, published fares, or both. */
 function sayLine(rows: ParkRow[]): string {
-	const latest = rows.map((r) => r.observed_on ?? "").sort().at(-1) || "undated";
-	return rows.every((r) => r.is_sample)
-		? `These are sample departure times and fares, not checked ones (source: sample, written ${latest}).`
-		: `Source: ${[...new Set(rows.map((r) => r.source ?? "unknown"))].join(", ")}, checked on ${latest}.`;
+	const latest = (rs: ParkRow[]) => rs.map((r) => r.observed_on ?? "").sort().at(-1) || "undated";
+	const samples = rows.filter((r) => r.is_sample);
+	const published = rows.filter((r) => !r.is_sample);
+	const sources = [...new Set(published.map((r) => r.source ?? "source unknown"))].join("; ");
+	if (!published.length) return `These are sample departure times and fares, not checked ones (source: sample, written ${latest(samples)}).`;
+	if (!samples.length) return `Published estimate, ${sources}, ${latest(published)}.`;
+	return `Parks marked sample have sample times and fares, not checked ones (written ${latest(samples)}); the fare with no park named is a published estimate (${sources}, ${latest(published)}).`;
 }
 
 function shape(r: ParkRow) {
@@ -64,6 +71,7 @@ function shape(r: ParkRow) {
 		departures: r.attrs.departures,
 		fare: `${naira(r.price_min)}–${naira(r.price_max)} ${r.unit ?? "per seat"}`,
 		is_sample: r.is_sample,
+		...(r.is_sample ? {} : { published: `${r.source ?? "source unknown"}, ${r.observed_on ?? "undated"}` }),
 	};
 }
 
@@ -88,7 +96,7 @@ export async function lookupMotorPark(input: ParkInput): Promise<ParkResult> {
 	if (error) throw error;
 	const rows = (data ?? []) as ParkRow[];
 	const towns = [...new Set(rows.map((r) => r.attrs.destination))].sort();
-	const parks = [...new Set(rows.map((r) => r.attrs.park))];
+	const parks = [...new Set(rows.map((r) => r.attrs.park))].filter((p) => p !== UNNAMED_PARK);
 
 	if (!destination && !park) {
 		return {
