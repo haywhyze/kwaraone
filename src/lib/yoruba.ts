@@ -54,7 +54,7 @@ export function yorubaFare(reply: string) {
 	const route = reply.split("\n")[0]?.split(" → ");
 	const total = reply.match(/^Total fare (₦[^·\n]+) ·/m)?.[1]?.trim();
 	if (route?.length === 2 && total) {
-		const amount = total.replace(" to ", " sí ").replace(" (rounded)", "");
+		const amount = total.replace(" to ", " sí ");
 		const summary = `Láti ${route[0]} lọ sí ${route[1]}, àpapọ̀ owó ọkọ jẹ́ nǹkan bí ${amount}.`;
 		return reply.replace(/Did I get this right\?$/, summary + "\n" + YORUBA_FEEDBACK);
 	}

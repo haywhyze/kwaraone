@@ -44,7 +44,5 @@ export function range(low: number, high: number) {
 }
 
 export function sampleTotalRange(low: number, high: number) {
-	const min = roundFare(low);
-	const max = roundFare(high);
-	return range(min, max) + (min !== low || max !== high ? " (rounded)" : "");
+	return range(roundFare(low), roundFare(high));
 }

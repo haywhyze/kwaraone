@@ -127,7 +127,8 @@ function step(leg: Leg, destination: string, mixed: boolean): string {
 		: leg.basis.includes("charter") ? `Charter a ${leg.mode}` : `Take a ${leg.mode}`;
 	const basis = leg.mode === "ride" ? "vehicle unspecified" : leg.basis;
 	const sample = mixed && leg.isSample ? "sample " : "";
-	return `${action} to ${destination} (${sample}${range(leg.min, leg.max)}, ${basis}, ${length}, about ${leg.minutes} min).`;
+	const details = [sample + range(leg.min, leg.max), basis === "shared seat" ? "" : basis, length, `about ${leg.minutes} min`];
+	return `${action} to ${destination} (${details.filter(Boolean).join(", ")}).`;
 }
 
 function sources(legs: Leg[]): string[] {
@@ -190,7 +191,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const steps = trip.legs.map((leg) => step(leg, display(leg.to), hasPublishedFare));
 	const notes = sources(trip.legs);
 	if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
-		notes.push("Each extra km costs 20% less than the one before. Confirm fares locally.");
+		notes.push("Confirm fares locally.");
 	}
 	if (trip.legs.some(l => l.mode === "keke" || l.mode === "okada" || l.mode === "ride")) {
 		notes.push((minutes === null ? "Daytime plan. " : "") + NIGHT);
