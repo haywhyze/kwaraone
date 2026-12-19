@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 export function Logo({ className = "h-8 w-8" }: { className?: string }) {
 	return (
 		<svg viewBox="0 0 64 64" className={`shrink-0 ${className}`} aria-hidden>
-			<path d="M16 0H48A16 16 0 0 1 64 16V48A16 16 0 0 1 48 64H5A5 5 0 0 1 0 59V16A16 16 0 0 1 16 0Z" className="fill-accent" />
+			<path d="M16 0H48A16 16 0 0 1 64 16V48A16 16 0 0 1 48 64H5A5 5 0 0 1 0 59V16A16 16 0 0 1 16 0Z" className="fill-brand" />
 			<g fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
 				<path d="M16 24l7-7v30" />
 				<path d="M47 17L35 32l12 15" />
