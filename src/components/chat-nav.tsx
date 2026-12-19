@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, SectionLabel } from "@/components/ui";
 import { ServiceList } from "@/components/welcome";
 import { MODEL_MESSAGES, codeLabel, noThreads, subscribeThreads, threadsSnapshot, type Thread } from "@/lib/chat-store";
@@ -84,6 +85,10 @@ export function ServicesSheet({ open, onClose, onPick }: { open: boolean; onClos
 	return (
 		<Sheet open={open} onClose={onClose} title="All services" note="Pick one and an example goes in the message box. Edit it, then send.">
 			<ServiceList disabled={false} onPick={onPick} />
+			<div className="mt-3 flex items-center justify-between gap-2 border-t border-line px-2 pt-2 text-sm text-ink-3">
+				Appearance
+				<ThemeToggle />
+			</div>
 		</Sheet>
 	);
 }
