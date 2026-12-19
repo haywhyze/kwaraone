@@ -19,9 +19,9 @@ export function distancePrice(firstKm: number, metres: number) {
 	return firstKm * ((1 - next) / (1 - retention) + (km - full) * next);
 }
 
-export function roundFareUp(amount: number) {
+export function roundFare(amount: number) {
 	const step = amount > 500 ? 100 : 50;
-	return Math.ceil(amount / step) * step;
+	return Math.round(amount / step) * step;
 }
 
 export function sampleFare(mode: PaidMode, metres: number, charter = false) {
@@ -31,10 +31,10 @@ export function sampleFare(mode: PaidMode, metres: number, charter = false) {
 	const multiplier = whole ? seats : 1;
 	// Price the whole ride before rounding. Keep at least one price step
 	// between the endpoints when the ₦50 allowance rounds into the same band.
-	const min = roundFareUp(estimate * multiplier);
+	const min = roundFare(estimate * multiplier);
 	return {
 		min,
-		max: roundFareUp(Math.max((estimate + 50) * multiplier, min + 50)),
+		max: roundFare(Math.max((estimate + 50) * multiplier, min + 50)),
 		basis: mode === "okada" ? "whole vehicle" : whole ? "charter, whole vehicle" : "shared seat",
 	};
 }
@@ -44,7 +44,7 @@ export function range(low: number, high: number) {
 }
 
 export function sampleTotalRange(low: number, high: number) {
-	const min = roundFareUp(low);
-	const max = roundFareUp(high);
-	return range(min, max) + (min !== low || max !== high ? " (rounded up)" : "");
+	const min = roundFare(low);
+	const max = roundFare(high);
+	return range(min, max) + (min !== low || max !== high ? " (rounded)" : "");
 }

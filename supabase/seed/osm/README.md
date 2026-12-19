@@ -80,9 +80,11 @@ before rounding. The unrounded base approaches ₦750 per shared seat and
 
 Allow ₦50 per seat or bike above the base for the upper estimate. For a
 charter, multiply both ends by three for keke or four for cab before rounding.
-Round each end up to a multiple of ₦50 through ₦500 and ₦100 above ₦500.
-Keep at least one price step between estimates. For instance, a 2 km shared
-seat costs ₦300 to ₦350 and a 2 km bike costs ₦400 to ₦450. Walking is free.
+Round each end to the nearest ₦50 through ₦500 and nearest ₦100 above ₦500.
+Halfway amounts round up. Keep at least one price step between estimates.
+At 2 km the shared seat base of ₦270 rounds to ₦250 and the bike base of
+₦360 rounds to ₦350. The sample ranges are ₦250 to ₦300 per seat and
+₦350 to ₦400 per bike. Walking is free.
 Apply the same rounding to all-sample trip totals and flag any adjustment.
 Trips with published fares retain the exact sum. These are sample assumptions
 in `src/lib/fare-model.ts`.
