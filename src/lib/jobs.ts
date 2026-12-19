@@ -346,38 +346,42 @@ export const JOBS: Job[] = [
 	// Civic and government
 	{
 		id: "pension",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "ask",
 		group: "civic",
 		title: "Pension help",
-		description: "Help with state pension claims and verification.",
+		description:
+			"Pension help from official pages: opening and tracking a Retirement Savings Account (RSA), claiming retirement benefits, benefits when a contributor dies, and where PenCom's Ilorin office is. The Kwara State pension board's own pages could not be read, and the guide says so. KwaraOne can't see whether a pension was paid. Call ask_guide with job pension and the person's own words as topic.",
 		examples: ["How do I claim my pension in Kwara?", "My papa pension never come, wetin we go do?", "Where is the pension board office?"],
 	},
 	{
 		id: "tax",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "ask",
 		group: "civic",
 		title: "Tax help for KWIRS forms",
-		description: "Help filling Kwara Internal Revenue Service forms and paying tax.",
+		description:
+			"Tax help from kwirs.com: filing annual returns, which KWIRS service is for what, Tax ID (TIN), confirming a tax clearance certificate, which taxes the state collects, and KWIRS offices. Call ask_guide with job tax and the person's own words as topic. Use this, not howto, for KWIRS forms, returns, tax clearance and tax offices.",
 		examples: ["How do I file my annual tax return with KWIRS?", "Wetin be tax clearance and how I go get am?", "Help me fill this KWIRS form"],
 	},
 	{
 		id: "landdocs",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "lookup",
 		group: "civic",
 		title: "Land document status",
-		description: "Check the status of a C of O or other land document.",
+		description:
+			"How to check a C of O or land title in Kwara. There is no status lookup: KwaraOne can't see any land file and never states or guesses a status. Call ask_guide with job landdocs and the person's own words as topic; the guide says what official pages do and don't show.",
 		examples: ["Check the status of my C of O", "My land papers don ready?", "How long does a land search take in Ilorin?"],
 	},
 	{
 		id: "voterreg",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "ask",
 		group: "civic",
 		title: "Voter registration",
-		description: "Where and how to register to vote or collect a PVC.",
+		description:
+			"Voter registration, PVC collection and election-day voting procedure, from INEC's official pages only. Procedure only: nothing about parties or candidates. Call ask_guide with job voterreg and the person's own words as topic. Use this, not howto, for registering to vote, PVC and how voting works.",
 		examples: ["Where can I register to vote in Ilorin?", "How I go collect my PVC?", "I lost my voter's card, what do I do?"],
 	},
 	// Health

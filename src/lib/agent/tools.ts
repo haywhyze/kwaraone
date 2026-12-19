@@ -13,7 +13,7 @@ import { landmarksNear, loadPlaces } from "@/lib/places";
 import { lookupReps } from "@/lib/reps";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
-import { askGuide as askHowtoGuide } from "@/lib/guides";
+import { askGuide as askHowtoGuide, isGuideJob } from "@/lib/guides";
 import { lookupTracker } from "@/lib/tracker";
 import { findClassified, isClassified, postClassified } from "@/lib/classifieds";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
@@ -308,7 +308,7 @@ async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutco
 	if (job.id === "letter") {
 		return result({ ok: true, message: "Letters are explained from a photo. Tell the person to tap the camera button beside the message box and send a clear photo of the whole letter." });
 	}
-	if (job.id === "howto" || job.id === "farmtips" || job.id === "blooddonors" || job.id === "power") {
+	if (isGuideJob(job.id)) {
 		const found = await askHowtoGuide(input.topic, job.id);
 		return result(found.data, found.usedSample);
 	}
