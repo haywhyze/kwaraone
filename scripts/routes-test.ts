@@ -7,11 +7,13 @@ import type { FareRow } from "../src/lib/transit.ts";
 import type { JunctionMap } from "../src/lib/junction-graph.ts";
 import { sampleTotalRange } from "../src/lib/fare-model.ts";
 import { junctionIds } from "../src/lib/roads.generated.ts";
+import { sharedParts, TRANSFER_HUBS } from "../src/lib/shared-rides.ts";
+import { sharedStops } from "../src/lib/shared-stops.generated.ts";
 import { junctionLabel } from "../src/lib/junction-names.ts";
 import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
-const { routeRequest, clarifiedTrip } = await import("../src/lib/route-request.ts");
+const { routeRequest, clarifiedTrip, modelTrip } = await import("../src/lib/route-request.ts");
 const { speechText } = await import("../src/lib/yoruba.ts");
 const { planRoute, routeFeedback } = await import("../src/lib/route-planner.ts");
 const { bestTrip, transitGraph } = await import("../src/lib/transit.ts");
@@ -38,9 +40,31 @@ function check(ok: unknown, message: string) {
 
 const network: NetworkData = JSON.parse(readFileSync(new URL("../public/ilorin-trips.json", import.meta.url), "utf8"));
 const junctionMap: JunctionMap = JSON.parse(readFileSync(new URL("../public/ilorin-routing.json", import.meta.url), "utf8"));
+check(TRANSFER_HUBS.size === 20 && ["Post Office", "Challenge", "Tanke", "Oja Oba", "Ipata"].every(name => TRANSFER_HUBS.has(name)), "major pickup list");
+const point = (metres: number, name = "J" + metres) => ({ metres, name, seconds: metres / 10, end: metres });
+for (const hub of TRANSFER_HUBS) {
+	check(sharedParts([point(1600, hub), point(3500)])?.[0]?.to === hub, "missed major stop " + hub);
+	check(!sharedParts([point(1600, "Near " + hub), point(3500)]), "nearby label counted as a stop " + hub);
+}
+check(!sharedParts([point(4999), point(5000)]) && !sharedParts([point(4200), point(7000)]), "no invented mid-road stop");
+check(!sharedParts([point(5100), point(5317)]) && !sharedParts([point(1950, "Ipata"), point(2000)]), "no final-block transfer");
+const split = sharedParts([point(1400, "Post Office"), point(5000), point(6400), point(11399), point(11500), point(13000)]);
+check(split?.map(p => p.metres).join() === "1400,5000,5100,1500" && split.map(p => p.minutes).join() === "6,12,12,6",
+	"change at a landmark or the first junction after 5 km, restart distance and include boarding time");
+for (const id of Object.keys(sharedStops)) {
+	const parent = network.paths[Number(id)]!;
+	const parts = mapLegs(network.version + "-" + id + "x", network);
+	if (!parts || parts.length < 2) throw Error("Missing shared stops on " + id);
+	check(parts.every((l, i) => l.fare?.basis === "shared seat" && (!i || (l.from === parts[i - 1]!.to &&
+		l.line[0] === parts[i - 1]!.line.at(-1)))) && parts.at(-1)!.to === parent.to, "bad boarding " + id);
+	check(parts.flatMap((l, i) => l.line.slice(i ? 1 : 0)).join() === parent.line.join() &&
+		parts.reduce((sum, l) => sum + l.metres, 0) === parent.metres, "changed road geometry " + id);
+	check(mapLegs(network.version + "-" + id + "s", network)?.length === 1, "legacy shared link " + id);
+}
+console.log("PASS 20 major stops, distance boundaries and", Object.keys(sharedStops).length, "compiled shared paths");
 const cases: [string, string[], string | null][] = [
 	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction (₦400 to ₦450)."], "₦400 to ₦450"],
-	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "about 52 min."], "₦1,100 to ₦1,200"],
+	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Gaa Akanbi Roundabout", "2. Take another keke to Tipper Garage", "3. Take another keke to Oke-Odo", "4. Take a cab to University of Ilorin", "about 58 min."], "₦1,300 to ₦1,500"],
 	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦250"],
 	["How much is keke from Post Office to Unity?", ["Take a keke to Unity Junction", "2026-12-19", "Coca-Cola Junction"], "₦150 to ₦200"],
 	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦400 to ₦450"],
@@ -48,15 +72,15 @@ const cases: [string, string[], string | null][] = [
 	["Olunlade to Offa Garage", ["vehicle unspecified", "Daily Trust, 2025-12-29"], "₦200 to ₦250"],
 	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦300"], "₦650 to ₦750"],
 	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a cab"], "₦350 to ₦400"],
-	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction (535 m).", "2. Take a keke to Offa Garage", "3. Take another keke to Gaa Akanbi Junction", "about 36 min."], "₦600 to ₦700"],
+	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction (535 m).", "2. Take a keke to Unity Junction", "3. Take another keke to Offa Garage", "4. Take another keke to Gaa Akanbi Junction", "about 40 min."], "₦600 to ₦800"],
 	["How I go reach Atlantis from Tanke?", ["destination", "landmark"], null],
 	["Mystery Lane near Oja Oba to Sango", ["starting point", "Ilorin Central Mosque"], null],
-	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Tipper Garage (₦500 to ₦600)."], "₦500 to ₦600"],
+	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab to Gaa Akanbi Roundabout (₦250 to ₦300).", "Take another cab to Tipper Garage (₦400 to ₦450)."], "₦700 to ₦800"],
 	["How much to charter a cab from Offa Garage to Tipper Garage?", ["Charter a cab", "whole vehicle"], "₦2,000 to ₦2,200"],
 	["Offa Garage to Tipper Garage by chattered keke", ["Charter a keke", "whole vehicle"], "₦1,000 to ₦1,100"],
 	["Abeg, bike from Offa Garage to Tipper Garage na how much?", ["Take an okada", "whole vehicle"], "₦700 to ₦800"],
-	["Keke from Offa Garage to Tipper Garage", ["Take a keke to Tipper Garage (₦350 to ₦400)."], "₦350 to ₦400"],
-	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab"], "₦700 to ₦800"],
+	["Keke from Offa Garage to Tipper Garage", ["Take a keke to Gaa Akanbi Roundabout (₦150 to ₦200).", "Take another keke to Tipper Garage (₦250 to ₦300)."], "₦400 to ₦500"],
+	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab to Oke-Odo", "Take another cab to University of Ilorin"], "₦1,000 to ₦1,100"],
 	["Keke from Post Office to Taiwo", ["Take a keke to Taiwo (₦100 to ₦150)."], "₦100 to ₦150"],
 	["Tanke to Ipata", ["1. Take a keke to Post Office (₦350 to ₦400).", "2. Take another keke to Ipata (₦200 to ₦250).", "Total fare ₦600 to ₦700 · about 28 min."], "₦600 to ₦700"],
 	["Tanke to Ojagboro", ["Tanke → Ojagboro Market", "2. Take another keke to Ojagboro Market via Ipata (₦200 to ₦250).", "If the ride ends at Ipata, walk 253 m.", "about 29 min."], "₦600 to ₦700"],
@@ -74,20 +98,25 @@ const cases: [string, string[], string | null][] = [
 	["Kwara State Library to Tanke", ["1. Walk to Post Office (259 m).", "Take a cab to Tanke Junction"], "₦400 to ₦450"],
 	["Tanke to Baboko Market", ["4. Walk to Baboko Market (654 m)."], "₦800 to ₦900"],
 	["Walk from Post Office to Tanke", ["Walk to Tanke Junction (3.2 km).", "about 43 min."], "₦0"],
-	["J1818779405 to J3460498828", ["Take a keke", "the junction near Ilorin Train Station", "about 18 min."], "₦350 to ₦400"],
+	["J1818779405 to J3460498828", ["Take a keke to the junction near Ilorin Train Station", "about 18 min."], "₦350 to ₦400"],
 	["Abeg, how I go reach J3460498828 from J1818779405?", ["Near Pakata Roundabout → Near Ilorin Train Station", "Confirm fares locally"], "₦350 to ₦400"],
 	["Charter a cab from J1818779405 to J3460498828", ["Charter a cab"], "₦2,100 to ₦2,300"],
-	["J1818779405 to J3460498828 tonight", ["Take a cab"], "₦500 to ₦600"],
+	["J1818779405 to J3460498828 tonight", ["Take a cab", "about 15 min."], "₦500 to ₦600"],
 	["Bike from J1818779405 to J937788438", ["Take an okada"], "₦1,000 to ₦1,100"],
-	["Cab from J937788438 to Tanke", ["Take a cab", "about 69 min."], "₦700 to ₦800"],
-	["J937788438 to Sobi Hill", ["Take a keke"], "₦500 to ₦600"],
+	["Cab from J937788438 to Tanke", ["Near Oko-Olowo Junction → Tanke", "then change for", "4. Take another cab to Tanke Junction", "about 90 min."], "₦3,300 to ₦3,900"],
+	["J937788438 to Sobi Hill", ["Take a keke", "4. Take another keke to Sobi Hill"], "₦1,400 to ₦1,600"],
 	["Walk from J3460498828 to Tanke", ["Walk to Tanke Junction (3.5 km)."], "₦0"],
 	["Walk from J1818779405 to J3460498828", ["Which other stop"], null],
-	["J2139319513 to J2477691202", ["Offa Garage → Fate"], "₦400 to ₦450"],
-	["CBN Junction to Stadium Road Junction", ["Take a keke"], "₦350 to ₦400"],
+	["J2139319513 to J2477691202", ["Offa Garage → Fate", "Take a cab to Gaa Akanbi Roundabout", "Take another cab to Fate"], "₦800 to ₦900"],
+	["CBN Junction to Stadium Road Junction", ["Take a keke to Stadium Road Junction"], "₦350 to ₦400"],
 	["Tanke to Fate tonight", ["Take a cab"], "₦250 to ₦300"],
 	["J3460498828 to Post Office by keke", ["Take a keke"], "₦100 to ₦150"],
 	["Okada from J3460498828 to Tanke", ["Which other stop"], null],
+	["Airport to Tanke", ["1. Take a cab to the junction near Geri Alimi", "2. Take another cab to General Roundabout",
+		"3. Take another cab to Unity Junction", "4. Take another cab to Tanke Junction", "about 47 min."], "₦1,600 to ₦1,900"],
+	["Tanke to Airport", ["Take a cab", "Take another cab to Geri Alimi", "about 40 min."], "₦1,400 to ₦1,600"],
+	["Charter a keke from Airport to Tanke", ["Charter a keke to Tanke Junction", "whole vehicle", "about 50 min."], "₦1,500 to ₦1,600"],
+	["Keke from Airport to Tanke", ["I don't have a keke route"], null],
 ];
 
 for (const [query, phrases, total] of cases) {
@@ -104,11 +133,15 @@ for (const [query, phrases, total] of cases) {
 		if (!legs) throw new Error(detail);
 		if (legs[0]?.inferred) {
 			const leg = legs[0];
-			check(legs.length === 1 && reply.startsWith(junctionLabel(leg.from) + " → " + junctionLabel(leg.to)), detail);
-			check(leg.mode === "walk" || (leg.fare && reply.includes("Confirm fares locally.") &&
-				total === sampleTotalRange(leg.fare.min, leg.fare.max)), detail);
+			check(reply.startsWith(junctionLabel(leg.from) + " → " + junctionLabel(legs.at(-1)!.to)), detail);
+			const sum = (key: "min" | "max") => legs.reduce((s, l) => s + (l.fare?.[key] ?? 0), 0);
+			check(leg.mode === "walk" || (legs.every(l => l.fare) && reply.includes("Confirm fares locally.") &&
+				total === sampleTotalRange(sum("min"), sum("max"))), detail);
+			check(legs.length === 1 || (token.endsWith(".x") && legs.slice(0, -1).every(l =>
+				(l.metres >= 5000 || TRANSFER_HUBS.has(l.to)) && l.fare?.basis === "shared seat" && reply.includes(junctionLabel(l.to, false, true)))), detail);
 		}
-		check(legs.every(l => l.metres > 0 && l.minutes > 0), detail);
+		check(legs.every((l, i) => l.metres > 0 && l.minutes > 0 && (!i ||
+			(legs[i - 1]!.to === l.from && legs[i - 1]!.line.at(-1) === l.line[0]))), detail);
 		const minutes = legs.reduce((sum, l) => sum + l.minutes, 0);
 		check(reply.includes(`Total fare ${total} · about ${minutes} min.`), detail);
 		check(reply.match(/\d+ min\b/g)?.length === 1, detail);
@@ -130,18 +163,25 @@ for (const [query, phrases, total] of cases) {
 }
 
 const graph = transitGraph(rows, areas, places);
+const inventory = transitGraph(rows, areas, places, [], false, "inventory");
 // Exercise the actual request parser, itinerary selection and map link in both
 // directions, including names with "and", vehicle-specific fares and one-ways.
 let existing = 0;
-for (const leg of [...graph.values()].flat()) {
+for (const leg of [...inventory.values()].flat()) {
 	if (leg.mode === "walk") continue;
-	const query = `${leg.from} to ${leg.to}`;
+	const query = `${leg.basis.includes("charter") ? "Charter a " + leg.mode + " from " : ""}${leg.from} to ${leg.to}`;
 	const mode = leg.mode === "ride" ? undefined : leg.mode;
 	const { reply } = planRoute({ query, mode }, rows, areas, places);
 	const token = reply.match(/^\/map\?trip=(\S+)$/m)?.[1];
 	const mapped = token && mapLegs(token, network);
-	check(mapped && mapped.length === 1 && mapped[0]!.from === leg.from && mapped[0]!.to === leg.to &&
-		mapped[0]!.mode === leg.mode && mapped[0]!.metres === leg.metres, query + "\n" + reply);
+	const original = mapLegs(network.version + "-" + leg.id, network)?.[0];
+	check(original && original.from === leg.from && original.to === leg.to && original.mode === leg.mode && original.metres === leg.metres,
+		"preserve the original corridor " + query);
+	const direct = graph.get(leg.from)?.find(l => l.mode === leg.mode && l.to === leg.to);
+	check(mapped && mapped[0]!.from === leg.from && mapped.at(-1)!.to === leg.to &&
+		mapped.every(l => l.mode === leg.mode) && mapped.length <= (direct?.parts?.length ?? 1) &&
+		(mapped.reduce((d, l) => d + l.metres, 0) === leg.metres ||
+			(!!direct?.parts && mapped.reduce((sum, l) => sum + l.fare!.min, 0) <= direct.min)), query + "\n" + reply);
 	existing++;
 }
 check(existing === 204, "preserve all 102 existing ride options in both directions");
@@ -156,14 +196,14 @@ for (const [code, name] of Object.entries(junctionIds)) {
 		check(reply.startsWith(junctionLabel(from) + " → " + junctionLabel(to)), reply);
 		const token = reply.match(/^\/map\?trip=(\S+)$/m)?.[1];
 		const legs = token && mapLegs(token, token.includes("-j") ? junctionMap : network);
-		check(usedSample && legs && legs.length === 1 && legs[0]!.mode === "cab" &&
-			legs[0]!.from === (junctionIds[from] ?? from) && legs[0]!.to === (junctionIds[to] ?? to), query + "\n" + reply);
+		check(usedSample && legs && legs.every(l => l.mode === "cab" && l.fare?.basis === "shared seat") &&
+			legs[0]!.from === (junctionIds[from] ?? from) && legs.at(-1)!.to === (junctionIds[to] ?? to), query + "\n" + reply);
 	}
 }
 console.log("PASS", existing, "existing ride directions and all", Object.keys(junctionIds).length, "codes to and from a named stop");
 for (const row of rows.filter(r => r.is_sample)) {
 	const { from, to, mode } = row.attrs;
-	const leg = graph.get(from)?.find(l => l.to === to && l.mode === mode);
+	const leg = inventory.get(from)?.find(l => l.to === to && l.mode === mode);
 	if (!leg?.isSample) continue; // Exclude blocked or superseded services.
 	check(leg.min === row.price_min && leg.max === row.price_max, `Seed fare for ${mode} from ${from} to ${to}`);
 }
@@ -186,6 +226,10 @@ const published: FareRow = {
 	price_min: 900, price_max: 950, source: "Test fixture", observed_on: "2025-12-29", is_sample: false,
 };
 const withPublished = transitGraph([...rows, published], areas, places);
+const publishedCrossing = { ...published, attrs: { ...published.attrs, from: "Offa Garage", to: "Tipper Garage" } };
+const singleFare = bestTrip(transitGraph([...rows, publishedCrossing], areas, places), "Offa Garage", "Tipper Garage", "keke");
+check(singleFare?.rides === 1 && singleFare.min === 900 && singleFare.max === 950 && !singleFare.legs[0]?.parts,
+	"preserve a published through fare across a transfer landmark");
 const direct = bestTrip(withPublished, "Fate", "Tanke", "keke");
 check(direct?.legs.length === 1 && direct.min === 900 && !direct.legs[0]?.isSample, "published fare and fewest changes");
 const priority = planRoute({ query: "Keke from J2477691202 to J5582380489" }, [...rows, published], areas, places);
@@ -240,6 +284,8 @@ for (const q of ["Okada from Offa Garage to Tanke at 21:00", "Keke from Tanke to
 check(route("keke from Post Office to Tanke now", "2026-12-19T20:00:00Z").missing, "9 pm Lagos");
 check(route("keke from Post Office to Tanke now", "2026-12-19T05:00:00Z").reply.includes("Total fare"), "6 am Lagos");
 check(!bestTrip(graph, "Offa Garage", "Post Office", "keke", 20 * 60 + 44), "restriction also applies to a later ride");
+check(route("Keke from Offa Garage to Tipper Garage at 8:42 pm").missing &&
+	route("Keke from Offa Garage to Tipper Garage at 8:40 pm").reply.includes("about 20 min."), "boarding time counts towards curfew");
 check(!route("okada from Amodu Bello Way to GRA").reply.includes("₦"), "alternative road spelling");
 const followup = clarifiedTrip("How I go reach Atlantis from Tanke?", unknown.reply, "Unilorin");
 check(followup && planRoute(followup, rows, areas, places).reply.startsWith("Tanke → University of Ilorin"), "preserve the known endpoint");
@@ -304,10 +350,10 @@ for (const mode of ["keke", "okada", "cab"] as const) {
 }
 check(sampleFare("okada", 3500).min > sampleFare("keke", 3500).min, "bike vs shared seat");
 check(!route("Shared keke from Tanke to Airport").reply.includes("₦"), "no charter-only link billed as shared");
-check(route("Offa Garage to Unilorin at 10 pm").reply.includes("Take a cab to Tipper Garage"), "after hours shared cab");
+check(route("Offa Garage to Unilorin at 10 pm").reply.includes("Take another cab to Tipper Garage"), "after hours shared cab");
 check(!route("Offa Garage to Unilorin at 10 pm").reply.includes("Take a keke"), "no late keke");
 check(route("Post Office to Tanke by taxi").reply.includes("₦400 to ₦450"), "taxi synonym");
-check(route("Keke from Tanke to Post Office").reply.includes("₦350 to ₦400"), "reverse distance pricing");
+check(route("Keke from Tanke to Post Office").reply.includes("Total fare ₦350 to ₦400"), "reverse distance pricing");
 const legacy = rows.map(r => r.attrs.mode === "cab" ? { ...r, attrs: { ...r.attrs, mode: "bus" as const } } : r);
 check(planRoute({ query: cases[1]![0] }, legacy, areas, places).reply === route(cases[1]![0]).reply, "legacy demo seed compatibility");
 const publishedBuses = transitGraph(legacy.map(r => ({ ...r, is_sample: false })), areas, places);
@@ -317,6 +363,50 @@ console.log("PASS shared fares, charter, floor, night, direction, legacy and pub
 function turns(...text: string[]) {
 	return text.map((content, i) => ({ role: i % 2 === 0 ? "user" as const : "assistant" as const, content }));
 }
+
+const airport = modelTrip({ from: "Airport", to: "Tanke" }, turns("From Airport, how can I get there to Tanke?"));
+if (!airport) throw Error("Missing airport trip");
+const airportReply = planRoute(airport, rows, areas, places).reply;
+check(airportReply.startsWith("Ilorin International Airport → Tanke\n1.") && !airportReply.includes("there to"), airportReply);
+check(airportReply === route("Airport to Tanke").reply && !/charter|whole vehicle/i.test(airportReply), airportReply);
+for (const query of ["Airport to Tanke, no charter", "I no wan charter from Airport to Tanke", "I don't want a private cab from Airport to Tanke"]) {
+	const parsed = modelTrip({ from: "Airport", to: "Tanke" }, turns(query));
+	check(parsed && planRoute(parsed, rows, areas, places).reply === airportReply, query);
+}
+const privateTrip = modelTrip({ from: "Airport", to: "Tanke", mode: "cab" }, turns("I want a private cab from Airport to Tanke"));
+check(privateTrip && planRoute(privateTrip, rows, areas, places).reply.includes("Charter a cab"), "explicit private ride");
+check(!mapLegs(network.version + "-" + network.paths.findIndex(p => p.from === "Post Office" && p.to === "Taiwo" && p.mode === "keke") + "x", network),
+	"reject transfer marker without any changes");
+const structured = modelTrip({ from: "Post Office", to: "Tanke" }, turns("I dey Post Office, abeg wetin I fit enter to go Tanke?"));
+check(!!structured && planRoute(structured, rows, areas, places).reply.startsWith("Post Office → Tanke"), "use structured stops before parsing prose");
+check(!modelTrip({ from: "Tanke", to: "Fate" }, turns("How I go reach Atlantis from Tanke?")), "reject an invented model endpoint");
+const pickup = { stop: "Post Office", metres: 277 };
+const daytime = new Date("2026-12-19T08:00:00Z");
+function located(content: string, to: string, metres = pickup.metres, yo = false) {
+	const input = modelTrip({ to, from: "Wrong model origin", language: yo ? "yo" : "en" },
+		[{ role: "user", content, pickup: { ...pickup, metres } }]);
+	if (!input) throw Error("Missing location trip for " + content);
+	return planRoute(input, rows, areas, places, daytime).reply;
+}
+const nearPost = located("Tanke", "Tanke");
+check(nearPost.startsWith("Current location → Tanke\n1. Walk about 277 m to Post Office.\n2. Take a cab") &&
+	nearPost.includes("Total fare ₦400 to ₦450 · about 17 min.") && routeFeedback(nearPost, "yes")?.vote === "yes", nearPost);
+check(!located("Tanke", "Tanke", 0).includes("Walk about"), "no zero-metre step");
+check(located("Abeg, how I go reach Unilorin?", "Unilorin").includes("University of Ilorin"), "Pidgin alias");
+check(located("Post Office", "Post Office").includes("Total fare ₦0 · about 4 min."), "only a walk");
+check(located("Post Office", "Post Office", 0).includes("already near"), "already at the stop");
+check(located("Tanke by keke at 8:38 pm", "Tanke").includes("9 pm to 6 am"), "include walk in curfew");
+check(located("Tanke by keke at 5:58 am", "Tanke").includes("Take a keke"), "boarding after curfew");
+check(speechText(located("Mo fẹ́ lọ sí Tanke", "Tanke", 277, true)).includes("mítà 277"), "spoken approach");
+const unplaced = located("Atlantis", "Atlantis");
+check(unplaced.includes("destination") && !unplaced.includes("₦"), unplaced);
+const correctedPickup = modelTrip({ to: "Tanke" }, [{ role: "user", content: "Atlantis", pickup },
+	{ role: "assistant", content: unplaced }, { role: "user", content: "Tanke" }]);
+check(!!correctedPickup && planRoute(correctedPickup, rows, areas, places, daytime).reply === nearPost, "clarify and preserve approach");
+const fresh = modelTrip({ from: "Ipata", to: "Tanke" }, [{ role: "user", content: "Tanke", pickup },
+	{ role: "assistant", content: nearPost }, { role: "user", content: "Ipata to Tanke" }]);
+check(!!fresh && !fresh.pickup, "no stale location on a new trip");
+console.log("PASS model endpoints, airport, location, walking time, curfew, clarification, speech and privacy");
 function replay(...text: string[]) {
 	const input = routeRequest(turns(...text));
 	if (!input) throw Error("Unrecognised route turn: " + text.at(-1));
@@ -393,7 +483,7 @@ const expanded = transitGraph(rows, areas, places, Object.keys(accessWalks));
 const extensions = network.paths.filter(p => p.via);
 for (const path of extensions) {
 	if (path.mode === "ride" || path.mode === "walk") throw new Error("A through ride needs a known vehicle");
-	const requested = transitGraph(rows, areas, places, [path.from, path.to]);
+	const requested = transitGraph(rows, areas, places, [path.from, path.to], false, "inventory");
 	const ride = bestTrip(requested, path.from, path.to, path.mode);
 	check(ride?.legs.length === 1 && ride.legs[0]?.via === path.via && ride.legs[0]?.isSample &&
 		ride.metres === path.metres && ride.minutes === path.minutes, `Extension from ${path.from} to ${path.to}`);
@@ -404,5 +494,5 @@ console.log("PASS", extensions.length, "sample extensions and", expanded.size, "
 
 if (process.argv.includes("--inventory")) {
 	const { writeInventory } = await import("./roads/inventory.ts");
-	writeInventory(graph, expanded, network);
+	writeInventory(inventory, transitGraph(rows, areas, places, Object.keys(accessWalks), false, "inventory"), network, graph);
 }

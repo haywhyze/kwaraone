@@ -3,6 +3,7 @@ import { bestTrip, MAX_STEPS, type Leg } from "../../src/lib/transit.ts";
 import { accessWalks, junctionIds, roadDate, roadIndex } from "../../src/lib/roads.generated.ts";
 import { junctionIndex } from "../../src/lib/junctions.generated.ts";
 import { junctionLabel } from "../../src/lib/junction-names.ts";
+import { TRANSFER_HUBS, CHANGE_AFTER_METRES } from "../../src/lib/shared-rides.ts";
 import { formatDistance, type NetworkData } from "../../src/lib/trip-map.ts";
 
 type Graph = Map<string, Leg[]>;
@@ -12,7 +13,7 @@ const distinct = (a: string[]) => [...new Set(a)].sort();
 const byMode = (legs: Leg[]) => [...Map.groupBy(legs, l => labels[l.mode])].sort(([a], [b]) => a.localeCompare(b));
 
 /** Run with the same offline fixture as the planner's route tests. */
-export function writeInventory(core: Graph, expanded: Graph, network: NetworkData) {
+export function writeInventory(core: Graph, expanded: Graph, network: NetworkData, shared: Graph) {
 	const names = [...core.keys()].sort();
 	const other = [...expanded.keys()].filter(s => !core.has(s)).sort();
 	const landmarks = other.filter(n => !coded(n));
@@ -22,7 +23,7 @@ export function writeInventory(core: Graph, expanded: Graph, network: NetworkDat
 	const pairs = distinct(rides.map(l => [l.from, l.to].sort().join("|")));
 	const services = distinct(rides.map(l => [l.from, l.to].sort().join("|") + "|" + l.mode));
 	const reachable = names.reduce((n, from, i) =>
-		n + names.slice(i + 1).filter(to => bestTrip(core, from, to, null)).length, 0);
+		n + names.slice(i + 1).filter(to => bestTrip(shared, from, to, null)).length, 0);
 	const extra = [...expanded.values()].flat().filter(l => l.via);
 	const destinations = distinct(extra.map(l => l.to));
 	const published = distinct(rides.filter(l => !l.isSample).map(l => [l.from, l.to].sort().join("|") + "|" + l.mode));
@@ -50,7 +51,11 @@ export function writeInventory(core: Graph, expanded: Graph, network: NetworkDat
 		"| --- | ---: | ---: |",
 		...coverage,
 		"",
-		"These counts measure road access. A shared vehicle may stop earlier or follow a different route. Inferred journeys are marked sample and ask the passenger to check with the driver. Passing a junction adds no transfer, boarding time or extra fare. Existing direct rides keep their corridor and fare rules.",
+		"These counts measure road access. Service and transfer points are estimates. Published fares stay intact. The default is a shared cab or keke. Ask explicitly for a charter or bike.",
+		"",
+		`Sample shared rides change at the next major stop on the path or the first mapped junction or pickup at or beyond ${CHANGE_AFTER_METRES / 1000} km, whichever comes first. Each boarding starts a new fare and adds three minutes. Pins within 100 m of a boarding or destination count as the same intersection. Distance alone never triggers a transfer in the last 250 m. A short conditional extension past the final stop keeps its walking fallback. Without a suitable intermediate stop the ride continues to the destination.`,
+		"",
+		`The ${TRANSFER_HUBS.size} sample transfer landmarks are ${[...TRANSFER_HUBS].map(name => name === "Tanke" ? "Tanke Junction" : name).join(", ")}.`,
 		"",
 		"On the map, open Junctions, pick a starting point and tap the destination. Choose **Plan trip in chat** to review the trip before sending. You can also type named stops such as “Pakata Roundabout to Ilorin Train Station”.",
 		"",

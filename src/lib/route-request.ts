@@ -4,11 +4,14 @@ import type { Hire } from "@/lib/fare-model";
 import type { Preference } from "@/lib/transit";
 import { YORUBA_FEEDBACK } from "@/lib/yoruba";
 import { junctionLabel } from "@/lib/junction-names";
+import type { Pickup } from "@/lib/pickup";
 
 export type FareInput = {
 	query: string; from?: string; to?: string; mode?: string; yoruba?: boolean;
 	nearby?: { side: 0 | 1; stop: string; replace: boolean };
 	confirmStop?: string;
+	pickup?: Pickup;
+	endpoints?: [string, string];
 };
 
 export function toMode(text: string | undefined): Preference | "bus" {
@@ -23,8 +26,9 @@ export function toMode(text: string | undefined): Preference | "bus" {
 
 export function hireType(text: string): Hire {
 	const words = normalise(text);
-	if (/\b(cha[rt]ter(?:ed|ing)?|private|whole (?:car|vehicle)|hire|a drop)\b/.test(words)) return "charter";
-	if (/\b(shared?|per seat|per person)\b/.test(words)) return "shared";
+	if (/\b(shared?|per seat|per person)\b/.test(words) ||
+		/\b(?:no|not|without|don t|do not|never|avoid)(?: (?:want|wan|need|to|a|the|any))* (?:cha[rt]ter\w*|private|hire|whole|drop)\b/.test(words)) return "shared";
+	if (/\b(cha[rt]ter(?:ed|ing)?|private (?:cab|taxi|ride|keke|car|vehicle)|whole (?:car|vehicle|keke|cab|taxi)|hire (?:a |the )?(?:cab|keke|taxi|car|vehicle)|a drop|ya (?:keke|takisi))\b/.test(words)) return "charter";
 	return null;
 }
 
@@ -53,7 +57,7 @@ export function splitRoute(text: string): [string, string] | null {
 	}
 	const journey = (after ?? t)
 		.replace(/^(?:between|i dey|i am at|i'm at)\s+/i, "")
-		.replace(/,?\s+(?:how (?:do|can) i (?:get|go) to|how i (?:fit )?go reach|i (?:wan|want to) go(?: to)?)\s+/i, " to ");
+		.replace(/,?\s+(?:how (?:do|can) i (?:get|go)(?: there)? to|how i (?:fit )?go reach|i (?:wan|want to) go(?: to)?)\s+/i, " to ");
 	// "and" can be part of a place name. Prefer an explicit travel separator.
 	const forward = journey.match(/^(.+?)(?:\s+(?:to|go(?: reach)?|reach|till|-)\s+|\s*(?:→|->)\s*)(.+)$/i)
 		?? journey.match(/^(.+?)\s+and\s+(.+)$/i);
@@ -93,7 +97,44 @@ export function departure(query: string, now: Date) {
 	return { text, minutes };
 }
 
-type Turn = { role: "assistant" | "user"; content: string };
+export type Turn = { role: "assistant" | "user"; content: string; pickup?: Pickup };
+
+// The model selects the fares tool and extracts the two names. Use the
+// resident's original words for prices, restrictions and departure time.
+// A model-proposed substitute must never turn an unknown place into a ride.
+export function modelTrip(fields: { from?: string; to?: string; mode?: string; language?: string }, history: Turn[]): FareInput | null {
+	const last = history.at(-1);
+	if (last?.role !== "user") return null;
+	const prior = !last.pickup && history.length >= 3 && routeRequest(history);
+	if (prior && (prior.nearby || prior.confirmStop)) return prior;
+	const from = last.pickup?.stop ?? fields.from;
+	const to = fields.to;
+	if (!from || !to) return null;
+	const words = ` ${normalise(last.content)} `;
+	const supplied = (label: string) => {
+		const name = stopName(label);
+		return [label, ...(name ? [name, ...(stopAliases[name] ?? [])] : [])]
+			.some(s => !!normalise(s) && words.includes(` ${normalise(s)} `));
+	};
+	if (!supplied(to) || (!last.pickup && !supplied(from))) return null;
+	return {
+		query: last.content, endpoints: [from, to], mode: fields.mode, pickup: last.pickup,
+		yoruba: fields.language === "yo" || isYorubaRoute(last.content),
+	};
+}
+
+// A location attachment explicitly selects directions. Rebuild a normal
+// two-ended query for the planner and any subsequent landmark clarification.
+function tripQuery(turn: Turn) {
+	if (!turn.pickup) return turn.content;
+	const words = normalise(turn.content);
+	const yo = /^(?:mo fe lo si|lo si|si) /.test(words);
+	const destination = yo
+		? words.replace(/^(?:mo fe lo si|lo si|si) /, "").replace(/ (?:nisin|nisinyi|bayii?)$/, "")
+		: turn.content.trim().replace(/^(?:please|abeg)\b[ ,]*/i, "")
+			.replace(/^(?:(?:how (?:do|can) i (?:get|go)(?: there)?|take me|directions|(?:i )?(?:wan|want to) go) to|to|how i (?:fit )?go reach|(?:i )?(?:wan|want to) go|go(?: reach)?)\s+/i, "");
+	return yo ? `Láti ${turn.pickup.stop} sí ${destination}` : `${turn.pickup.stop} to ${destination}`;
+}
 
 function placeAnswer(answer: string, hint?: string) {
 	const words = normalise(answer);
@@ -146,7 +187,8 @@ export function clarifiedTrip(query: string, prompt: string, answer: string): Fa
 export function routeRequest(history: Turn[]): FareInput | null {
 	const last = history.at(-1);
 	if (last?.role !== "user") return null;
-	const query = last.content;
+	const query = tripQuery(last);
+	if (last.pickup) return { query, pickup: last.pickup, yoruba: isYorubaRoute(query) };
 	if (isYorubaRoute(query)) return { query, yoruba: true };
 	const ends = splitRoute(departure(query, new Date()).text);
 	// A junction code is an exact pin reference. Handle common travel
@@ -161,8 +203,8 @@ export function routeRequest(history: Turn[]): FareInput | null {
 	const prompt = history.at(-2);
 	const original = history.at(-3);
 	if (prompt?.role !== "assistant" || original?.role !== "user") return null;
-	const direct = clarifiedTrip(original.content, prompt.content, query);
-	if (direct) return direct;
+	const direct = clarifiedTrip(tripQuery(original), prompt.content, query);
+	if (direct) return { ...direct, pickup: original.pickup };
 	const earlier = history.at(-5);
 	const firstPrompt = history.at(-4);
 	// Someone may still describe the landmark after we already showed
@@ -170,22 +212,24 @@ export function routeRequest(history: Turn[]): FareInput | null {
 	const stop = placeAnswer(query);
 	if (stop && prompt.content.includes("\n/map?trip=")) {
 		const header = prompt.content.split("\n")[0]!.split(" → ")[1];
-		const prior = splitRoute(original.content) ? original : earlier;
+		const prior = splitRoute(tripQuery(original)) ? original : earlier;
 		// Two pins can have the same public landmark. Only restore the
 		// original pin from this conversation, never reverse-guess a code.
-		const end = prior?.role === "user" && splitRoute(departure(prior.content, new Date()).text)?.[1];
+		const end = prior?.role === "user" && splitRoute(departure(tripQuery(prior), new Date()).text)?.[1];
 		const pin = end && stopName(end);
 		const destination = pin && junctionLabel(pin, prompt.content.endsWith(YORUBA_FEEDBACK)) === header ? pin : header;
 		if (destination && accessWalks[destination] === stop) {
 			if (prior?.role !== "user") return null;
 			if (prior === earlier && (firstPrompt?.role !== "assistant" ||
-				(!firstPrompt.content.includes("\n/map?trip=") && !clarifiedTrip(prior.content, firstPrompt.content, original.content)))) return null;
-			return { query: prior.content, yoruba: isYorubaRoute(prior.content) || prompt.content.endsWith(YORUBA_FEEDBACK), confirmStop: stop };
+				(!firstPrompt.content.includes("\n/map?trip=") && !clarifiedTrip(tripQuery(prior), firstPrompt.content, original.content)))) return null;
+			const query = tripQuery(prior);
+			return { query, pickup: prior.pickup, yoruba: isYorubaRoute(query) || prompt.content.endsWith(YORUBA_FEEDBACK), confirmStop: stop };
 		}
 	}
 	if (earlier?.role === "user" && firstPrompt?.role === "assistant" &&
-		clarifiedTrip(earlier.content, firstPrompt.content, original.content)) {
-		return clarifiedTrip(earlier.content, prompt.content, query);
+		clarifiedTrip(tripQuery(earlier), firstPrompt.content, original.content)) {
+		const result = clarifiedTrip(tripQuery(earlier), prompt.content, query);
+		if (result) return { ...result, pickup: earlier.pickup };
 	}
 	return null;
 }

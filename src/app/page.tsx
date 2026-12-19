@@ -10,6 +10,7 @@ import { EvidencePicker, LocalPreview, postUpdate, useEvidence } from "@/compone
 import { useSpeechPlayer, useVoiceNote } from "@/components/voice";
 import { MAX_VOICE_SECONDS } from "@/lib/yoruba";
 import { Answer } from "@/components/answer";
+import { PickupControl, usePickup } from "@/components/pickup";
 import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 import { InboxBell } from "@/components/inbox";
@@ -22,7 +23,7 @@ import { SUGGEST_NEW_AT, carryOver, codesIn, saveThread, visibleCount, type Thre
 // What the chat shows in place of a photo of a letter. The photo itself is never kept.
 const LETTER_PHOTO = "Photo of a letter";
 
-// UI-only data. sendChat serialises role and content, never a local File.
+// UI-only data. Files and local walk geometry stay in this tab.
 type Message = ChatMessage & { reportCode?: string; preview?: File; display?: string };
 
 export default function Home() {
@@ -38,6 +39,7 @@ export default function Home() {
 	const welcome = messages.length === 0;
 	const [attaching, setAttaching] = useState(false);
 	const media = useEvidence();
+	const pickup = usePickup();
 	const [yoruba, setYoruba] = useState(false);
 	const [review, setReview] = useState(false);
 	const player = useSpeechPlayer();
@@ -46,7 +48,7 @@ export default function Home() {
 		setYoruba(true);
 		setReview(true);
 	});
-	const blocked = busy || media.preparing || !!note.stage;
+	const blocked = busy || media.preparing || !!note.stage || !!pickup.loading;
 	// Past chats live on this device. The open chat is saved under its id after each reply.
 	const threads = useThreads();
 	const threadId = useRef("");
@@ -62,6 +64,7 @@ export default function Home() {
 		if (blocked) return;
 		player.stop();
 		threadId.current = "";
+		pickup.clear();
 		mapDraft.current = null;
 		setMessages(carry ? carryOver(codesIn(messages), location.origin) : []);
 		setInput("");
@@ -73,6 +76,7 @@ export default function Home() {
 		if (blocked) return;
 		player.stop();
 		threadId.current = thread.id;
+		pickup.clear();
 		setMessages(thread.messages);
 		setSheet(null);
 	}
@@ -80,6 +84,7 @@ export default function Home() {
 	/** A service picked from the list: its example goes in the message box of the chat that is open. */
 	function pickService(text: string) {
 		if (note.error) note.cancel();
+		pickup.clear();
 		setInput(text);
 		setSheet(null);
 		requestAnimationFrame(() => inputRef.current?.focus());
@@ -181,11 +186,13 @@ export default function Home() {
 		const display = draft && text.includes(draft.label) ? text.trim() : undefined;
 		const content = display && draft ? display.replace(draft.label, draft.query) : text.trim();
 		if (!content || blocked) return;
+		const walk = pickup.walk;
+		pickup.clear();
 		mapDraft.current = null;
 		if (!media.file) setAttaching(false);
 		setInput("");
 		setReview(false);
-		await run([...messages, { role: "user", content, display, yoruba, voiceNote: review }]);
+		await run([...messages, { role: "user", content, display, yoruba, voiceNote: review, pickup: walk }]);
 	}
 
 	/** Ask again after a failed reply: the same conversation, the failed reply dropped. */
@@ -262,7 +269,7 @@ export default function Home() {
 						updateLast((m) => ({ ...m, speech: ticket }));
 						if (history.at(-1)?.voiceNote) void player.play(ticket);
 					},
-					onText: (chunk) => updateLast((m) => ({ ...m, content: m.content + chunk })),
+					onText: (chunk, walk) => updateLast((m) => ({ ...m, content: m.content + chunk, pickup: walk ?? m.pickup })),
 					onSample: () => updateLast((m) => ({ ...m, sample: true })),
 					onError: (message) => updateLast((m) => ({ ...m, content: m.content || message, error: !m.content })),
 				},
@@ -312,7 +319,7 @@ export default function Home() {
 											{preview && <LocalPreview file={preview} />}
 											{m.sample && <SampleTag className="mb-1.5" />}
 											{m.content ? (
-												<Answer text={m.display ?? m.content} />
+												<Answer text={m.display ?? m.content} pickup={m.role === "assistant" ? m.pickup : undefined} />
 											) : (
 												!m.reportCode &&
 												busy && (
@@ -361,6 +368,7 @@ export default function Home() {
 					void send(input);
 				}}
 			>
+				{!attaching && !busy && <PickupControl pickup={pickup} disabled={blocked} />}
 				{attaching && (
 					<div className="mx-auto mb-2 max-w-2xl rounded-control bg-sunken px-3 pb-2">
 						<div className="flex items-center justify-between text-sm text-ink">
@@ -397,8 +405,8 @@ export default function Home() {
 						aria-label="Attach photo or video to a problem report"
 						title="Attach evidence or explain a letter"
 						aria-expanded={attaching}
-						disabled={blocked || !!media.file}
-						onClick={() => setAttaching(!attaching)}
+						disabled={blocked || !!media.file || !!pickup.walk}
+						onClick={() => { pickup.clear(); setAttaching(!attaching); }}
 						className="flex size-11 shrink-0 items-center justify-center rounded-control text-accent-strong hover:bg-sunken disabled:opacity-40"
 					>
 						<svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -441,7 +449,7 @@ export default function Home() {
 							if (note.error) note.cancel();
 							setInput(e.target.value);
 						}}
-						placeholder={attaching ? "Problem and area…" : yoruba ? "Kọ síbí…" : "Ask KwaraOne…"}
+						placeholder={pickup.walk || pickup.loading ? (yoruba ? "Ibo lẹ ń lọ?" : "Where to?") : attaching ? "Problem and area…" : yoruba ? "Kọ síbí…" : "Ask KwaraOne…"}
 						autoComplete="off"
 						enterKeyHint={review ? "enter" : "send"}
 						maxLength={2000}
@@ -543,7 +551,7 @@ export default function Home() {
 					<FollowedReports />
 					<RecentChats threads={threads} onOpen={openThread} onAll={() => setSheet("chats")} disabled={blocked} />
 					<Suggestions
-						disabled={blocked || review}
+						disabled={blocked || review || !!pickup.walk}
 						onPick={(text) => {
 							if (note.error) note.cancel();
 							setInput(text);

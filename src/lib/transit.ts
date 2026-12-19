@@ -1,11 +1,13 @@
-// A fare listing is one ride. Never join two successive kekes just because
-// they have the same mode. Through rides have their own directed path.
+// Keep published fares intact. Sample corridors can include several paid
+// boardings, even when successive rides use the same kind of vehicle.
 import { sampleFare, SAMPLE_DATE, type Hire } from "@/lib/fare-model";
 import { accessWalks, continuations, roadIndex } from "@/lib/roads.generated";
 import { sampleCorridors } from "@/lib/sample-corridors";
 import { normalise, type Area } from "@/lib/areas";
 import { junctionIndex } from "@/lib/junctions.generated";
-import { junctionPath } from "@/lib/junction-graph";
+import { junctionParts, junctionPath } from "@/lib/junction-graph";
+import { priceParts, type RidePart } from "@/lib/shared-rides";
+import { sharedStops } from "@/lib/shared-stops.generated";
 import type { Place } from "@/lib/places";
 
 export const MODES = ["keke", "okada", "cab"] as const;
@@ -30,6 +32,7 @@ export type FareRow = {
 };
 
 export type Leg = {
+	parts?: ReturnType<typeof priceParts>;
 	id: number | string; // compiled leg ID or the complete, versioned junction trip token
 	metres: number;
 	from: string;
@@ -61,13 +64,27 @@ type Graph = Map<string, Leg[]>;
 export type Preference = Mode | "walk" | null;
 export const belloWay = (text: string) => /\ba[hm]*[ao]du bello (way|road|rd)\b/.test(normalise(text));
 
-export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], endpoints: string[] = [], walking = false, hire: Hire = null): Graph {
+// A corridor stays one search edge. Charge each boarding separately before
+// ranking paths and checking whether the final ride clears the curfew.
+function applyTransfers(leg: Leg, stops: RidePart[] | undefined) {
+	if (!stops || !leg.isSample || leg.basis !== "shared seat" || (leg.mode !== "cab" && leg.mode !== "keke")) return;
+	leg.parts = priceParts(leg.from, leg.mode, stops);
+	leg.min = leg.max = leg.minutes = 0;
+	for (const part of leg.parts) {
+		leg.min += part.min;
+		leg.max += part.max;
+		leg.minutes += part.minutes;
+	}
+}
+
+export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], endpoints: string[] = [], walking = false, hire: Hire | "inventory" = null): Graph {
 	const graph: Graph = new Map();
 	function add(leg: Omit<Leg, "id" | "metres" | "minutes">) {
 		const shareable = leg.mode === "cab" || leg.mode === "keke";
-		const charterOnly = /charter|whole vehicle/i.test(leg.basis);
-		if (leg.mode !== "walk" && hire) {
-			if (!shareable || (hire === "shared" && charterOnly)) return;
+		const charterOnly = shareable && /charter|whole vehicle|private/i.test(leg.basis);
+		if (leg.mode !== "walk" && hire !== "inventory") {
+			if (charterOnly && hire !== "charter") return;
+			if (hire && !shareable) return;
 			// A source for one seat cannot support a whole-vehicle quote.
 			if (!leg.isSample && hire === "charter" && !charterOnly) return;
 		}
@@ -80,6 +97,7 @@ export function transitGraph(rows: FareRow[], areas: Area[], places: Place[], en
 			// One-ways and vehicle restrictions can change the length on the return trip.
 			if (leg.isSample && leg.mode !== "walk" && leg.mode !== "ride") {
 				Object.assign(edge, sampleFare(leg.mode, metres, charterOnly || hire === "charter"), { date: SAMPLE_DATE });
+				if (hire !== "inventory") applyTransfers(edge, sharedStops[id]);
 			}
 			const edges = graph.get(edge.from) ?? [];
 			const previous = edges.findIndex(e => e.to === edge.to && e.mode === edge.mode);
@@ -134,15 +152,13 @@ type Trip = { legs: Leg[]; rides: number; min: number; max: number; minutes: num
 const terminals = new Map(junctionIndex.names.map((name, i) => [name, i]));
 export const isTerminal = (name: string) => terminals.has(name);
 
-/** Infer a possible single ride from road access, never a scheduled service.
- * A trip has one boarding and is priced once over the whole directed path.
- * The compact links themselves are never used as passenger transfers. */
+/** Infer a sample journey on a legal directed road path. */
 export function roadTrip(from: string, to: string, mode: Preference, hire: Hire, departure: number | null, listings: FareRow[]): Trip | null {
 	const a = terminals.get(from), b = terminals.get(to);
 	if (a === undefined || b === undefined || a === b) return null;
 	let best: Trip | null = null;
 	for (const vehicle of mode ? [mode] : MODES) {
-		if (vehicle === "okada" && hire) continue;
+		if (vehicle === "okada" && (!mode || hire)) continue;
 		// Never reprice an unavailable, incomplete or charter-only listing.
 		if (listings.some(row => row.attrs.mode === vehicle || (vehicle === "cab" && row.attrs.mode === "bus" && row.is_sample))) continue;
 		const path = junctionPath(junctionIndex, a, b, vehicle);
@@ -157,8 +173,12 @@ export function roadTrip(from: string, to: string, mode: Preference, hire: Hire,
 			from, to, mode: vehicle, metres, minutes, min, max, basis,
 			isSample: true, source: "sample", date: SAMPLE_DATE,
 		};
+		if (basis === "shared seat") {
+			applyTransfers(leg, junctionParts(junctionIndex, path.route));
+			if (leg.parts) leg.id += ".x";
+		}
 		if (!available(leg, departure, 0)) continue;
-		const trip = { legs: [leg], rides: Number(vehicle !== "walk"), min, max, metres, minutes };
+		const trip = { legs: [leg], rides: leg.parts?.length ?? Number(vehicle !== "walk"), min: leg.min, max: leg.max, metres, minutes: leg.minutes };
 		if (!best || cheaper(trip, best)) best = trip;
 	}
 	return best;
@@ -178,11 +198,11 @@ function available(leg: Leg, departure: number | null, elapsed: number) {
 
 /** A walk costs a step but no change. For timed requests retain earlier
  * arrivals as well as cheaper ones, since a later transfer could be barred. */
-export function bestTrip(graph: Graph, from: string, to: string, mode: Preference, departure: number | null = null): Trip | null {
+export function bestTrip(graph: Graph, from: string, to: string, mode: Preference, departure: number | null = null, maxSteps = MAX_STEPS): Trip | null {
 	if (from === to) return null;
 	let frontier: Trip[] = [{ legs: [], rides: 0, min: 0, max: 0, minutes: 0, metres: 0 }];
 	let best: Trip | null = null;
-	for (let step = 1; step <= MAX_STEPS && frontier.length; step++) {
+	for (let step = 1; step <= maxSteps && frontier.length; step++) {
 		const next = new Map<string, Trip>();
 		for (const path of frontier) {
 			const previous = path.legs.at(-1);
@@ -190,6 +210,7 @@ export function bestTrip(graph: Graph, from: string, to: string, mode: Preferenc
 			for (const leg of graph.get(stop) ?? []) {
 				// A conditional drop-off is never a transfer point.
 				if (leg.via && leg.to !== to) continue;
+				if (!mode && leg.mode === "okada") continue;
 				if (mode && leg.mode !== "walk" && leg.mode !== mode) continue;
 				if (!available(leg, departure, path.minutes)) continue;
 				if (leg.to === from || path.legs.some(p => p.to === leg.to)) continue;
@@ -200,7 +221,7 @@ export function bestTrip(graph: Graph, from: string, to: string, mode: Preferenc
 					available(ride, departure, path.minutes - previous.minutes))) continue;
 				const trip = {
 					legs: [...path.legs, leg],
-					rides: path.rides + Number(leg.mode !== "walk"),
+					rides: path.rides + (leg.parts?.length ?? Number(leg.mode !== "walk")),
 					min: path.min + leg.min,
 					max: path.max + leg.max,
 					minutes: path.minutes + leg.minutes,

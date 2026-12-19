@@ -1,5 +1,7 @@
 "use client";
 
+import "leaflet/dist/leaflet.css";
+import { walkMinutes, type PickupWalk } from "@/lib/pickup";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
@@ -12,11 +14,12 @@ import { SampleTag } from "@/components/ui";
 const colours = { keke: "#08714e", cab: "#2156b0", okada: "#b64914", walk: "#343c4a", ride: "#79398c" };
 const names = { keke: "Keke", cab: "Cab", okada: "Okada", walk: "Walk", ride: "Ride (vehicle unspecified)" };
 
-export function TripMap({ token }: { token: string }) {
+export function TripMap({ token, pickup }: { token: string; pickup?: PickupWalk }) {
 	const [trip, setTrip] = useState<{ legs: MapLeg[]; date: string } | null>();
-	const valid = tripToken.test(token);
+	const walkOnly = token === "walk" && !!pickup;
+	const valid = tripToken.test(token) || walkOnly;
 	useEffect(() => {
-		if (!valid) return;
+		if (!valid || walkOnly) return;
 		const controller = new AbortController();
 		async function load() {
 			try {
@@ -32,15 +35,20 @@ export function TripMap({ token }: { token: string }) {
 		}
 		void load();
 		return () => controller.abort();
-	}, [token, valid]);
-	if (!valid || trip === null) return (
+	}, [token, valid, walkOnly]);
+	const walk: MapLeg | null = pickup?.metres ? {
+		from: "Current location", to: pickup.stop, mode: "walk", points: pickup.points, metres: pickup.metres,
+		minutes: walkMinutes(pickup.metres), kinds: [], line: [],
+	} : null;
+	if (walkOnly && walk) return <Itinerary legs={[walk]} date={pickup.date} local />;
+	if (!valid || trip === null || (trip && pickup && trip.legs[0]?.from !== pickup.stop)) return (
 		<div className="m-auto max-w-sm space-y-3 p-5 text-center" role="alert">
 			<p>This route map is unavailable. Check your connection or ask for a new trip in chat.</p>
 			<Link href="/map" className="font-semibold text-accent-strong underline">Show all map pins</Link>
 		</div>
 	);
 	if (!trip) return <div role="status" className="m-auto text-ink-2">Loading your route…</div>;
-	return <Itinerary {...trip} />;
+	return <Itinerary date={trip.date} legs={walk ? [walk, ...trip.legs] : trip.legs} local={!!pickup} />;
 }
 
 function Frame({ legs, focus }: { legs: MapLeg[]; focus: number | null }) {
@@ -52,12 +60,14 @@ function Frame({ legs, focus }: { legs: MapLeg[]; focus: number | null }) {
 	return null;
 }
 
-function modeLabel(leg: MapLeg) {
-	const mode = leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
+function modeLabel(leg: MapLeg, previous?: MapLeg) {
+	const mode = previous?.mode === leg.mode && leg.fare?.basis === "shared seat" ? "Change " + leg.mode + "s"
+		: leg.fare?.basis.includes("charter") ? "Chartered " + leg.mode : names[leg.mode];
 	return leg.via ? mode + " via " + leg.via : mode;
 }
 
-function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
+function Itinerary({ legs, date, local }: { legs: MapLeg[]; date: string; local?: boolean }) {
+	const Container = local ? "div" : "main";
 	const [focus, setFocus] = useState<number | null>(null);
 	const [reset, setReset] = useState(0);
 	const first = legs[0]!;
@@ -74,7 +84,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 		{ at: last.points.at(-1)!, name: junctionLabel(last.to), colour: "#232d28", action: "Arrive" },
 	];
 	return (
-		<main className="flex min-h-0 flex-1 flex-col">
+		<Container className="flex min-h-0 flex-1 flex-col">
 			<div className="relative min-h-0 flex-1">
 				<MapContainer center={first.points[0]} zoom={13} className="h-full w-full">
 					<TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} />
@@ -94,7 +104,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 						</CircleMarker>
 					))}
 				</MapContainer>
-				<Link href="/map" className="absolute top-3 right-3 z-[1000] rounded-control bg-surface px-3 py-3 text-sm font-semibold shadow-float">All pins</Link>
+				{!local && <Link href="/map" className="absolute top-3 right-3 z-[1000] rounded-control bg-surface px-3 py-3 text-sm font-semibold shadow-float">All pins</Link>}
 			</div>
 			<section aria-label="Trip directions" className="max-h-[48dvh] overflow-y-auto border-t border-line bg-surface px-4 pb-4">
 				<div className="mx-auto max-w-xl">
@@ -113,7 +123,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 									<span style={{ backgroundColor: colours[leg.mode] }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-on-dark">{i + 1}</span>
 									<span className="flex-1 text-sm">
 										<span className="block font-semibold">{stops[i]!.name}</span>
-										<span style={{ color: colours[leg.mode] }} className="font-medium">{modeLabel(leg)}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
+										<span style={{ color: colours[leg.mode] }} className="font-medium">{modeLabel(leg, legs[i - 1])}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
 										{leg.fare && <span className="block tabular-nums text-ink-2">{range(leg.fare.min, leg.fare.max)}</span>}
 									</span>
 									<span className="text-xs font-semibold text-accent-strong">{focus === i ? "Zoom out" : "Zoom in"}</span>
@@ -132,6 +142,6 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 					</p>
 				</div>
 			</section>
-		</main>
+		</Container>
 	);
 }

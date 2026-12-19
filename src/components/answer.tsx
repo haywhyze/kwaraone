@@ -3,6 +3,8 @@ import { readableJunctions } from "@/lib/junction-names";
 import { FEEDBACK_QUESTION, tripToken } from "@/lib/trip-map";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PickupMap } from "@/components/pickup-map";
+import type { PickupWalk } from "@/lib/pickup";
 
 /**
  * Shows a reply as designed content instead of one block of text. Nothing is added or removed:
@@ -29,7 +31,7 @@ const STEP = /^\s*(\d{1,2})[.)]\s+(.*)$/;
 const NOTE =
 	/\(source:|^Source:|^Orísun:|^Àwọn ọ̀nà ©|^Fún ọ̀sán\.|^Ní Kwara, a kò gba|^Roads ©|^Daytime plan|^Keke and okada are restricted|^Checked on |^Published estimates?,|^Posted by the |^Figures marked |^Listings marked |\b(?:written|taken on|counted on) \d{4}-\d{2}-\d{2}/i;
 
-function parse(text: string): Block[] {
+function parse(text: string, pickup?: PickupWalk): Block[] {
 	const blocks: Block[] = [];
 	let open: Block | null = null;
 	const push = (block: Block) => {
@@ -43,8 +45,9 @@ function parse(text: string): Block[] {
 			open = null;
 			continue;
 		}
-		if (line.startsWith("/map?trip=") && tripToken.test(line.slice("/map?trip=".length))) {
-			push({ kind: "route", href: line });
+		if (line === "/map?walk" || (line.startsWith("/map?trip=") && tripToken.test(line.slice("/map?trip=".length)))) {
+			// Reopened chats have no GPS path. A walk-only trip has no public link.
+			if (pickup || line !== "/map?walk") push({ kind: "route", href: line });
 			// Only a complete planner reply has this footer. Leave other
 			// answers, including restrictions that prevented a trip, visible.
 			if ((last === FEEDBACK_QUESTION || last === YORUBA_FEEDBACK) && NOTE.test(rows[i + 1] ?? "")) {
@@ -124,20 +127,23 @@ function inline(text: string): ReactNode[] {
 
 const lines = (rows: string[]) => rows.flatMap((row, i) => (i ? ["\n", ...inline(row)] : inline(row)));
 
-export function Answer({ text }: { text: string }) {
-	const blocks = parse(readableJunctions(text, text.endsWith(YORUBA_FEEDBACK)));
+export function Answer({ text, pickup }: { text: string; pickup?: PickupWalk }) {
+	const blocks = parse(readableJunctions(text, text.endsWith(YORUBA_FEEDBACK)), pickup);
 	return (
 		<div className="flex flex-col gap-3 break-words">
 			{blocks.map((block, i) => {
 				if (block.kind === "route") {
-					return (
-						<a key={i} href={block.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-control bg-accent-soft px-4 text-sm font-semibold text-accent-strong hover:underline">
+					const className = "inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-control bg-accent-soft px-4 text-sm font-semibold text-accent-strong hover:underline";
+					const label = (
+						<>
 							<svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
 								<path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
 							</svg>
-							{text.endsWith(YORUBA_FEEDBACK) ? "Wo ọ̀nà náà lórí máàpù" : <>View route on map<span className="sr-only"> (opens in a new tab)</span></>}
-						</a>
+							{text.endsWith(YORUBA_FEEDBACK) ? "Wo ọ̀nà náà lórí máàpù" : "View route on map"}
+						</>
 					);
+					if (pickup) return <PickupMap key={i} className={className} token={block.href === "/map?walk" ? "walk" : block.href.slice("/map?trip=".length)} walk={pickup}>{label}</PickupMap>;
+					return <a key={i} href={block.href} target="_blank" rel="noopener noreferrer" className={className}>{label}<span className="sr-only"> (opens in a new tab)</span></a>;
 				}
 				if (block.kind === "routeNotes") {
 					return (
