@@ -116,7 +116,7 @@ const PostInput = z.object({
 const AskGuideInput = z.object({ job: jobId, topic: shortText });
 const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
 
-export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean };
+export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean; finalReply?: string };
 
 function result(data: unknown, usedSample = false): ToolOutcome {
 	return { content: JSON.stringify(data), isError: false, usedSample };
@@ -182,6 +182,11 @@ async function withLandmarks(outcome: ToolOutcome, input: z.infer<typeof LookupI
 }
 
 async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): Promise<ToolOutcome> {
+	// The planner resolves both landmarks and writes the complete, priced itinerary.
+	if (input.job === "fares") {
+		const fare = await lookupFare({ ...input, query: ctx.lastUser || input.query });
+		return { ...result(fare, fare.usedSample), finalReply: fare.reply };
+	}
 	return withLandmarks(await lookupRows(input, ctx), input);
 }
 
@@ -196,10 +201,6 @@ async function lookupRows(input: z.infer<typeof LookupInput>, ctx: ReportContext
 	if (job.id === "prices") {
 		const price = await lookupPrice(input);
 		return result(price.data, price.usedSample);
-	}
-	if (job.id === "fares") {
-		const fare = await lookupFare(input);
-		return result(fare.data, fare.usedSample);
 	}
 	if (isClassified(job.id)) {
 		const found = await findClassified(job.id, input);

@@ -61,12 +61,12 @@ export const JOBS: Job[] = [
 		plannedShape: "lookup",
 		group: "around",
 		planned: "must",
-		title: "Keke and okada routes and fares",
-		description: "Usual keke and okada fares and routes between places in Ilorin.",
+		title: "Plan a trip in Ilorin",
+		description: "Step-by-step keke, okada and bus routes with changes, travel times and total fares.",
 		examples: [
 			"How much is keke from Tanke to Post Office?",
-			"Wetin be okada fare from Challenge go Unity?",
-			"Which keke go take me from Offa Garage to Taiwo?",
+			"Post Office to Tanke",
+			"How I go reach Unilorin from Offa Garage?",
 		],
 	},
 	{

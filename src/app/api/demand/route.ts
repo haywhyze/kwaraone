@@ -1,3 +1,4 @@
+import { FEEDBACK_JOB } from "@/lib/fares";
 import { getJob, isLive } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -7,7 +8,7 @@ const DAYS = 30;
 
 export async function GET() {
 	const since = new Date(Date.now() - DAYS * 86_400_000).toISOString();
-	const { data, error } = await createSupabaseAdminClient().from("demand").select("job").gte("created_at", since).limit(10000);
+	const { data, error } = await createSupabaseAdminClient().from("demand").select("job").neq("job", FEEDBACK_JOB).gte("created_at", since).limit(10000);
 	if (error) {
 		console.error("demand failed", error);
 		return Response.json({ error: "Couldn't load requests." }, { status: 500 });
