@@ -11,10 +11,11 @@ export const dynamic = "force-dynamic";
 
 // The reply streams as newline-delimited JSON events:
 //   {"type":"text","text":"..."}   a chunk of reply text
+//   {"type":"filed","code":"KW-…"}   a confirmed filing, for optional evidence uploads
 //   {"type":"sample"}              the reply uses sample rows
 //   {"type":"error","message":"..."}
 //   {"type":"done"}
-export type ChatEvent = { type: "text"; text: string } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
+export type ChatEvent = { type: "filed"; code: string } | { type: "text"; text: string } | { type: "sample" } | { type: "error"; message: string } | { type: "done" };
 
 const ChatRequest = z.object({
 	messages: z
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
 	const body = new ReadableStream<Uint8Array>({
 		async start(controller) {
 			const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+			const ctx = { ...reportCtx, onFiled: (code: string) => send({ type: "filed", code }) };
 			// The fixed label lines lookup tools hand back (sample, source, date). Once a tool has
 			// returned one, the rest of the reply is held back and cleaned before it is sent: any
 			// label line the agent wrote itself (exact, reworded, its own "checked <date>") is taken
@@ -148,7 +150,7 @@ export async function POST(request: Request) {
 					let finalReply: string | undefined;
 					const results = await Promise.all(
 						toolUses.map(async (tool): Promise<Anthropic.ToolResultBlockParam> => {
-							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, miniCtx) : await runTool(tool.name, tool.input, reportCtx);
+							const outcome = isMiniAppTool(tool.name) ? await runMiniAppTool(tool.name, tool.input, miniCtx) : await runTool(tool.name, tool.input, ctx);
 							if (toolUses.length === 1) finalReply = outcome.finalReply;
 							for (const line of sayLinesIn(outcome.content)) sayLines.add(line);
 							if (outcome.usedSample && !sentSample) {

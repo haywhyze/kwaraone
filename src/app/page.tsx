@@ -6,6 +6,7 @@ import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { shrinkPhoto } from "@/lib/photo";
 import { ManageLink } from "@/components/manage-link";
+import { EvidencePicker, postUpdate, useEvidence } from "@/components/report-update";
 import { Answer } from "@/components/answer";
 import { AppHeader, Card, HeaderLink, SampleTag, SectionLabel } from "@/components/ui";
 
@@ -27,6 +28,9 @@ export default function Home() {
 	const [busy, setBusy] = useState(false);
 	const [slow, setSlow] = useState(false);
 	const endRef = useRef<HTMLDivElement>(null);
+	const [attaching, setAttaching] = useState(false);
+	const media = useEvidence();
+	const blocked = busy || media.preparing;
 	const fileRef = useRef<HTMLInputElement>(null);
 	// The last photo sent, kept in memory only so "Try again" can resend it.
 	const lastPhoto = useRef<File | null>(null);
@@ -50,7 +54,7 @@ export default function Home() {
 
 	async function send(text: string) {
 		const content = text.trim();
-		if (!content || busy) return;
+		if (!content || blocked) return;
 		setInput("");
 		await run([...messages, { role: "user", content }]);
 	}
@@ -58,7 +62,7 @@ export default function Home() {
 	/** Ask again after a failed reply: the same conversation, the failed reply dropped. */
 	function retry() {
 		const last = messages.at(-1);
-		if (busy || !last?.error) return;
+		if (blocked || !last?.error) return;
 		if (messages.at(-2)?.content === LETTER_PHOTO && lastPhoto.current) {
 			void explainLetter(lastPhoto.current, messages.slice(0, -2));
 			return;
@@ -109,9 +113,20 @@ export default function Home() {
 		const controller = new AbortController();
 		const timeout = setTimeout(() => controller.abort(), 60_000);
 		try {
+			// Trust only a successful file_report event, never a code in model or user text.
+			let pending = media.file;
 			await sendChat(
 				history,
 				{
+					onFiled: async (code) => {
+						if (!pending) return;
+						const file = pending;
+						pending = null;
+						const error = await postUpdate(code, "attach", file);
+						updateLast((m) => ({ ...m, attachment: { code, error } }));
+						media.clear();
+						setAttaching(false);
+					},
 					onText: (chunk) => updateLast((m) => ({ ...m, content: m.content + chunk })),
 					onSample: () => updateLast((m) => ({ ...m, sample: true })),
 					onError: (message) => updateLast((m) => ({ ...m, content: m.content || message, error: !m.content })),
@@ -156,9 +171,9 @@ export default function Home() {
 				<ManageLink />
 			</AppHeader>
 
-			<main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-28">
+			<main className={`mx-auto w-full max-w-md flex-1 px-4 pt-6 ${attaching ? "pb-72" : "pb-28"}`}>
 				{messages.length === 0 ? (
-					<Welcome onPick={send} disabled={busy} />
+					<Welcome onPick={send} disabled={blocked} />
 				) : (
 					<p className="text-sm text-ink-3">Ask me anything about getting things done in Kwara</p>
 				)}
@@ -186,7 +201,12 @@ export default function Home() {
 										{slow && i === messages.length - 1 && <span className="ml-2 text-sm text-ink-3">Still checking…</span>}
 									</span>
 								)}
-								{m.error && i === messages.length - 1 && !busy && (
+								{m.attachment && (
+									<Link className="mt-2 block text-sm font-semibold text-accent-strong underline" href={`/r/${m.attachment.code}`}>
+										{m.attachment.error ? `Filed, but evidence didn’t upload. Add it on ${m.attachment.code}.` : `Evidence added to ${m.attachment.code}`}
+									</Link>
+								)}
+								{m.error && !m.attachment && i === messages.length - 1 && !busy && (
 									<button
 										type="button"
 										onClick={retry}
@@ -209,7 +229,23 @@ export default function Home() {
 					void send(input);
 				}}
 			>
-				<div className="mx-auto flex w-full max-w-md items-end gap-2">
+				{attaching && (
+					<div className="mx-auto mb-2 max-w-md rounded-control bg-sunken px-3">
+						<div className="flex items-center justify-between text-sm text-ink">
+							<strong>Evidence for your next report</strong>
+							<button type="button" className="min-h-11 underline" disabled={blocked} onClick={() => { media.clear(); setAttaching(false); }}>Cancel</button>
+						</div>
+						<EvidencePicker media={media} disabled={busy} />
+					</div>
+				)}
+				<div className="mx-auto flex w-full max-w-md items-end gap-1.5">
+					<button type="button" aria-label="Attach photo or video to a problem report" title="Attach evidence to a report"
+						aria-expanded={attaching} disabled={blocked} onClick={() => setAttaching(true)}
+						className="flex h-12 w-11 shrink-0 items-center justify-center rounded-control bg-sunken text-accent-strong disabled:opacity-40">
+						<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+							<path d="m20 11-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8L14 6" />
+						</svg>
+					</button>
 					{/* Attach a photo of a letter: no capture attribute, so the phone offers camera or gallery. */}
 					<input
 						ref={fileRef}
@@ -227,7 +263,7 @@ export default function Home() {
 					<button
 						type="button"
 						data-attach-photo
-						disabled={busy}
+						disabled={blocked || attaching}
 						onClick={() => fileRef.current?.click()}
 						aria-label="Send a photo of a letter to explain"
 						title="Send a photo of a letter to explain"
@@ -245,7 +281,7 @@ export default function Home() {
 						id="message"
 						value={input}
 						onChange={(e) => setInput(e.target.value)}
-						placeholder="Type in English or Pidgin…"
+						placeholder={attaching ? "Problem and area…" : "English or Pidgin…"}
 						autoComplete="off"
 						enterKeyHint="send"
 						maxLength={2000}
@@ -253,7 +289,7 @@ export default function Home() {
 					/>
 					<button
 						type="submit"
-						disabled={busy || !input.trim()}
+						disabled={blocked || !input.trim()}
 						aria-label="Send"
 						className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-accent text-white transition-opacity active:bg-accent-strong disabled:opacity-40"
 					>

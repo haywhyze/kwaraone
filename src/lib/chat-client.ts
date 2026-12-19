@@ -3,11 +3,12 @@
 
 import type { ChatEvent } from "@/app/api/chat/route";
 
-export type ChatMessage = { role: "user" | "assistant"; content: string; sample?: boolean; error?: boolean };
+export type ChatMessage = { role: "user" | "assistant"; content: string; sample?: boolean; attachment?: { code: string; error: string | null }; error?: boolean };
 
 type Handlers = {
 	onText: (chunk: string) => void;
 	onSample: () => void;
+	onFiled?: (code: string) => Promise<void>;
 	onError: (message: string) => void;
 };
 
@@ -44,6 +45,7 @@ export async function sendChat(
 			if (!line) continue;
 			const event = JSON.parse(line) as ChatEvent;
 			if (event.type === "text") handlers.onText(event.text);
+			else if (event.type === "filed") await handlers.onFiled?.(event.code);
 			else if (event.type === "sample") handlers.onSample();
 			else if (event.type === "error") handlers.onError(event.message);
 		}
