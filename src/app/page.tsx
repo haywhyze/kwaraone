@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Invitation, Suggestions } from "@/components/welcome";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
@@ -14,6 +13,7 @@ import { Answer } from "@/components/answer";
 import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
 import { InboxBell } from "@/components/inbox";
+import { ReportCard } from "@/components/report-card";
 import { TabBar } from "@/components/tab-bar";
 import { ChatBar, ChatsSheet, LongChatNotice, RecentChats, ServicesSheet, useThreads } from "@/components/chat-nav";
 import { SUGGEST_NEW_AT, carryOver, codesIn, saveThread, visibleCount, type Thread } from "@/lib/chat-store";
@@ -324,33 +324,9 @@ export default function Home() {
 											)}
 											{m.speech && player.control(m.speech, !!note.stage)}
 											{m.reportCode && (
-												<Link
-													href={`/r/${m.reportCode}`}
-													className="dusk mt-3 flex min-h-20 items-center gap-3 rounded-control px-4 py-3"
-												>
-													<span className="flex-1">
-														<span className="block text-sm text-cream/80">Report filed</span>
-														<strong className="block font-display text-2xl font-medium tracking-tight tabular-nums">{m.reportCode}</strong>
-														<span className="block text-sm font-semibold text-mint">Track report</span>
-														{m.attachment && (
-															<span className="mt-1 block text-sm">
-																{m.attachment.error ? "Evidence didn’t upload. Add it on the report page." : "Evidence added"}
-															</span>
-														)}
-													</span>
-													<svg
-														aria-hidden
-														viewBox="0 0 24 24"
-														className="size-5 shrink-0"
-														fill="none"
-														stroke="currentColor"
-														strokeWidth="2"
-														strokeLinecap="round"
-														strokeLinejoin="round"
-													>
-														<path d="m9 6 6 6-6 6" />
-													</svg>
-												</Link>
+												<ReportCard code={m.reportCode}>
+													{m.attachment && <span className="mt-1 block text-sm text-ink-2">{m.attachment.error ? "Evidence didn’t upload. Add it on the report page." : "Evidence added"}</span>}
+												</ReportCard>
 											)}
 											{m.error && !m.reportCode && i === messages.length - 1 && !busy && (
 												<button
