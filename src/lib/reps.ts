@@ -138,7 +138,7 @@ export async function lookupReps(input: RepsInput): Promise<RepsResult> {
 					? "Start by saying there's no State Assembly list yet (their request is logged; don't call log_demand); then give the federal members below as the ones KwaraOne has."
 					: "Name each member with office and constituency.",
 				draft ? DRAFT : "Offer to draft a short message they can copy.",
-				"Only use names from members. Don't write the source line yourself; it is added to the end of your reply.",
+				"Only use names from members. Never write a source, a date or 'confirm against' line yourself: the exact line is added to the end of your reply.",
 			].join(" "),
 			...(shown.length ? { say: sayLine(shown) } : {}),
 		},
