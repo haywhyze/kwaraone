@@ -2,7 +2,7 @@
 
 **Saturday 19 December 2026 · All times WAT · Submission closes at 13:20.**
 
-Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed at `a5c1fac`. [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
+Voice verified live at 06:51 WAT on app revision `6362b2e`. [Build log](../BUILD_LOG.md) · [Demo](https://app.kwaraone.workers.dev/) · [Judging criteria](https://join.kwara.ai/hackathon/)
 
 **Next work:** Rehearse the Yoruba report on a physical phone and repeat the reporting loop using fictional data. Protect time for the publication audit and submission even if voice needs more tuning.
 
@@ -10,10 +10,10 @@ Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed a
 
 | # | Work | Judging benefit | Status | Next action |
 |---|---|---|---|---|
-| 1 | Yoruba and voice interaction | Impact, innovation, accessibility | Implemented locally | Rehearse on a physical phone and verify live after enabling the voice secret. |
+| 1 | Yoruba and voice interaction | Impact, innovation, accessibility | Verified live | Rehearse the report and a mixed-language request on a physical phone. |
 | 2 | Improve the government reporting demonstration | Impact, innovation, presentation | Local tests passed | Verify the follower migration and app rollout together, then repeat the multi-device demo on live. |
 | 3 | Document the AI-assisted engineering journey | AI agents, first tiebreaker | Evidence recorded | Prepare a short explanation of one decision, one failed test and its verified correction. |
-| 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | Written locally | Reconcile claims with the final demo, push and check GitHub rendering. |
+| 4 | Create an exceptional GitHub README | AI agents, feasibility, presentation | Pushed to main | Reconcile claims with the final demo and check GitHub rendering. |
 | 5 | Audit repository and demo data before making it public | Eligibility | Audit pending | Review the full history, assets and public demo. Repository is private. |
 | 6 | Record a compelling two-minute demo | Presentation | Illustrated film ready | Decide on the final cut and verify real app footage, sample data and duration. |
 | 7 | Prepare five finalist slides and rehearse | Presentation | Pending | Build the deck around one report and time the presentation. |
@@ -25,7 +25,8 @@ Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed a
 
 - [x] Compare five transcription approaches and two listening rounds. Gemini 3.8 Flash with local context scored best on five clips. It still confused medicine with a gown and missed a time constraint.
 - [x] Connect [Gemini voice](../README.md#yoruba-voice) to resident chat with provisional voice B (Kore). Verify editable transcripts, playback, cancel and denied microphone access in Chrome at 360px. The Tanke pothole rehearsal used simulated office records. The mixed clinic recording preserved tomorrow morning.
-- [ ] Demonstrate a Yoruba report and mixed-language request on a physical phone. Verify live with a budgeted voice key and fictional demo data.
+- [x] Verify the live speech flow in 360px Chrome. Gemini transcribed the Tanke to Post Office recording. Editing and sending produced a labelled sample fare, Achird read the matching range and replay used the cached audio.
+- [ ] Demonstrate a Yoruba report and a mixed-language request on a physical phone using fictional demo data.
 - [x] Choose **G (Achird)** after the second listening round. F was Sulafat, H was Zephyr, I was Aoede and J was Algieba. The original B was Kore.
 
 ### 2 · Government reporting
@@ -43,7 +44,7 @@ Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed a
 ### 4 · GitHub README
 
 - [x] [README](../README.md) includes the judge walkthrough, setup, tools, sources and testing evidence. Local paths checked. Public sample report and tracker questions answered on live.
-- [ ] Verify the published revision, links, attribution and mobile layout from GitHub. Update the voice section only when the live feature works.
+- [ ] Verify the published revision, links, attribution and mobile layout from GitHub. The live voice workflow is documented.
 
 ### 5 · Eligibility and publication
 

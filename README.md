@@ -2,7 +2,7 @@
 
 A resident in Tanke sees a pothole. They know where it is, but which office handles it? And how will they know whether anyone acted?
 
-KwaraOne lets residents describe the problem in English or Nigerian Pidgin. It files the report, routes it to a demo officer, follows up if nobody acknowledges it and gives the resident a link to track the outcome.
+KwaraOne lets residents describe the problem in English, Nigerian Pidgin or Yorùbá. They can also [speak Yorùbá](#yoruba-voice) and hear the reply. It files the report, routes it to a demo officer, follows up if nobody acknowledges it and gives the resident a link to track the outcome.
 
 **[Open KwaraOne](https://app.kwaraone.workers.dev/) · [View the report tracker](https://app.kwaraone.workers.dev/tracker) · [Explore the map](https://app.kwaraone.workers.dev/map)**
 
@@ -58,7 +58,7 @@ Use Node.js 24, pnpm and a separate Supabase project for testing.
 
 ### Yoruba voice
 
-With voice enabled, tap **Speak Yorùbá** on HTTPS or localhost. Record up to 20 seconds, tap **Stop**, check names and details, then edit or discard the draft. Only **Send** passes the text to the existing chat tools. For a read-only example, try “Èló ni owó kẹ̀kẹ́ láti Tanke lọ sí Post Office?” A voice note requests automatic playback. Tap **Listen in Yorùbá** if the browser requires a tap. Select **Yorùbá** to type instead, or **Auto language** to switch back.
+On the [live demo](https://app.kwaraone.workers.dev/), tap **Speak Yorùbá** and allow microphone access. Record up to 20 seconds, tap **Stop**, check names and details, then edit or discard the draft. Only **Send** passes the text to the existing chat tools. For a read-only example, try “Èló ni owó kẹ̀kẹ́ láti Tanke lọ sí Post Office?” A voice note requests automatic playback. Tap **Listen in Yorùbá** if the browser requires a tap. Select **Yorùbá** to type instead, or **Auto language** to switch back.
 
 The [voice endpoint](src/app/api/voice/route.ts) sends audio to Gemini 3.8 Flash via OpenRouter. Gemini 3.8 Flash TTS reads a short version of the reply. The app keeps recordings out of storage. A submitted report still follows the usual public reporting workflow. The full text, sources and dates stay on screen.
 
