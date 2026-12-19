@@ -9,6 +9,9 @@ import { Evidence, ReportUpdate } from "@/components/report-update";
 import { STATUS, progressLabel, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
 
 type Page = {
+	followerCount: number | null;
+	following: boolean;
+	followButton: string | null;
 	canAttach: boolean;
 	canDispute: boolean;
 	report: {
@@ -46,6 +49,8 @@ export default function ReportPage() {
 	const [page, setPage] = useState<Page | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [showAll, setShowAll] = useState(false);
+	const [joining, setJoining] = useState(false);
+	const [followError, setFollowError] = useState("");
 
 	// Pings and polling can overlap: only the newest request may update the page.
 	const latest = useRef(0);
@@ -64,6 +69,18 @@ export default function ReportPage() {
 	}, [code]);
 
 	useLive(page ? `rep:${page.report.code}` : null, load);
+
+	async function follow() {
+		setJoining(true);
+		setFollowError("");
+		const res = await fetch(`/api/r/${encodeURIComponent(code)}/follow`, { method: "PUT" }).catch(() => null);
+		if (!res?.ok) {
+			const body = await res?.json().catch(() => null) as { error?: string } | null;
+			setFollowError(body?.error ?? "Couldn’t follow this report. Check your connection and try again.");
+		}
+		await load();
+		setJoining(false);
+	}
 
 	if (!page) return error ? <PageError message={error} /> : <PageLoading label="Loading…" />;
 
@@ -105,6 +122,29 @@ export default function ReportPage() {
 						<a href="#latest-update" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-strong underline underline-offset-2">
 							Latest update · {when(latestUpdate.created_at)}
 						</a>
+					)}
+					{page.followerCount != null && (
+						<div className="mt-1 mb-2 border-t border-line pt-3 text-sm text-ink-2">
+							<div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
+								<span>{page.followerCount} {page.followerCount === 1 ? "follower" : "followers"}</span>
+								{page.following ? (
+									<Link href="/#following" className="inline-flex min-h-11 items-center font-semibold text-accent-strong underline underline-offset-2">
+										Following · View updates
+									</Link>
+								) : page.followButton && (
+									<button type="button" disabled={joining} onClick={follow}
+										className="min-h-11 rounded-control bg-accent px-3 py-2 font-semibold text-white disabled:opacity-50">
+										{joining ? "Joining…" : page.followButton}
+									</button>
+								)}
+							</div>
+							{(page.following || r.status !== "fixed") && (
+								<p className="mt-1 leading-snug">
+									{page.following ? "Updates appear in chat on this browser." : "Get updates in chat. No name or contact details needed."}
+								</p>
+							)}
+							{followError && !page.following && <p role="alert" className="mt-1 text-danger">{followError}</p>}
+						</div>
 					)}
 					{(page.canAttach || page.canDispute) && (
 						<div className="mt-1">
