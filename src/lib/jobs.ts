@@ -123,12 +123,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "reps",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "civic",
 		planned: "stretch",
 		title: "Reach your representatives",
-		description: "Find your senator, House of Reps member and state assembly member, and draft a message to them.",
+		description:
+			"Find the senator and House of Representatives member for an Ilorin local government or area, and draft a polite message to copy (KwaraOne never sends it). No State Assembly list yet. Call lookup with job reps, their words as query and the area or local government if they gave one.",
 		examples: [
 			"Who is my senator for Kwara Central?",
 			"Help me write to my state assembly member about our road",

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
 import { lookupMotorPark } from "@/lib/motorpark";
+import { lookupReps } from "@/lib/reps";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
 import { askGuide as askHowtoGuide } from "@/lib/guides";
@@ -154,6 +155,10 @@ async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): P
 	if (job.id === "tracker") {
 		const found = await lookupTracker(input, ctx.origin);
 		return result(found.data, found.usedSample);
+	}
+	if (job.id === "reps") {
+		const members = await lookupReps({ ...input, said: ctx.lastUser });
+		return result(members.data, members.usedSample);
 	}
 	if (job.id === "motorpark") {
 		const departures = await lookupMotorPark(input);
