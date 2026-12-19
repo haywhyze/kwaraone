@@ -5,6 +5,7 @@ import { z } from "zod";
 import { findPlaceMention, matchArea } from "@/lib/areas";
 import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
+import { healthCheck } from "@/lib/healthcheck";
 import { findWorshipPlaces } from "@/lib/worship";
 import { findNearby, isNearbyJob } from "@/lib/nearby";
 import { findOffices } from "@/lib/offices";
@@ -93,6 +94,19 @@ export const TOOLS: Anthropic.Tool[] = [
 			required: ["job", "text"],
 		},
 	},
+	{
+		name: "health_check",
+		description:
+			"Health check: someone describes how they or another person feels, or asks where to go for a symptom. Sorts it into 'call 112 now' or 'see a clinic' and lists the nearest places. It never diagnoses. It writes the whole reply. Call it alone, straight away, even with no area.",
+		input_schema: {
+			type: "object",
+			properties: {
+				symptoms: { type: "string", description: "What they said about how the person feels, in their own words. Don't reword or shorten it." },
+				area: { type: "string", description: "Their area in Ilorin, if they gave one in this chat." },
+			},
+			required: ["symptoms"],
+		},
+	},
 	...REPORT_TOOLS,
 ];
 
@@ -116,6 +130,7 @@ const PostInput = z.object({
 	confirmed: z.boolean().optional(),
 });
 const AskGuideInput = z.object({ job: jobId, topic: shortText });
+const HealthCheckInput = z.object({ symptoms: shortText, area: z.string().trim().max(100).optional() });
 const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
 
 export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean; finalReply?: string };
@@ -225,6 +240,10 @@ async function lookupRows(input: z.infer<typeof LookupInput>, ctx: ReportContext
 	if (job.id === "motorpark") {
 		const departures = await lookupMotorPark(input);
 		return result(departures.data, departures.usedSample);
+	}
+	if (job.id === "healthcheck") {
+		const check = await healthCheck({ symptoms: input.query, area: input.area, said: ctx.userText ?? ctx.lastUser });
+		return { ...result(check.data), finalReply: check.reply };
 	}
 	if (job.id === "pharmacy") {
 		const places = await findHealthPlaces({ ...input, said: ctx.lastUser });
@@ -360,6 +379,12 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
 			case "ask_guide": {
 				const parsed = AskGuideInput.safeParse(rawInput);
 				return parsed.success ? await askGuide(parsed.data) : invalid(parsed.error);
+			}
+			case "health_check": {
+				const parsed = HealthCheckInput.safeParse(rawInput);
+				if (!parsed.success) return invalid(parsed.error);
+				const check = await healthCheck({ ...parsed.data, said: ctx.userText ?? ctx.lastUser });
+				return { ...result(check.data), finalReply: check.reply };
 			}
 			case "log_demand": {
 				const parsed = LogDemandInput.safeParse(rawInput);

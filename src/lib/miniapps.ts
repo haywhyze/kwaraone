@@ -212,6 +212,39 @@ export const MINIAPPS: MiniApp[] = [
 				"Clinic appointments (clinic): KwaraOne books visits; it never gives medical advice, never suggests a diagnosis, medicine or dose, and never asks about symptoms. If they describe anything urgent (bleeding, chest pain, can't breathe, fainting, labour, a child very ill), don't book: tell them to go to the nearest hospital now or call 112. To book: call find_clinic with their area, day and time of day, show up to three clinics marked (sample) with a few free times, then book_appointment with the clinic, the date find_clinic returned and an exact free time. Ask only for a first name if they want to give one; never a surname or any ID number. Always confirm in one line ending 'Shall I go ahead?' before booking, moving or cancelling, and call the tool with confirmed: true only after they say yes. To move an appointment: call my_requests to find it, call find_clinic with that clinic's name and the new day to get free times, ask which time if they didn't say one, confirm, then act_on_request with action reschedule and scheduled_at as YYYY-MM-DDTHH:MM:00+01:00. To cancel: act_on_request with action cancel after confirming. After booking give the code and /req/<code>. Write plain text: no asterisks or other markdown.",
 		},
 	},
+	// Event halls: a resident asks a sample hall for a date, with the number of guests and the kind
+	// of event; the hall owner accepts or declines, and marks the event held. No payment or deposit
+	// goes through KwaraOne: the price is a range on the offering, agreed with the owner.
+	{
+		id: "hall",
+		title: "Event hall booking",
+		providerNoun: "hall owner",
+		requestNoun: "hall booking",
+		states: ["requested", "accepted", "done", "declined", "cancelled"],
+		finalStates: ["done", "declined", "cancelled"],
+		quietStates: ["accepted"],
+		transitions: [
+			{ action: "accept", from: "requested", to: "accepted", by: "provider", label: "Booking accepted" },
+			{ action: "decline", from: "requested", to: "declined", by: "provider", label: "Declined" },
+			{ action: "cancel", from: "requested", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "cancel", from: "accepted", to: "cancelled", by: "resident", label: "Cancelled by resident", commits: true },
+			{ action: "reschedule", from: "accepted", to: "accepted", by: "provider", label: "Date moved by hall", needs: "scheduled_at" },
+			{ action: "mark_done", from: "accepted", to: "done", by: "provider", label: "Event held" },
+		],
+		residentTools: ["find_hall", "request_hall", "my_requests", "act_on_request"],
+		providerTools: PROVIDER_TOOLS,
+		console: { columns: ["requested", "accepted"], actions: ["accept", "decline", "reschedule", "mark_done"] },
+		offeringFields: [
+			{ key: "capacity", label: "Seats up to" },
+			{ key: "features", label: "What's included" },
+		],
+		prompt: {
+			resident:
+				"Event halls (hall): for 'Which hall fit 300 people?', 'How much to rent a hall in GRA?' or 'I wan book hall' call find_hall with guests and area if they gave them. Show up to four halls marked (sample): name, area, how many people it seats and the price range with its unit. The prices are ranges, never a quote; the hall owner gives the real price. To book you need the hall, the exact date (day and month), about how many guests and the kind of event: ask one short question for what is missing, and never guess a date from a weekday or 'next month'. Then confirm in one line ending 'Shall I go ahead?' and call request_hall with confirmed: true only after they say yes. A request is not a booking: the hall owner accepts or declines, and the answer shows at /req/<code>. KwaraOne takes no payment and no deposit; never ask for card or bank details. To cancel, find it with my_requests, confirm, then act_on_request with action cancel. Write plain text: no asterisks or other markdown.",
+			provider:
+				"Event halls (hall): for 'Any booking for my hall?' call my_queue and list each request oldest first: code, event, guests, date and status. Accept or decline with act; mark_done after the event is held. No payment goes through KwaraOne.",
+		},
+	},
 ];
 
 export function getMiniApp(id: string): MiniApp | undefined {
