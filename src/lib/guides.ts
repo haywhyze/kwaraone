@@ -1,5 +1,6 @@
 import "server-only";
 
+import { yorubaPowerLine } from "@/lib/yoruba-reports";
 import { sayLine } from "@/lib/sample-label";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -81,7 +82,7 @@ export async function powerReportLine(yoruba = false): Promise<string | null> {
 	}
 	const guide = bestGuide("report outage", (data ?? []) as Pick<Guide, "topic" | "keywords" | "where_to_go" | "source_url" | "checked_on">[]);
 	if (!guide?.where_to_go) return null;
-	if (yoruba) return `Fún ìṣòro iná mànàmáná, ẹ kàn sí IBEDC. ${guide.where_to_go}\nOrísun: ${guide.source_url} · A ṣàyẹ̀wò rẹ̀ ní ${guide.checked_on}.`;
+	if (yoruba) return yorubaPowerLine(guide);
 	return `For a power outage or electrical fault, IBEDC (the power company) is the one to tell: ${guide.where_to_go} Ask "who do I tell about no light?" for the steps.\n${sayLine("guide", { is_sample: false, source: guide.source_url, observed_on: guide.checked_on })}`;
 }
 

@@ -5,15 +5,15 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { reportActions } from "@/lib/report-updates";
-import { STATUS, type ReportStatus } from "@/lib/report-lifecycle";
-import { reportText } from "@/lib/report-lifecycle";
+import { STATUS, reportText, type ReportStatus } from "@/lib/report-lifecycle";
+import { REPORT_CATEGORIES, yorubaCategory, yorubaStatus } from "@/lib/yoruba-reports";
 import { powerReportLine } from "@/lib/guides";
 
 // Job 1a: the report loop's tools. The model extracts the category, the area as written and a
 // one-line summary; the file_report Postgres function does the rest (area, office, merge, log)
 // in one transaction, so routing and merging are rules, not model choices (system design §5).
 
-export const REPORT_CATEGORIES = ["road", "drainage", "waste", "power", "water", "security", "other"] as const;
+export { REPORT_CATEGORIES };
 
 export type ReportContext = {
 	residentSession: string;
@@ -127,7 +127,7 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 			console.error("file_report failed", error);
 			return fail("Filing failed. Say it didn't go through and to try again in a moment.");
 		}
-		const result = data as { ok: boolean; need_area?: boolean; code?: string };
+		const result = data as { ok: boolean; need_area?: boolean; code?: string; category?: string };
 		if (!result.ok && result.need_area) {
 			return ok({
 				ok: false,
@@ -141,7 +141,10 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 		return ok({
 			...result,
 			link: `${ctx.origin}/r/${result.code}`,
-			...(ctx.yoruba ? { language: "Use Yorùbá for reply_to_resident and the final answer. Keep the office name, tracking code and link unchanged." } : {}),
+			...(ctx.yoruba ? {
+				category: yorubaCategory(result.category ?? input.category),
+				language: "Use this Yorùbá category in reply_to_resident and the final answer. Keep the office name, tracking code and link unchanged.",
+			} : {}),
 			checked: "Office list from KwaraOne's data notes (directory leads, not verified routing).",
 			...(powerLine ? { say: powerLine, electricity_help: "The app appends the IBEDC line itself. Don't write IBEDC contacts and don't mention that a line is added." } : {}),
 		});
@@ -170,7 +173,7 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 				.maybeSingle(),
 			reportActions(report.id, code, ctx.residentSession, report.status === "fixed"),
 		]);
-		let status = STATUS[report.status as ReportStatus];
+		let status = (ctx.yoruba ? yorubaStatus : STATUS)[report.status as ReportStatus];
 		if (report.status === "in_progress") {
 			const { data: progress } = await supabase.from("report_events")
 				.select("stage_label").eq("report_id", report.id).eq("kind", "in_progress")
@@ -178,6 +181,7 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 			status = progress?.stage_label ?? status;
 		}
 		const { id: _omit, ...pub } = report;
+		if (ctx.yoruba) pub.category = yorubaCategory(report.category);
 		void _omit;
 		const latest = last && {
 			...last,

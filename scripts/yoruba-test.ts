@@ -81,3 +81,35 @@ test("typed Yoruba reports and market questions use localized source lines", () 
 	for (const part of ["àpẹẹrẹ", "NBS", "2026-12-18", "2026-12-19"]) assert.ok(source.includes(part));
 	assert.doesNotMatch(source, /Source:|written|checked/);
 });
+
+test("report labels cover every category and lifecycle stage", async () => {
+	const { REPORT_CATEGORIES, yorubaCategory, yorubaStatus } = await import("../src/lib/yoruba-reports.ts");
+	const { STATUS } = await import("../src/lib/report-lifecycle.ts");
+	assert.deepEqual(REPORT_CATEGORIES.map(yorubaCategory), ["ọ̀nà", "ọ̀nà omi", "ìdọ̀tí", "iná mànàmáná", "omi", "ààbò", "ọ̀ràn mìíràn"]);
+	assert.equal(yorubaCategory("unknown"), "ọ̀ràn mìíràn");
+	for (const code of Object.keys(STATUS) as (keyof typeof STATUS)[]) {
+		assert.ok(yorubaStatus[code]);
+		assert.notEqual(yorubaStatus[code], STATUS[code]);
+	}
+});
+
+test("Yorùbá outage advice retains only the guide's contacts and provenance", async () => {
+	const { yorubaPowerLine } = await import("../src/lib/yoruba-reports.ts");
+	const { fixLabelLines } = await import("../src/lib/sample-label.ts");
+	const { readFileSync } = await import("node:fs");
+	const seed = readFileSync(new URL("../supabase/seed/power.sql", import.meta.url), "utf8");
+	const where_to_go = seed.match(/'(IBEDC Customer Care on [^']+)'/)?.[1];
+	assert.ok(where_to_go);
+	const guide = { where_to_go, source_url: "https://www.ibedc.com/contact", checked_on: "2026-12-19" };
+	const line = yorubaPowerLine(guide);
+	const reply = fixLabelLines("A ti kọ ìròyìn náà sílẹ̀.\n\nKW-1234\n" + line, [line]);
+	for (const part of ["KW-1234", "ẹ pe IBEDC", "07001239999", "ibedc.com/make-complaints.", guide.source_url, guide.checked_on]) {
+		assert.equal(reply.split(part).length, 2, part);
+	}
+	assert.doesNotMatch(reply, /Customer Care|complaint form|complaints\.\./);
+	const changed = yorubaPowerLine({ ...guide, where_to_go: where_to_go.replace("07001239999", "01234567890") });
+	assert.match(changed, /01234567890/);
+	const fallback = yorubaPowerLine({ ...guide, where_to_go: "Contact the office", checked_on: null });
+	assert.ok(fallback.includes(guide.source_url));
+	assert.doesNotMatch(fallback, /null|07001239999|Contact the office/);
+});
