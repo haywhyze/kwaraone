@@ -1,6 +1,6 @@
 # Contributing to KwaraOne
 
-> **Times today (Yusuf, 19 Dec 2026, WAT):** new features merge until 10:50, each only after Yusuf's go-ahead. 10:50 to 11:30: fixes and live checks only. Code freeze at 11:30: nothing merges or deploys after that. The demo reset (dry run, then `--apply`) runs after the last feature deploy, around 10:50.
+> **Times today (Yusuf, 19 Dec 2026, WAT):** new features merge until 10:50, each only after Yusuf's go-ahead. After 10:50, only fixes and live checks are scheduled. The demo reset (dry run, then `--apply`) runs after the last feature deploy, around 10:50.
 
 ## Branches and worktrees (rule from Yusuf, 19 Dec 2026)
 
