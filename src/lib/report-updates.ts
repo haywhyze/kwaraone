@@ -7,12 +7,32 @@ type Actor = { office: string } | { session: string; code: string };
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
 /** Never return the session, raw filing, or other reporters' details to a client. */
-export async function filingFor(reportId: string, session: string) {
+async function filingFor(reportId: string, session: string) {
 	const { data, error } = await createSupabaseAdminClient().from("report_private")
 		.select("evidence_added").eq("report_id", reportId).eq("reporter_session", session)
 		.order("created_at", { ascending: false }).order("id").limit(1).maybeSingle();
 	if (error) throw error;
 	return data;
+}
+
+async function followState(code: string, session: string | null) {
+	const { data, error } = await createSupabaseAdminClient().rpc("report_follow_state", { p_code: code, p_session: session });
+	// During a code-first rollout the public timeline remains readable.
+	if (error?.code === "PGRST202") return null;
+	if (error) throw error;
+	return data as { follower_count: number; following: boolean; can_attach: boolean };
+}
+
+/** The assistant and the report page must offer exactly the same controls. */
+export async function reportActions(id: string, code: string, session: string | null, fixed: boolean) {
+	const [filing, follow] = await Promise.all([session ? filingFor(id, session) : null, followState(code, session)]);
+	return {
+		followerCount: follow?.follower_count ?? null,
+		following: follow?.following ?? false,
+		followButton: !follow || follow.following || fixed ? null : filing ? "Follow updates" : "Me too, follow this",
+		canAttach: !fixed && (filing ? !filing.evidence_added : !!follow?.can_attach),
+		canDispute: !!filing && fixed,
+	};
 }
 
 // Check the container as well as the declared MIME. Ignore the supplied file name.
@@ -74,6 +94,7 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 		const { data: report, error } = await db.from("reports").select("id, office, status, fixed_at, updated_at").eq("code", code).maybeSingle();
 		if (error) throw error;
 		if (!report) return fail("No report with that code.", 404);
+		let followerUpload = false;
 		if ("office" in actor) {
 			if (report.office !== actor.office) return fail("This is not your office’s report.", 403);
 			if (report.status === "fixed" || !expectedAt || expectedAt !== report.updated_at)
@@ -83,14 +104,20 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 			} else if (action !== "fixed" || stage !== null) return fail("Unknown action.");
 		} else {
 			const filing = await filingFor(report.id, actor.session);
-			if (!filing) return fail("Use the browser you reported from.", 403);
+			if (!filing) {
+				if (action !== "attach") return fail("Use the browser you reported from.", 403);
+				const state = await followState(code, actor.session);
+				if (!state?.following) return fail("Follow this report first.", 403);
+				if (!state.can_attach) return fail("You already added evidence.", 409);
+				followerUpload = true;
+			}
 			if (!media) return fail("Add a photo or video.");
 			if (action === "dispute") {
 				if (!note.trim()) return fail("Explain what is still wrong.");
 				if (report.status !== "fixed" || !fixedAt || fixedAt !== report.fixed_at)
 					return fail("This fix is no longer current.", 409);
 			} else if (action === "attach") {
-				if (report.status === "fixed" || filing.evidence_added) return fail("Cannot attach evidence to this filing.", 409);
+				if (report.status === "fixed" || filing?.evidence_added) return fail("Cannot attach evidence to this filing.", 409);
 			} else return fail("Unknown action.");
 		}
 
@@ -106,7 +133,9 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 		};
 		const result = "office" in actor
 			? await db.rpc("officer_act", { ...params, p_office: actor.office, p_stage: stage, p_expected_at: expectedAt })
-			: await db.rpc("resident_evidence", { ...params, p_session: actor.session, p_fixed_at: action === "dispute" ? fixedAt : null });
+			: followerUpload
+				? await db.rpc("follower_evidence", { p_code: code, p_session: actor.session, p_media_url: params.p_media_url })
+				: await db.rpc("resident_evidence", { ...params, p_session: actor.session, p_fixed_at: action === "dispute" ? fixedAt : null });
 		if (result.error) {
 			// Only remove a file on a definite rejection, never on an ambiguous network failure.
 			if (path && (result.status >= 400 && result.status < 500 || /^[A-Z0-9]{5}$/.test(result.error.code))) await bucket.remove([path]);

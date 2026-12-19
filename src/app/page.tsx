@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { shrinkPhoto } from "@/lib/photo";
+import { FollowedReports } from "@/components/followed-reports";
 import { ManageLink } from "@/components/manage-link";
 import { EvidencePicker, postUpdate, useEvidence } from "@/components/report-update";
 import { Answer } from "@/components/answer";
@@ -172,6 +173,7 @@ export default function Home() {
 			</AppHeader>
 
 			<main className={`mx-auto w-full max-w-md flex-1 px-4 pt-6 ${attaching ? "pb-72" : "pb-28"}`}>
+				<FollowedReports />
 				{messages.length === 0 ? (
 					<Welcome onPick={send} disabled={blocked} />
 				) : (
