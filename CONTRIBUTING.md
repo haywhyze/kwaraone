@@ -1,5 +1,7 @@
 # Contributing to KwaraOne
 
+> **Times today (Yusuf, 19 Dec 2026, WAT):** new features merge until 10:50, each only after Yusuf's go-ahead. 10:50 to 11:30: fixes and live checks only. Code freeze at 11:30: nothing merges or deploys after that. The demo reset (dry run, then `--apply`) runs after the last feature deploy, around 10:50.
+
 ## Branches and worktrees (rule from Yusuf, 19 Dec 2026)
 
 1. Every session, Claude or Codex, works on its own branch in its own git worktree. Never commit, merge or push to `main` from the shared checkout at `/Users/yusuf/Documents/dev/kwaraone`, and leave that checkout on `main` with no uncommitted work.
