@@ -61,7 +61,7 @@ function WeekSummary({ lga }: { lga: string }) {
 		<>
 			<p className="text-[15px] leading-relaxed text-neutral-800">{d.summary}</p>
 			<p className="mt-2 text-xs text-neutral-500">
-				Written by Claude from this week&apos;s {d.rows} {d.rows === 1 ? "report" : "reports"} only
+				AI summary of this week&apos;s {d.rows} {d.rows === 1 ? "report" : "reports"} only
 				{d.sample > 0 ? ` (${d.sample} sample)` : ""}. Refreshed hourly.
 			</p>
 		</>
