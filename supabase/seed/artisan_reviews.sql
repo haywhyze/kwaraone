@@ -36,8 +36,9 @@ begin
 		r := public.review_request(r.code, 'agent', v.stars, v.review);
 		v_at := v.at::timestamptz;
 		update public.requests set created_at = v_at, updated_at = v_at + interval '2 days' where id = r.id;
-		update public.request_events set created_at = v_at + (interval '1 hour' * (
-			select count(*) from public.request_events e2 where e2.request_id = r.id and e2.id < request_events.id))
+		-- Space the steps an hour apart in booking order (the events were all written in this one transaction).
+		update public.request_events set created_at = v_at + interval '1 hour' * coalesce(
+			array_position(array['quoted', 'accepted', 'in_progress', 'done', 'reviewed'], kind), 0)
 		where request_id = r.id;
 	end loop;
 end $$;
