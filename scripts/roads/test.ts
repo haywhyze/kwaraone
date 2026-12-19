@@ -34,10 +34,10 @@ const e = { to: { ...v, id: 2 }, road: { id: 1, name: "", major: true, blocked: 
 function segment(tags: Record<string, string>, reverse = false) {
 	return { ...e, reverse, road: { ...e.road, tags: { ...e.road.tags, ...tags } } };
 }
-assert(!speed(v, segment({ oneway: "yes" }, true), "bus"));
+assert(!speed(v, segment({ oneway: "yes" }, true), "cab"));
 assert(!speed(v, segment({ oneway: "-1" }), "keke"));
 assert(speed(v, segment({ oneway: "-1" }, true), "keke"));
-assert(!speed(v, segment({ junction: "roundabout" }, true), "bus"));
+assert(!speed(v, segment({ junction: "roundabout" }, true), "cab"));
 assert(speed(v, segment({ oneway: "yes" }, true), "walk"));
 assert(!speed(v, segment({ "oneway:foot": "yes" }, true), "walk"));
 assert(!speed(v, segment({ access: "private" }), "walk"));
@@ -47,7 +47,7 @@ assert(!speed(v, segment({ highway: "motorway" }), "walk"));
 assert(!speed(v, segment({ highway: "motorway" }), "okada"));
 assert(!speed(v, segment({ highway: "motorway" }), "keke"));
 assert(speed(v, segment({ highway: "footway" }), "walk"));
-assert(speed(v, segment({ highway: "residential" }), "bus") < speed(v, e, "bus"));
+assert(speed(v, segment({ highway: "residential" }), "cab") < speed(v, e, "cab"));
 assert(!speed(v, { ...e, road: { ...e.road, name: "Murtala Muhammad Road" } }, "okada"));
 for (const name of ["Ahmadu Bello Way", "Amadu Bello Way", "Amodu Bello way", "Ahmadu Bello Road"]) assert(restrictedRoad(name, 0));
 for (const mode of ["keke", "okada"] as const) {
@@ -55,7 +55,7 @@ for (const mode of ["keke", "okada"] as const) {
 	assert(!speed(v, { ...e, to: { ...e.to, restricted: true } }, mode));
 	assert(!speed(v, { ...e, road: { ...e.road, blocked: true } }, mode));
 }
-assert(speed({ ...v, restricted: true }, e, "bus"));
+assert(speed({ ...v, restricted: true }, e, "cab"));
 console.log("PASS one-way streets, vehicle access, walking, road classes and banned crossings");
 
 // Check the exported polylines independently of the speed predicate.
@@ -84,16 +84,34 @@ for (const [id, path] of data.paths.entries()) {
 			}
 		}
 	}
-	if (path.mode === "bus" && [path.from, path.to].includes("GRA")) assert(touchesBello);
+	if (path.mode === "cab" && [path.from, path.to].includes("GRA")) assert(touchesBello);
 }
 const key = (s: string) => roadIndex[s]![0];
 const keke = key("Post Office|Tanke|keke");
-const bus = key("Post Office|Tanke|bus");
-assert(data.paths[keke]!.metres > data.paths[bus]!.metres);
+const cab = key("Post Office|Tanke|cab");
+assert(data.paths[keke]!.metres > data.paths[cab]!.metres);
 assert.notEqual(data.paths[keke]!.metres, data.paths[key("Tanke|Post Office|keke")]!.metres);
-const good = roadVersion + "-" + keke + "." + key("Tanke|University of Ilorin|bus");
+const good = roadVersion + "-" + keke + "." + key("Tanke|University of Ilorin|cab");
 assert.equal(mapLegs(good, data)?.length, 2);
-for (const token of ["", "javascript:alert(1)", "000000000000-1", roadVersion + "-99999", good + ".0.0.0", good + "." + keke, roadVersion + "-" + keke + "." + bus]) {
+for (const token of ["", "javascript:alert(1)", "000000000000-1", roadVersion + "-99999", good + ".0.0.0", good + "." + keke, roadVersion + "-" + keke + "." + cab]) {
 	assert.equal(mapLegs(token, data), null);
 }
 console.log("PASS", data.paths.length, "mapped paths, valid transfers and rejection of bad or stale links");
+
+// Offa Garage stays on Pipeline through CBN Junction, then changes vehicles
+// at Tipper Garage. Test both the selected roads and the per-seat map prices.
+const pipeline = key("Offa Garage|Tipper Garage|keke");
+const campus = key("Tipper Garage|University of Ilorin|cab");
+const through = mapLegs(roadVersion + "-" + pipeline + "s." + campus + "s", data)!;
+assert.equal(through.length, 2);
+assert(through[0]!.points.some(([lat, lng]) => lat === 8.468237 && lng === 4.587463));
+assert(!through[0]!.kinds.includes("residential"));
+assert(through[0]!.metres + through[1]!.metres < 15100);
+assert.deepEqual(through.map(l => [l.fare?.min, l.fare?.max]), [[300, 400], [850, 1050]]);
+assert.equal(mapLegs(roadVersion + "-" + pipeline + "c", data)![0]!.fare?.min, 900);
+assert.equal(mapLegs(roadVersion + "-" + key("Offa Garage|Tipper Garage|okada") + "c", data), null);
+assert.equal(mapLegs(roadVersion + "-" + key("Olunlade|Offa Garage|ride") + "s", data), null);
+assert.equal(mapLegs(roadVersion + "-" + key("Ilorin Train Station|Challenge|walk") + "s", data), null);
+assert(!speed(v, segment({ taxi: "no" }), "cab"));
+assert(!speed(v, segment({ motorcar: "no" }), "cab"));
+console.log("PASS Pipeline transfer, cab access and sample map pricing");

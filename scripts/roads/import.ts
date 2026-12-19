@@ -13,7 +13,7 @@ const data = JSON.parse(raw) as { elements: Element[]; remark?: string; osm3s: {
 if (data.remark || !data.elements.length) throw Error(data.remark ?? "Empty Overpass response");
 // Never silently ignore a new turn restriction. This extract contains zero.
 if (data.elements.some((e) => e.type === "relation")) throw Error("Review new turn restrictions before refreshing");
-const keep = /^(access|barrier|highway|junction|surface|maxspeed|oneway|vehicle|motor_vehicle|motorcycle|motorcar|bus|psv|foot|oneway:foot|oneway:bus|oneway:motorcycle|motorroad|area|bridge|tunnel|layer|ref)$/;
+const keep = /^(access|barrier|highway|junction|surface|maxspeed|oneway|vehicle|motor_vehicle|motorcycle|motorcar|taxi|psv|foot|oneway:foot|oneway:taxi|oneway:motorcar|oneway:motorcycle|motorroad|area|bridge|tunnel|layer|ref)$/;
 const tags = (e: Element) => Object.fromEntries(Object.entries(e.tags ?? {}).filter(([k]) => keep.test(k)));
 const used = new Set<number>();
 const ways = data.elements.filter((e) => e.type === "way" && e.tags?.highway).map((e) => {

@@ -30,18 +30,24 @@ function check(ok: unknown, message: string) {
 }
 
 const cases: [string, string[], string | null][] = [
-	["Post Office to Tanke", ["Post Office → Tanke", "Take a keke to Tanke Junction"], "₦300 to ₦400"],
-	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take an okada to Tanke", "2. Take a bus to University of Ilorin"], "₦800 to ₦1,300"],
-	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦300"],
-	["How much is keke from Post Office to Unity?", ["shared seat", "2026-12-18", "Coca-Cola Junction"], "₦200 to ₦300"],
-	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦300 to ₦500"],
-	["Bus from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a bus"], "₦300 to ₦500"],
+	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction", "shared seat"], "₦300 to ₦350"],
+	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "15.1 km"], "₦1,150 to ₦1,450"],
+	["Abeg, GPO go Oja-Oba", ["Post Office → Oja Oba", "Get off near Ilorin Central Mosque"], "₦200 to ₦250"],
+	["How much is keke from Post Office to Unity?", ["shared seat", "2026-12-19", "Coca-Cola Junction"], "₦200 to ₦250"],
+	["Okada from Tanke to Fate na how much?", ["Take an okada", "whole vehicle"], "₦250 to ₦350"],
+	["Bus from Tipa Garage to UNILORIN main campus", ["confirmed bus", "shared cab or keke"], null],
 	["Olunlade to Offa Garage", ["vehicle unspecified", "Daily Trust, 2025-12-29"], "₦200 to ₦250"],
-	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦300"], "₦650 to ₦800"],
-	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a bus"], "₦200 to ₦300"],
-	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction", "2. Take a keke to Offa Garage", "3. Take a keke to Gaa Akanbi Junction"], "₦400 to ₦600"],
+	["How do I get to Sango from Olunlade?", ["Get a ride to Post Office", "Daily Trust", "sample ₦250"], "₦600 to ₦700"],
+	["Keke from G.R.A to Post Office?", ["No keke on Ahmadu Bello Way", "Take a cab"], "₦250 to ₦300"],
+	["Train Station to Gaa-Kanbi", ["Walk to Challenge Junction", "2. Take a keke to Offa Garage", "3. Take a keke to Gaa Akanbi Junction"], "₦550 to ₦700"],
 	["How I go reach Atlantis from Tanke?", ["destination", "landmark"], null],
 	["Mystery Lane near Oja Oba to Sango", ["starting point", "Ilorin Central Mosque"], null],
+	["Shared cab from Offa Garage to Tipper Garage", ["Take a cab", "shared seat"], "₦400 to ₦500"],
+	["How much to charter a cab from Offa Garage to Tipper Garage?", ["Charter a cab", "whole vehicle"], "₦1,600 to ₦2,000"],
+	["Offa Garage to Tipper Garage by chattered keke", ["Charter a keke", "whole vehicle"], "₦900 to ₦1,200"],
+	["Abeg, bike from Offa Garage to Tipper Garage na how much?", ["Take an okada", "whole vehicle"], "₦500 to ₦750"],
+	["Keke from Offa Garage to Tipper Garage", ["Take a keke", "shared seat"], "₦300 to ₦400"],
+	["Taxi from Tipa Garage to UNILORIN main campus", ["Tipper Garage → University of Ilorin", "Take a cab"], "₦850 to ₦1,050"],
 ];
 
 for (const [query, phrases, total] of cases) {
@@ -62,8 +68,8 @@ for (const [query, phrases, total] of cases) {
 const graph = transitGraph(rows, areas, places);
 const trip = (a: string, b: string) => bestTrip(graph, a, b, null);
 check(trip("Tanke", "Fate")?.legs[0]?.mode === "keke", "lower fare breaks a tie between direct rides");
-check(trip("Offa Garage", "Tanke")?.legs[0]?.mode === "okada", "direct ride before transfer");
-check(trip("Unity", "GRA")?.legs.at(-1)?.mode === "bus", "restriction on a later leg");
+check(trip("Offa Garage", "Tanke")?.legs[0]?.mode === "keke", "cheaper shared ride on the same corridor");
+check(trip("Unity", "GRA")?.legs.at(-1)?.mode === "cab", "restriction on a later leg");
 for (const mode of ["okada", "keke"] as const) {
 	check(!bestTrip(graph, "GRA", "Unity", mode), `restricted reverse leg by ${mode}`);
 }
@@ -82,7 +88,7 @@ const withPublished = transitGraph([...rows, published], areas, places);
 const direct = bestTrip(withPublished, "Fate", "Tanke", "keke");
 check(direct?.legs.length === 1 && direct.min === 900 && !direct.legs[0]?.isSample, "published fare and fewest changes");
 const transfer = trip("Offa Garage", "Post Office");
-check(transfer?.legs[0]?.to === "Challenge" && transfer.min === 400 && transfer.max === 600, "cheapest transfer among equal ride counts");
+check(transfer?.legs[0]?.to === "Challenge" && transfer.min === 500 && transfer.max === 600, "cheapest transfer among equal ride counts");
 const unknown = planRoute({ query: cases[10]![0], from: "Tanke", to: "Fate" }, rows, areas, places);
 check(unknown.missing && !unknown.reply.includes("₦"), "model suggestions must not replace an unknown destination");
 const corrected = planRoute({ query: "Unilorin", from: "Tanke", to: "Unilorin" }, rows, areas, places);
@@ -101,11 +107,11 @@ const mapped = (query: string, phrase: string) => {
 	check(result.reply.includes(phrase) && result.reply.includes("/map?trip=") && result.reply.includes("OpenStreetMap"), query + "\n" + result.reply);
 	return result.reply;
 };
-mapped("Bus from Post Office to Tanke", "3.2 km");
+mapped("Cab from Post Office to Tanke", "3.2 km");
 mapped("Walk from Post Office to Tanke", "Walk to Tanke Junction");
 mapped("Keke from Post Office to Tanke at 6am", "6.3 km");
-mapped("Post Office to Tanke tonight", "Take a bus");
-mapped("How I go reach Tanke from Post Office at 9 pm?", "Take a bus");
+mapped("Post Office to Tanke tonight", "Take a cab");
+mapped("How I go reach Tanke from Post Office at 9 pm?", "Take a cab");
 mapped("GRA to Post Office by okada", "No okada on Ahmadu Bello Way");
 mapped("Sango to Kwara Poly", "Kwara State Polytechnic");
 mapped("Oko Olowo to Adeta", "Oko-Olowo Junction");
@@ -138,3 +144,25 @@ for (const name of ["Oja-Oba Pakata", "Offa Garage Roundabout", "Tanke Junction"
 	mapped(name + " to Post Office", "→ Post Office");
 }
 console.log("PASS road distances, timed trips, all 11 study junctions, walking, map codes, and follow-ups");
+
+const { sampleFare } = await import("../src/lib/fare-model.ts");
+for (const mode of ["keke", "okada", "cab"] as const) {
+	let last = 0;
+	for (const distance of [1, 100, 500, 1000, 2500, 3500, 4901, 5100, 8000, 20000]) {
+		const fare = sampleFare(mode, distance);
+		check(fare.min >= 200 && fare.min >= last && fare.max > fare.min, "minimum and scaling " + mode);
+		check(fare.min % 50 === 0 && fare.max % 50 === 0, "₦50 rounding");
+		last = fare.min;
+	}
+}
+check(sampleFare("okada", 3500).min > sampleFare("keke", 3500).min, "bike vs shared seat");
+check(!route("Shared keke from Tanke to Airport").reply.includes("₦"), "no charter-only link billed as shared");
+check(route("Offa Garage to Unilorin at 10 pm").reply.includes("Take a cab to Tipper Garage"), "after hours shared cab");
+check(!route("Offa Garage to Unilorin at 10 pm").reply.includes("Take a keke"), "no late keke");
+check(route("Post Office to Tanke by taxi").reply.includes("₦300 to ₦350"), "taxi synonym");
+check(route("Keke from Tanke to Post Office").reply.includes("₦350 to ₦450"), "reverse distance pricing");
+const legacy = rows.map(r => r.attrs.mode === "cab" ? { ...r, attrs: { ...r.attrs, mode: "bus" as const } } : r);
+check(planRoute({ query: cases[1]![0] }, legacy, areas, places).reply === route(cases[1]![0]).reply, "legacy demo seed compatibility");
+const publishedBuses = transitGraph(legacy.map(r => ({ ...r, is_sample: false })), areas, places);
+check(!publishedBuses.get("Tanke")?.some(l => l.mode === "cab" && l.to === "University of Ilorin"), "no relabelled published bus");
+console.log("PASS shared fares, charter, floor, night, direction, legacy and published data checks");

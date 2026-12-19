@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import { formatDistance, mapLegs, tripToken, type MapLeg, type NetworkData } from "@/lib/trip-map";
+import { range } from "@/lib/fare-model";
 import { SampleTag } from "@/components/ui";
 
-const colours = { keke: "#08714e", bus: "#2156b0", okada: "#b64914", walk: "#343c4a", ride: "#79398c" };
-const names = { keke: "Keke", bus: "Bus", okada: "Okada", walk: "Walk", ride: "Ride (vehicle unspecified)" };
+const colours = { keke: "#08714e", cab: "#2156b0", okada: "#b64914", walk: "#343c4a", ride: "#79398c" };
+const names = { keke: "Keke", cab: "Cab", okada: "Okada", walk: "Walk", ride: "Ride (vehicle unspecified)" };
 
 export function TripMap({ token }: { token: string }) {
 	const [trip, setTrip] = useState<{ legs: MapLeg[]; date: string } | null>();
@@ -48,6 +49,11 @@ function Frame({ legs, focus }: { legs: MapLeg[]; focus: number | null }) {
 	return null;
 }
 
+function modeLabel(leg: MapLeg) {
+	if (!leg.fare || (leg.mode !== "cab" && leg.mode !== "keke")) return names[leg.mode];
+	return (leg.fare.basis.includes("charter") ? "Chartered " : "Shared ") + leg.mode;
+}
+
 function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 	const [focus, setFocus] = useState<number | null>(null);
 	const [reset, setReset] = useState(0);
@@ -55,10 +61,12 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 	const last = legs.at(-1)!;
 	const duration = legs.reduce((total, leg) => total + leg.minutes, 0);
 	const distance = legs.reduce((total, leg) => total + leg.metres, 0);
+	const showTotal = legs.some(l => l.fare) && legs.every(l => l.fare || l.mode === "walk");
+	const total = (key: "min" | "max") => legs.reduce((sum, leg) => sum + (leg.fare?.[key] ?? 0), 0);
 	const stops = [
 		...legs.map((leg, i) => ({
 			at: leg.points[0]!, name: leg.from, colour: colours[leg.mode],
-			action: leg.mode === "walk" ? "Start walking" : (i && legs[i - 1]!.mode !== "walk" ? "Change to " : "Board · ") + names[leg.mode],
+			action: leg.mode === "walk" ? "Start walking" : (i && legs[i - 1]!.mode !== "walk" ? "Change to " : "Board · ") + modeLabel(leg),
 		})),
 		{ at: last.points.at(-1)!, name: last.to, colour: "#232d28", action: "Arrive" },
 	];
@@ -71,7 +79,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 					{legs.map((leg, i) => <Polyline key={i} positions={leg.points} interactive={false} pathOptions={{ color: "#fff", weight: 9, opacity: 0.88 }} />)}
 					{legs.map((leg, i) => (
 						<Polyline key={i} positions={leg.points} pathOptions={{ color: colours[leg.mode], weight: 5, dashArray: leg.mode === "walk" ? "5 9" : undefined, opacity: focus === null || focus === i ? 1 : 0.35 }}>
-							<Tooltip>{names[leg.mode]} · {formatDistance(leg.metres)}</Tooltip>
+							<Tooltip>{modeLabel(leg)} · {formatDistance(leg.metres)}</Tooltip>
 						</Polyline>
 					))}
 					{stops.map((stop, i) => (
@@ -90,6 +98,7 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 					<div className="flex items-center justify-between gap-3 py-3">
 						<div>
 							<h2 className="font-semibold">{first.from} → {last.to}</h2>
+							{showTotal && <p className="mt-1 font-semibold text-accent-strong tabular-nums">{range(total("min"), total("max"))}</p>}
 							<p className="mt-1 text-sm text-ink-2">{formatDistance(distance)} · about {duration} min <SampleTag className="ml-1" /></p>
 						</div>
 						<button type="button" onClick={() => { setFocus(null); setReset(n => n + 1); }} aria-pressed={focus === null} className="min-h-11 shrink-0 rounded-control bg-sunken px-3 text-sm font-semibold aria-pressed:bg-ink aria-pressed:text-white">Full trip</button>
@@ -101,7 +110,8 @@ function Itinerary({ legs, date }: { legs: MapLeg[]; date: string }) {
 									<span style={{ backgroundColor: colours[leg.mode] }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white">{i + 1}</span>
 									<span className="flex-1 text-sm">
 										<span className="block font-semibold">{stops[i]!.name}</span>
-										<span style={{ color: colours[leg.mode] }} className="font-medium">{names[leg.mode]}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
+										<span style={{ color: colours[leg.mode] }} className="font-medium">{modeLabel(leg)}</span> · {formatDistance(leg.metres)} · {leg.minutes} min
+										{leg.fare && <span className="block tabular-nums text-ink-2">{range(leg.fare.min, leg.fare.max)}</span>}
 									</span>
 									<span className="text-xs font-semibold text-accent-strong">{focus === i ? "Zoom out" : "Zoom in"}</span>
 								</button>

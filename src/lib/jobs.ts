@@ -62,7 +62,7 @@ export const JOBS: Job[] = [
 		group: "around",
 		planned: "must",
 		title: "Plan a trip in Ilorin",
-		description: "Walking, keke, okada and bus directions with a map, travel times and total fares.",
+		description: "Shared cabs, keke, bikes and walking routes with mapped fares and charter options.",
 		examples: [
 			"How much is keke from Tanke to Post Office?",
 			"Post Office to Tanke",
