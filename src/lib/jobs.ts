@@ -266,12 +266,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "farmtips",
-		shape: "soon",
+		shape: "ask",
 		plannedShape: "ask",
 		group: "farming",
 		planned: "stretch",
 		title: "Farming tips",
-		description: "Extension advice on planting, spacing, fertiliser and pest control.",
+		description:
+			"Extension advice from official pages (NAERLS, FAO): when to plant maize, storing maize grain, storing yam. Call ask_guide with job farmtips and their question as topic.",
 		examples: [
 			"When should I plant maize in Kwara?",
 			"How I go take control armyworm for my farm?",
