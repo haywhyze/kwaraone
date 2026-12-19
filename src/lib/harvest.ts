@@ -1,6 +1,7 @@
 import "server-only";
 
 import { loadAreas, matchArea, normalise, type Area } from "@/lib/areas";
+import { oncePerPost, postedJustNow } from "@/lib/classifieds";
 import { sayAll } from "@/lib/sample-label";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -116,6 +117,28 @@ export async function postHarvest(fields: HarvestFields, confirmed: boolean, ctx
 		};
 	}
 
+	// One post per confirmation: the model sometimes sends the same confirmed post twice in one
+	// turn (parallel tool calls), or again on the next turn.
+	return oncePerPost(`${ctx.residentSession}|harvest|${summary}`, () => insertHarvest(fields, crop!, qty, unit, area, price, priceUnit, phone, title, summary, ctx));
+}
+
+async function insertHarvest(
+	fields: HarvestFields,
+	crop: string,
+	qty: number,
+	unit: string,
+	area: Area,
+	price: number | null,
+	priceUnit: string,
+	phone: string | null,
+	title: string,
+	summary: string,
+	ctx: HarvestContext,
+): Promise<HarvestResult> {
+	const attrs = { crop, quantity: qty, quantity_unit: unit, contact_name: fields.contact_name!.trim().slice(0, 60) };
+	if (await postedJustNow("harvest", title, area.name, attrs, ctx.residentSession)) {
+		return { data: { ok: true, posted: summary, already_posted: true, message: "Already posted a moment ago; don't post it again. Say it's on the KwaraOne map." }, usedSample: false };
+	}
 	const db = createSupabaseAdminClient();
 	const { data, error } = await db
 		.from("listings")
@@ -128,7 +151,7 @@ export async function postHarvest(fields: HarvestFields, confirmed: boolean, ctx
 			price_min: price,
 			price_max: price,
 			unit: price ? `per ${priceUnit}` : null,
-			attrs: { crop, quantity: qty, quantity_unit: unit, contact_name: fields.contact_name!.trim().slice(0, 60) },
+			attrs,
 			source: "Posted by the farmer on KwaraOne",
 			observed_on: today(),
 			is_sample: false,
