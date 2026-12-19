@@ -3,6 +3,7 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { powerReportLine } from "@/lib/guides";
 
 // Job 1a: the report loop's tools. The model extracts the category, the area as written and a
 // one-line summary; the file_report Postgres function does the rest (area, office, merge, log)
@@ -122,7 +123,14 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 				message: `Couldn't place "${input.area_text}" in Ilorin. Ask one short question for the nearest known area, junction or market.`,
 			});
 		}
-		return ok({ ...result, link: `${ctx.origin}/r/${result.code}`, checked: "Office list from KwaraOne's data notes (directory leads, not verified routing)." });
+		// Electricity is IBEDC's to fix, so a power report also points to the electricity guide (job "power").
+		const powerLine = result.ok && input.category === "power" ? await powerReportLine() : null;
+		return ok({
+			...result,
+			link: `${ctx.origin}/r/${result.code}`,
+			checked: "Office list from KwaraOne's data notes (directory leads, not verified routing).",
+			...(powerLine ? { say: powerLine, electricity_help: "A line on how to tell IBEDC, the power company, is added after your reply. Don't write it yourself." } : {}),
+		});
 	}
 
 	if (name === "report_status") {

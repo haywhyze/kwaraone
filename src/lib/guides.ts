@@ -6,7 +6,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 // Job 5: government how-tos. Guides live in public.guides (job 'howto'), written from the official
 // pages in supabase/seed/guides.csv. Job 15 (farming tips, job 'farmtips') uses the same matcher,
 // with guides from official extension pages in supabase/seed/farmtips.csv. The blood donation guide
-// (job 'blooddonors', supabase/seed/blood.csv, from the National Blood Service Agency and WHO) does too. A question matches the guide whose keywords (English and
+// (job 'blooddonors', supabase/seed/blood.csv, from the National Blood Service Agency and WHO) does too,
+// and so does electricity help (job 'power', supabase/seed/power.csv, from IBEDC and NERC pages). A question matches the guide whose keywords (English and
 // Pidgin) it contains; the most specific match wins ("NIN for my pikin" beats plain "NIN").
 
 export type GuideResult = { data: Record<string, unknown>; usedSample: boolean };
@@ -64,7 +65,25 @@ async function logDemand(text: string, job: string) {
 	if (error) console.error(`${job}: log demand failed`, error.message);
 }
 
-export async function askGuide(topic: string, job: "howto" | "farmtips" | "blooddonors" = "howto"): Promise<GuideResult> {
+/**
+ * For a filed report about electricity: who actually handles it. Power faults go to the distribution
+ * company (IBEDC), not a government office, so the report reply carries this line from the outage guide.
+ */
+export async function powerReportLine(): Promise<string | null> {
+	const { data, error } = await createSupabaseAdminClient()
+		.from("guides")
+		.select("topic, keywords, where_to_go, source_url, checked_on")
+		.eq("job", "power");
+	if (error) {
+		console.error("power: guide line failed", error.message);
+		return null;
+	}
+	const guide = bestGuide("report outage", (data ?? []) as Pick<Guide, "topic" | "keywords" | "where_to_go" | "source_url" | "checked_on">[]);
+	if (!guide?.where_to_go) return null;
+	return `For a power outage or electrical fault, IBEDC (the power company) is the one to tell: ${guide.where_to_go} Ask "who do I tell about no light?" for the steps.\n${sayLine("guide", { is_sample: false, source: guide.source_url, observed_on: guide.checked_on })}`;
+}
+
+export async function askGuide(topic: string, job: "howto" | "farmtips" | "blooddonors" | "power" = "howto"): Promise<GuideResult> {
 	const db = createSupabaseAdminClient();
 	const { data, error } = await db
 		.from("guides")
@@ -115,6 +134,8 @@ export async function askGuide(topic: string, job: "howto" | "farmtips" | "blood
 				"Give the steps as a short numbered list (at most 6, as written), then cost and where to go in a line each. Don't write the source link or the date yourself: the say line carries them and is added for you. " +
 				(job === "howto"
 					? "Never ask for or repeat a NIN, BVN or any ID number, and never take a payment: point to the official place instead."
+					: job === "power"
+						? "Give only what the guide says: the steps as written, with no step, tip or advice of your own (for example, don't tell them not to pay or to ask for anything in writing unless a step says so). You may give the phone numbers, links and addresses in the guide exactly as written, and no others. Never ask for or repeat a meter number, account number, card or PIN, and never offer to buy a token or take a payment. Never say whether there is an outage, why, or when light will come back: KwaraOne can't see that. Don't offer to file a KwaraOne report for a home power problem unless they ask to report it. If there's a note, give it in one short line."
 					: job === "blooddonors"
 						? "Give only what the guide says; never add medical advice of your own, never say a person is fit to donate, and never say blood or a donor is available. Don't give any phone number. If there's a note, give it in one short line."
 						: "Give only what the guide says; don't add advice, chemicals or doses of your own. If there's a note, give it in one short line."),

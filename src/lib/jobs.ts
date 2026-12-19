@@ -448,12 +448,22 @@ export const JOBS: Job[] = [
 		examples: ["Record that Mama Bisi owes me 3000", "Write am say I sell 10 bags today", "How much did I sell this week?"],
 	},
 	{
+		id: "power",
+		shape: "ask",
+		plannedShape: "ask",
+		group: "home",
+		title: "Electricity help",
+		description:
+			"How to report a power outage or fault to IBEDC, buy a prepaid token and complain about an electricity bill, from official IBEDC and NERC pages. A guide only: KwaraOne can't buy tokens, see outages or contact IBEDC. Call ask_guide with job power and the person's own words as topic. Use this, not file_report, when someone says their light is off or asks who to tell about light, a token or a bill; file a report only if they ask to report it to government or it is a public streetlight.",
+		examples: ["How I go buy light token?", "Light don go since yesterday, who I go tell?", "My light bill is too high"],
+	},
+	{
 		id: "token",
 		shape: "soon",
 		plannedShape: "post",
 		group: "money",
 		title: "Electricity token and airtime",
-		description: "Buy prepaid electricity tokens and airtime.",
+		description: "Buy prepaid electricity tokens and airtime inside KwaraOne (not built yet). For how to buy an IBEDC token today, use ask_guide with job power instead.",
 		examples: ["I wan buy light token", "Buy me 1000 naira MTN airtime", "Recharge my prepaid meter"],
 	},
 	{

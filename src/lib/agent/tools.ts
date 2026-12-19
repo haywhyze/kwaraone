@@ -305,7 +305,7 @@ async function askGuide(input: z.infer<typeof AskGuideInput>): Promise<ToolOutco
 	if (job.id === "letter") {
 		return result({ ok: true, message: "Letters are explained from a photo. Tell the person to tap the camera button beside the message box and send a clear photo of the whole letter." });
 	}
-	if (job.id === "howto" || job.id === "farmtips" || job.id === "blooddonors") {
+	if (job.id === "howto" || job.id === "farmtips" || job.id === "blooddonors" || job.id === "power") {
 		const found = await askHowtoGuide(input.topic, job.id);
 		return result(found.data, found.usedSample);
 	}
