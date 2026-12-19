@@ -189,7 +189,7 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	const steps = trip.legs.map((leg) => step(leg, display(leg.to), hasPublishedFare));
 	const notes = sources(trip.legs);
 	if (trip.legs.some(l => l.isSample && l.mode !== "walk")) {
-		notes.push("Sample prices use road distance with a ₦200 minimum per ride. Confirm locally.");
+		notes.push("Each extra km costs 20% less than the one before. Confirm fares locally.");
 	}
 	if (trip.legs.some(l => l.mode === "keke" || l.mode === "okada" || l.mode === "ride")) {
 		notes.push((minutes === null ? "Daytime plan. " : "") + NIGHT);
