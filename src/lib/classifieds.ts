@@ -1,6 +1,7 @@
 import "server-only";
 
-import { loadAreas, normalise, findArea, type Area } from "@/lib/areas";
+import { loadAreas, normalise, findArea, findPlaceMention, type Area } from "@/lib/areas";
+import { loadPlaces, type Place } from "@/lib/places";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // Post-and-find jobs built on the harvest pattern (Job 4): a listing is a row in listings with a
@@ -230,8 +231,8 @@ function metres(a: { lat: number | null; lng: number | null }, b: { lat: number 
 const ILORIN: Area = { name: "Ilorin", lga: null, lat: null, lng: null, kind: "area", aliases: [] };
 
 /** The place a search names, "Ilorin" as the centre of the Ilorin areas, or null. */
-function findPlace(text: string, areas: Area[]): Area | null {
-	const area = findArea(text, areas);
+function findPlace(text: string, areas: Area[], places: Place[]): Area | null {
+	const area = findArea(text, areas, places);
 	if (area) return area;
 	if (!/\bilorin\b/i.test(text)) return null;
 	const pts = areas.filter((a) => a.lga?.startsWith("Ilorin") && a.lat != null && a.lng != null);
@@ -239,7 +240,7 @@ function findPlace(text: string, areas: Area[]): Area | null {
 }
 
 /** Search words: synonyms folded to one word, plurals trimmed, area names and filler dropped. */
-function searchWords(text: string, cfg: Config, areas: Area[]): string[] {
+function searchWords(text: string, cfg: Config, areas: { name: string; aliases: string[] }[]): string[] {
 	let t = ` ${normalise(text)} `;
 	const pairs = Object.entries(cfg.synonyms)
 		.flatMap(([word, list]) => list.map((v) => [normalise(v), word] as const))
@@ -282,7 +283,7 @@ export async function postClassified(job: string, raw: Fields, confirmed: boolea
 	if (missing.length) return { data: { ok: false, message: `Missing ${missing.join(", ")}. Ask one short question for what's missing. Never ask for a phone number.`, ...extra }, usedSample: false };
 
 	const areas = await loadAreas();
-	const area = findArea(fields.area!, areas);
+	const area = findArea(fields.area!, areas, await loadPlaces());
 	if (!area) return { data: { ok: false, message: `"${fields.area}" isn't a place KwaraOne knows yet. Ask for the nearest area or junction.`, ...extra }, usedSample: false };
 
 	const price = cfg.priceKey ? parseNaira(fields[cfg.priceKey]) : null;
@@ -411,8 +412,10 @@ type Row = {
 export async function findClassified(job: string, input: { query: string; area?: string }): Promise<ClassifiedResult> {
 	const cfg = CONFIGS[job]!;
 	const asked = [input.query, input.area].filter(Boolean).join(" near ");
-	const areas = await loadAreas();
-	const words = searchWords(input.query, cfg, areas);
+	const [areas, places] = await Promise.all([loadAreas(), loadPlaces()]);
+	// A landmark named in the search ("near Tipper Garage") says where, not what, so its words are dropped like an area's.
+	const landmark = findPlaceMention(input.query, places);
+	const words = searchWords(input.query, cfg, landmark ? [...areas, landmark] : areas);
 	const ceiling = maxPrice(input.query);
 
 	const db = createSupabaseAdminClient();
@@ -440,7 +443,7 @@ export async function findClassified(job: string, input: { query: string; area?:
 	};
 	if (!rows.length) return none(`No ${what} listed${ceiling ? ` at or under ${naira(ceiling)}` : ""} yet.`);
 
-	const place = findPlace([input.area, input.query].filter(Boolean).join(" "), areas);
+	const place = findPlace([input.area, input.query].filter(Boolean).join(" "), areas, places);
 	let note: string | undefined;
 	if (input.area && !place) note = `KwaraOne doesn't know "${input.area}" yet, so these are all matching ${cfg.nouns}, newest first.`;
 	if (place) {

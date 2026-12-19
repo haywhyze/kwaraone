@@ -126,7 +126,7 @@ export async function findHealthPlaces(input: HealthInput): Promise<HealthResult
 			...(hospital ? { nearest_hospital: view(hospital) } : {}),
 			...emergency,
 			message:
-				`Give the places nearest first: name, kind, distance in km from ${place.name}, and the street if there is one. Give opening hours only for a place that has opening_hours; never guess hours. Never give any phone number, not even an emergency number. Say once, briefly, that KwaraOne hasn't visited these places, so they should ask locally before going. ` +
+				`Give the places nearest first: name, kind, distance in km from ${place.place?.name ?? place.name}, and the street if there is one. Give opening hours only for a place that has opening_hours; never guess hours. Never give any phone number, not even an emergency number. Say once, briefly, that KwaraOne hasn't visited these places, so they should ask locally before going. ` +
 				(urgent
 					? "It's urgent: put the nearest hospital first and keep the reply short. Do not mention 112, 199, 767 or any other phone number: KwaraOne only gives numbers it has checked, and it has none. "
 					: "") +

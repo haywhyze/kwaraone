@@ -2,11 +2,13 @@ import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { findPlaceMention, matchArea } from "@/lib/areas";
 import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
 import { findWorshipPlaces } from "@/lib/worship";
 import { findOffices } from "@/lib/offices";
 import { lookupMotorPark } from "@/lib/motorpark";
+import { landmarksNear, loadPlaces } from "@/lib/places";
 import { lookupReps } from "@/lib/reps";
 import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
@@ -134,7 +136,55 @@ function likeTerm(value: string): string {
 	return value.replace(/[^\p{L}\p{N}\s'-]/gu, " ").trim().slice(0, 100);
 }
 
+/**
+ * Adds a "landmarks" note to a lookup result when the person named a landmark from the places layer
+ * ("behind Kwara Poly") and lists well-placed landmarks close to the area used, so the reply can say
+ * "near X" with names people know. Never changes the rows; a failure here leaves the result as it was.
+ */
+async function withLandmarks(outcome: ToolOutcome, input: z.infer<typeof LookupInput>): Promise<ToolOutcome> {
+	if (outcome.isError) return outcome;
+	try {
+		const data: unknown = JSON.parse(outcome.content);
+		if (!data || typeof data !== "object" || Array.isArray(data)) return outcome;
+		const places = await loadPlaces();
+		if (!places.length) return outcome;
+		const texts = [input.area, input.from, input.to, input.query].filter((t): t is string => Boolean(t));
+		const named = [...new Set(texts.map((t) => findPlaceMention(t, places)).filter((p) => p !== null))];
+		let area = null;
+		for (const t of texts) if ((area = await matchArea(t))) break;
+		const asked = named.map((p) => {
+			const placed = p.nearest_area != null || p.lat != null;
+			return {
+				asked_about: p.name,
+				kind: p.kind,
+				taken_as_near: p.nearest_area,
+				confidence: p.confidence,
+				source: p.source_url,
+				checked_on: p.checked_on,
+				note: !placed
+					? `KwaraOne knows the name ${p.name} but not where it is. Say so and ask which area or junction it is near.`
+					: !p.nearest_area
+						? `${p.name} has its own map point but no everyday area close to it; distances are from ${p.name} itself.`
+						: p.confidence === "low"
+							? `KwaraOne took ${p.name} as near ${p.nearest_area} from a published description, not a map point. Say you are taking it as near ${p.nearest_area} and ask them to correct you if that is wrong.`
+							: `KwaraOne took ${p.name} as near ${p.nearest_area}. Say so in a few words.`,
+			};
+		});
+		const nearby = area ? landmarksNear(area, places, 3, area.place?.name) : [];
+		if (!asked.length && !nearby.length) return outcome;
+		const landmarks = { ...(asked.length ? { asked } : {}), ...(nearby.length && area ? { area: area.name, nearby } : {}) };
+		return { ...outcome, content: JSON.stringify({ ...data, landmarks }) };
+	} catch (err) {
+		console.error("lookup: landmarks note failed", err);
+		return outcome;
+	}
+}
+
 async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): Promise<ToolOutcome> {
+	return withLandmarks(await lookupRows(input, ctx), input);
+}
+
+async function lookupRows(input: z.infer<typeof LookupInput>, ctx: ReportContext): Promise<ToolOutcome> {
 	const job = getJob(input.job)!;
 	if (!isLive(job)) return notLive(job);
 	if (job.shape !== "lookup" && job.shape !== "post") return refuse(`"${job.id}" is not a lookup job. Use ask_guide.`);

@@ -1,0 +1,1792 @@
+[
+	{
+		"name": "GSS Roundabout",
+		"aliases": [
+			"GSS Junction"
+		],
+		"kind": "roundabout",
+		"lat": 8.50068,
+		"lng": 4.57582,
+		"nearest_area": "Maraba",
+		"distance_km": 0.95,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13078759811",
+		"coord_source": "https://www.openstreetmap.org/node/13078759811",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map; beside Government Secondary School."
+	},
+	{
+		"name": "Coca-Cola Junction",
+		"aliases": [
+			"Coca Cola Junction",
+			"Cocacola Junction",
+			"Coca-Cola Road",
+			"Coca Cola Road"
+		],
+		"kind": "junction",
+		"lat": 8.48048,
+		"lng": 4.55973,
+		"nearest_area": "Unity",
+		"distance_km": 0.0,
+		"confidence": "high",
+		"source_url": "https://dailytrust.com/flood-wreak-havoc-in-ilorin/",
+		"coord_source": "https://www.openstreetmap.org/node/13082226835",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Coca Cola Junction Unity Road'; Daily Trust names Cocacola among flooded areas."
+	},
+	{
+		"name": "CBN Junction",
+		"aliases": [
+			"CBN Junction Pipeline Road"
+		],
+		"kind": "junction",
+		"lat": 8.46818,
+		"lng": 4.58743,
+		"nearest_area": "Offa Garage",
+		"distance_km": 1.79,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13082307402",
+		"coord_source": "https://www.openstreetmap.org/node/13082307402",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Pipeline Road."
+	},
+	{
+		"name": "Bishop Smith Junction",
+		"aliases": [
+			"Bishop Smith"
+		],
+		"kind": "junction",
+		"lat": 8.4721,
+		"lng": 4.56669,
+		"nearest_area": "Gaa Akanbi",
+		"distance_km": 0.39,
+		"confidence": "medium",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": "https://www.openstreetmap.org/node/13087580878",
+		"checked_on": "2026-12-19",
+		"note": "Junction named only on the map; Wikipedia lists Bishop Smith Memorial College but not where it is."
+	},
+	{
+		"name": "Kilanko Junction",
+		"aliases": [
+			"Kilanko",
+			"Kilanko Road",
+			"Kinlanko",
+			"Kinlanko Junction"
+		],
+		"kind": "junction",
+		"lat": 8.45674,
+		"lng": 4.57902,
+		"nearest_area": "Offa Garage",
+		"distance_km": 0.45,
+		"confidence": "high",
+		"source_url": "https://dailytrust.com/road-tracking-five-years-of-construction-challenges-in-kwara/",
+		"coord_source": "https://www.openstreetmap.org/node/13087541433",
+		"checked_on": "2026-12-19",
+		"note": "The map spells it Kinlanko; Daily Trust: Kilanko road in the Offa Garage area."
+	},
+	{
+		"name": "Tanke Pipeline Junction",
+		"aliases": [
+			"Pipeline Bus Stop",
+			"Tanke Pipeline",
+			"Pipeline Tanke"
+		],
+		"kind": "junction",
+		"lat": 8.48267,
+		"lng": 4.60344,
+		"nearest_area": "Tanke",
+		"distance_km": 1.48,
+		"confidence": "high",
+		"source_url": "https://thisdaylive.com/index.php/2021/11/03/kwara-flags-off-road-project-to-build-tanke-flyover",
+		"coord_source": "https://www.openstreetmap.org/node/13051011030",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Pipeline bustop, tanke tipper garage'; ThisDay names Tanke Pipeline Junction as the flyover site."
+	},
+	{
+		"name": "Pipeline Junction, Offa Garage Road",
+		"aliases": [
+			"Pipeline Junction Offa Garage"
+		],
+		"kind": "junction",
+		"lat": 8.45927,
+		"lng": 4.57629,
+		"nearest_area": "Offa Garage",
+		"distance_km": 0.85,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13087577205",
+		"coord_source": "https://www.openstreetmap.org/node/13087577205",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map: the Offa Garage Road end of Pipeline Road."
+	},
+	{
+		"name": "Pipeline Road",
+		"aliases": [
+			"Pipeline",
+			"Pipe Line",
+			"Pipeline Junction"
+		],
+		"kind": "road",
+		"lat": 8.4708,
+		"lng": 4.59056,
+		"nearest_area": "Tanke",
+		"distance_km": 1.67,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q126920381",
+		"coord_source": "https://www.wikidata.org/wiki/Q126920381",
+		"checked_on": "2026-12-19",
+		"note": "A long road between Offa Garage Road and Tanke; the point is one spot on it, so ask which end."
+	},
+	{
+		"name": "Awolowo Junction",
+		"aliases": [
+			"Awolowo Road",
+			"Awolowo Road Tanke"
+		],
+		"kind": "junction",
+		"lat": 8.48011,
+		"lng": 4.60107,
+		"nearest_area": "Tanke",
+		"distance_km": 1.33,
+		"confidence": "high",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=36299",
+		"coord_source": "https://www.openstreetmap.org/node/13051000070",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Awolowo Junction, Pipeline road, tipper Garage'; ilorin.info gives an Awolowo Road, Tanke address."
+	},
+	{
+		"name": "MFM Junction",
+		"aliases": [
+			"MFM Junction Bus Stop",
+			"MFM Bus Stop"
+		],
+		"kind": "bus_stop",
+		"lat": 8.48078,
+		"lng": 4.62088,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048286640",
+		"coord_source": "https://www.openstreetmap.org/node/13048286640",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Tanke Road."
+	},
+	{
+		"name": "Oke-Odo",
+		"aliases": [
+			"Oke Odo",
+			"Okeodo",
+			"Tanke Oke-Odo",
+			"Tanke Oke Odo",
+			"Oke Odo Bus Stop"
+		],
+		"kind": "bus_stop",
+		"lat": 8.48027,
+		"lng": 4.62806,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "high",
+		"source_url": "https://nigeriagalleria.com/Nigeria/States_Nigeria/Kwara/Popular-Markets-in-Kwara-State.html",
+		"coord_source": "https://www.openstreetmap.org/node/13048286609",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Oke Odo Bus Stop, Tanke Road'; the markets page lists Tanke Oke-Odo."
+	},
+	{
+		"name": "Tipper Garage",
+		"aliases": [
+			"Tipper Garage Flyover",
+			"Tanke Tipper Garage",
+			"Tipper Garage Road",
+			"Tipa Garage"
+		],
+		"kind": "motor_park",
+		"lat": 8.48301,
+		"lng": 4.60426,
+		"nearest_area": "Tanke",
+		"distance_km": 1.55,
+		"confidence": "high",
+		"source_url": "https://www.unilorin.edu.ng/kwsg-begins-rehabilitation-of-unilorin-tanke-road/",
+		"coord_source": "https://www.openstreetmap.org/node/13047974983",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Tipper Garage Road, Tanke'; the university names the Tipper Garage flyover as the start of the Unilorin-Tanke road."
+	},
+	{
+		"name": "Alagbede Tipper Garage",
+		"aliases": [
+			"Alagbede"
+		],
+		"kind": "motor_park",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=36299",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: in Ilorin South. Not placed; may or may not be the Tanke Tipper Garage."
+	},
+	{
+		"name": "F Division",
+		"aliases": [
+			"F Division Tanke",
+			"F Division Road",
+			"F Division Area"
+		],
+		"kind": "bus_stop",
+		"lat": 8.50192,
+		"lng": 4.62616,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047975208",
+		"coord_source": "https://www.openstreetmap.org/node/13047975208",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map ('F division area ... tanke tipper garage')."
+	},
+	{
+		"name": "St Barnabas Junction",
+		"aliases": [
+			"Saint Barnabas Junction",
+			"St. Barnabas Junction",
+			"St Barnabas",
+			"Saint Barnabas"
+		],
+		"kind": "junction",
+		"lat": 8.49037,
+		"lng": 4.56549,
+		"nearest_area": "Post Office",
+		"distance_km": 0.37,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047975395",
+		"coord_source": "https://www.openstreetmap.org/node/13047975395",
+		"checked_on": "2026-12-19",
+		"note": "Mapped bus stop on Murtala Mohammed Way; the cathedral itself is at Sabo-Oke."
+	},
+	{
+		"name": "Opo Malu",
+		"aliases": [
+			"Opomalu",
+			"Iyana Opo Malu",
+			"Iyana Opomalu",
+			"Opo Malu Bus Stop"
+		],
+		"kind": "bus_stop",
+		"lat": 8.49059,
+		"lng": 4.55849,
+		"nearest_area": "Taiwo",
+		"distance_km": 0.47,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047974848",
+		"coord_source": "https://www.openstreetmap.org/node/13047974848",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map ('Iyana Opomalu Bus Stop, Emirs Road')."
+	},
+	{
+		"name": "Emir's Palace Roundabout",
+		"aliases": [
+			"Emirs Palace Roundabout",
+			"Palace Roundabout"
+		],
+		"kind": "roundabout",
+		"lat": 8.49628,
+		"lng": 4.54643,
+		"nearest_area": "Oja Oba",
+		"distance_km": 0.06,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047975217",
+		"coord_source": "https://www.openstreetmap.org/node/13047975217",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Geri Alimi",
+		"aliases": [
+			"Geri-Alimi",
+			"Gerin Alimi",
+			"Geri Alimi Roundabout",
+			"Geri Alimi Underpass",
+			"Geri Alimi Interchange"
+		],
+		"kind": "roundabout",
+		"lat": 8.46831,
+		"lng": 4.51235,
+		"nearest_area": "Mandate",
+		"distance_km": 1.06,
+		"confidence": "medium",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=19950",
+		"coord_source": "https://www.openstreetmap.org/node/13047974768",
+		"checked_on": "2026-12-19",
+		"note": "The interchange isn't mapped; the point is Olorunsogo Central Mosque, which the map places at Geri-Alimi."
+	},
+	{
+		"name": "Oko-Olowo Junction",
+		"aliases": [
+			"Oko Olowo",
+			"Oko-Olowo",
+			"Okolowo"
+		],
+		"kind": "junction",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=34250",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: on the Ogbomoso-Jebba highway. Not placed."
+	},
+	{
+		"name": "Wahab Folawiyo Road",
+		"aliases": [
+			"Abdulwahab Folawiyo Road",
+			"Folawiyo Road"
+		],
+		"kind": "road",
+		"lat": 8.48049,
+		"lng": 4.56049,
+		"nearest_area": "Unity",
+		"distance_km": 0.08,
+		"confidence": "high",
+		"source_url": "https://dailytrust.com/road-tracking-five-years-of-construction-challenges-in-kwara/",
+		"coord_source": "https://www.openstreetmap.org/way/203930161",
+		"checked_on": "2026-12-19",
+		"note": "Daily Trust: Wahab Folawiyo Road is Unity Road; the point is Unity Road on the map."
+	},
+	{
+		"name": "Sawmill",
+		"aliases": [
+			"Saw Mill",
+			"Sawmill Garage",
+			"Sawmill Motor Park",
+			"Sawmill Car Park"
+		],
+		"kind": "motor_park",
+		"lat": 8.47309,
+		"lng": 4.52932,
+		"nearest_area": "Adewole",
+		"distance_km": 1.76,
+		"confidence": "high",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=27003",
+		"coord_source": "https://www.openstreetmap.org/node/13048283378",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Sawmill Car Park, Abdul Azeez Attah Road'; ilorin.info names Sawmill bridge on College of Education Road."
+	},
+	{
+		"name": "Sawmill Bridge",
+		"aliases": [],
+		"kind": "bridge",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=27003",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: along College of Education Road. Not placed."
+	},
+	{
+		"name": "Surulere Bridge",
+		"aliases": [],
+		"kind": "bridge",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Oja Tuntun",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=27003",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: beside Ojatuntun."
+	},
+	{
+		"name": "Oko-Erin Bridge",
+		"aliases": [
+			"Oko Erin Bridge"
+		],
+		"kind": "bridge",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Oko-Erin",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=27003",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info names it; no location beyond Oko-Erin."
+	},
+	{
+		"name": "Harmony Bridge",
+		"aliases": [
+			"Haramony Bridge"
+		],
+		"kind": "bridge",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=27003",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: along Kulende-Akerebiata road. Not placed."
+	},
+	{
+		"name": "Asa Dam Road",
+		"aliases": [
+			"Asa Dam",
+			"Asa-Dam",
+			"Asadam",
+			"Asa-Dam Road"
+		],
+		"kind": "road",
+		"lat": 8.45167,
+		"lng": 4.55222,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://ilorin.info/fullnews.php?id=35492",
+		"coord_source": "https://www.wikidata.org/wiki/Q126920348",
+		"checked_on": "2026-12-19",
+		"note": "One point on the road from Wikidata; the dam itself is about 1 km south."
+	},
+	{
+		"name": "Tunde Idiagbon Flyover",
+		"aliases": [
+			"Idiagbon Flyover",
+			"Tanke Flyover",
+			"Idiagbon Bridge"
+		],
+		"kind": "bridge",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Tanke",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=36105",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "News reports put it at Tanke on the university road; the fetched page gives no junction."
+	},
+	{
+		"name": "Murtala Mohammed Way",
+		"aliases": [
+			"Murtala Mohammed Road",
+			"Murtala Muhammad Road",
+			"Muritala Mohammed Way",
+			"Muritala Road",
+			"Murtala Road",
+			"Muritala Muhammed Way"
+		],
+		"kind": "road",
+		"lat": 8.48768,
+		"lng": 4.56431,
+		"nearest_area": "Post Office",
+		"distance_km": 0.05,
+		"confidence": "medium",
+		"source_url": "https://dailytrust.com/road-tracking-five-years-of-construction-challenges-in-kwara/",
+		"coord_source": "https://www.openstreetmap.org/way/203930115",
+		"checked_on": "2026-12-19",
+		"note": "A long road; the point is its Post Office end on the map."
+	},
+	{
+		"name": "Ahmadu Bello Way",
+		"aliases": [
+			"Amadu Bello Way",
+			"Ahmadu Bello Road"
+		],
+		"kind": "road",
+		"lat": 8.48163,
+		"lng": 4.57573,
+		"nearest_area": "GRA",
+		"distance_km": 1.0,
+		"confidence": "medium",
+		"source_url": "https://en.wikipedia.org/wiki/Kwara_State_Governor%27s_House",
+		"coord_source": "https://www.openstreetmap.org/node/13048286681",
+		"checked_on": "2026-12-19",
+		"note": "Point is the Banquet Hall, mapped on Ahmadu Bello Way opposite Government House."
+	},
+	{
+		"name": "Old Yidi Road",
+		"aliases": [
+			"Old Yidi"
+		],
+		"kind": "road",
+		"lat": 8.488,
+		"lng": 4.55014,
+		"nearest_area": "Ago",
+		"distance_km": 0.52,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/way/170728955",
+		"coord_source": "https://www.openstreetmap.org/way/170728955",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "New Yidi Road",
+		"aliases": [
+			"New Yidi"
+		],
+		"kind": "road",
+		"lat": 8.47971,
+		"lng": 4.55464,
+		"nearest_area": "Unity",
+		"distance_km": 0.57,
+		"confidence": "medium",
+		"source_url": "https://von.gov.ng/?p=534405",
+		"coord_source": "https://www.openstreetmap.org/node/13048286727",
+		"checked_on": "2026-12-19",
+		"note": "Point is Computer Village, mapped on New Yidi Road."
+	},
+	{
+		"name": "Emir's Road",
+		"aliases": [
+			"Emirs Road",
+			"Emir Road"
+		],
+		"kind": "road",
+		"lat": 8.49004,
+		"lng": 4.55867,
+		"nearest_area": "Taiwo",
+		"distance_km": 0.4,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/way/203930193",
+		"coord_source": "https://www.openstreetmap.org/way/203930193",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Airport Road",
+		"aliases": [],
+		"kind": "road",
+		"lat": 8.45434,
+		"lng": 4.51355,
+		"nearest_area": "Mandate",
+		"distance_km": 2.48,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/way/578059456",
+		"coord_source": "https://www.openstreetmap.org/way/578059456",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map; one point on the road."
+	},
+	{
+		"name": "Ilorin Train Station",
+		"aliases": [
+			"Train Station",
+			"Railway Station",
+			"Ilorin Railway Station"
+		],
+		"kind": "landmark",
+		"lat": 8.48462,
+		"lng": 4.56301,
+		"nearest_area": "Challenge",
+		"distance_km": 0.26,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q114955472",
+		"coord_source": "https://www.wikidata.org/wiki/Q114955472",
+		"checked_on": "2026-12-19",
+		"note": "Single source (Wikidata)."
+	},
+	{
+		"name": "Gegele",
+		"aliases": [
+			"Gegele Market"
+		],
+		"kind": "market",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Oja Oba",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://nigeriagalleria.com/Nigeria/States_Nigeria/Kwara/Popular-Markets-in-Kwara-State.html",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Described as a sub-market of Oja Oba."
+	},
+	{
+		"name": "Ipata Oloje Spare Parts Market",
+		"aliases": [
+			"Ipata Oloje",
+			"Oloje Spare Parts Market",
+			"Spare Parts Market",
+			"Ipata Oloje Market"
+		],
+		"kind": "market",
+		"lat": 8.50359,
+		"lng": 4.51538,
+		"nearest_area": "Okelele",
+		"distance_km": 1.94,
+		"confidence": "high",
+		"source_url": "https://leadership.ng/?p=295430",
+		"coord_source": "https://www.openstreetmap.org/node/13048286676",
+		"checked_on": "2026-12-19",
+		"note": "Mapped as 'Ipata Oloje Old Spare Part Market'; Leadership reports on the market."
+	},
+	{
+		"name": "Harmony Estate",
+		"aliases": [],
+		"kind": "estate",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=1347",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: at Akerebiata. Not placed."
+	},
+	{
+		"name": "Akerebiata",
+		"aliases": [
+			"Akerebiata Road"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.51225,
+		"lng": 4.55214,
+		"nearest_area": "Ipata",
+		"distance_km": 1.78,
+		"confidence": "medium",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=1347",
+		"coord_source": "https://www.openstreetmap.org/node/13047975248",
+		"checked_on": "2026-12-19",
+		"note": "Point is a church the map places at Akerebiata; another sits 1.7 km north, so the area is wide."
+	},
+	{
+		"name": "Royal Valley Estate",
+		"aliases": [
+			"Royal Valley"
+		],
+		"kind": "estate",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Sango",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=1347",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: located in Sango."
+	},
+	{
+		"name": "Mandate Estate",
+		"aliases": [],
+		"kind": "estate",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.openstreetmap.org/node/13047974824",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Sources disagree: the map has it 5 km east of Mandate Market; property listings put it in Adewole. Not placed."
+	},
+	{
+		"name": "Irewolede",
+		"aliases": [
+			"Irewolede Estate",
+			"Irewolede Road",
+			"Irewolede Area"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.45936,
+		"lng": 4.55118,
+		"nearest_area": "Gaa Akanbi",
+		"distance_km": 2.18,
+		"confidence": "medium",
+		"source_url": "https://von.gov.ng/kwara-muslims-mark-peaceful-eid/",
+		"coord_source": "https://www.openstreetmap.org/node/13047974826",
+		"checked_on": "2026-12-19",
+		"note": "Point is a church mapped on Irewolede Road."
+	},
+	{
+		"name": "Ilorin Central Praying Ground",
+		"aliases": [
+			"Eid Praying Ground",
+			"Central Yidi",
+			"Yidi Praying Ground",
+			"Eid Ground",
+			"Ilorin Eid Ground"
+		],
+		"kind": "landmark",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://von.gov.ng/kwara-muslims-mark-peaceful-eid/",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Reported as along Irewolede area. Not placed."
+	},
+	{
+		"name": "Amilegbe",
+		"aliases": [
+			"Amilegbe Road"
+		],
+		"kind": "neighbourhood",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Ipata",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://kashgain.net/blog/full-list-of-local-markets-in-kwara-state/",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Ipata market is described as along Amilegbe Road."
+	},
+	{
+		"name": "Okesuna",
+		"aliases": [
+			"Oke-Suna",
+			"Oke Suna"
+		],
+		"kind": "neighbourhood",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=35561",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Named as a historic quarter. Not placed."
+	},
+	{
+		"name": "Abayawo",
+		"aliases": [],
+		"kind": "neighbourhood",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=35561",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Named as an 'axis'. Not placed."
+	},
+	{
+		"name": "Gaa Fulani",
+		"aliases": [
+			"Gaa-Fulani",
+			"Isale Fulani"
+		],
+		"kind": "neighbourhood",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=35561",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Named as a historic quarter. Not placed."
+	},
+	{
+		"name": "Idi-Ape",
+		"aliases": [
+			"Idi Ape",
+			"Idiape"
+		],
+		"kind": "neighbourhood",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Wikipedia names Idi-Ape quarters. Not placed."
+	},
+	{
+		"name": "Olorunsogo",
+		"aliases": [
+			"Olohunsogo",
+			"Olorunsogo Area"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.46831,
+		"lng": 4.51235,
+		"nearest_area": "Mandate",
+		"distance_km": 1.06,
+		"confidence": "medium",
+		"source_url": "https://kashgain.net/blog/full-list-of-local-markets-in-kwara-state/",
+		"coord_source": "https://www.openstreetmap.org/node/13047974768",
+		"checked_on": "2026-12-19",
+		"note": "Point is Olorunsogo Central Mosque on the map."
+	},
+	{
+		"name": "Gaa Imam",
+		"aliases": [
+			"Gaa-Imam",
+			"Gaa Imam Road",
+			"Gaaimam"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.46487,
+		"lng": 4.56462,
+		"nearest_area": "Gaa Akanbi",
+		"distance_km": 0.63,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048283344",
+		"coord_source": "https://www.openstreetmap.org/node/13048283344",
+		"checked_on": "2026-12-19",
+		"note": "Point is a church mapped on Gaa-Imam Road."
+	},
+	{
+		"name": "Stella Obasanjo Hall",
+		"aliases": [
+			"Stella Obasanjo",
+			"Stella Obasanjo Multipurpose Hall"
+		],
+		"kind": "landmark",
+		"lat": 8.46992,
+		"lng": 4.56704,
+		"nearest_area": "Gaa Akanbi",
+		"distance_km": 0.18,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048283365",
+		"coord_source": "https://www.openstreetmap.org/node/13048283365",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Gaa-Imam Road."
+	},
+	{
+		"name": "Ita Alamu",
+		"aliases": [
+			"Ita-Alamu",
+			"Itaalamu"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.44435,
+		"lng": 4.58895,
+		"nearest_area": "Offa Garage",
+		"distance_km": 1.31,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048286673",
+		"coord_source": "https://www.openstreetmap.org/node/13048286673",
+		"checked_on": "2026-12-19",
+		"note": "Point is Ita-Alamu Central Mosque on the map."
+	},
+	{
+		"name": "Agbo-Oba",
+		"aliases": [
+			"Agbo Oba",
+			"Agbooba",
+			"Agbo-Oba Road"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.48582,
+		"lng": 4.52869,
+		"nearest_area": "Oja Tuntun",
+		"distance_km": 1.15,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048286760",
+		"coord_source": "https://www.openstreetmap.org/node/13048286760",
+		"checked_on": "2026-12-19",
+		"note": "Point is a church mapped on Agbo-Oba Road."
+	},
+	{
+		"name": "Adangba",
+		"aliases": [
+			"Adangba West"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.49284,
+		"lng": 4.59622,
+		"nearest_area": "Fate",
+		"distance_km": 0.29,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048286776",
+		"coord_source": "https://www.openstreetmap.org/node/13048286776",
+		"checked_on": "2026-12-19",
+		"note": "Point is Adangba Mosque on the map."
+	},
+	{
+		"name": "Gaa Saka",
+		"aliases": [
+			"Gaa-Saka",
+			"Gaasaka"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.49118,
+		"lng": 4.49283,
+		"nearest_area": "Adeta",
+		"distance_km": 2.27,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048286695",
+		"coord_source": "https://www.openstreetmap.org/node/13048286695",
+		"checked_on": "2026-12-19",
+		"note": "Point is the Gaa Saka Zone E market on the map."
+	},
+	{
+		"name": "Sabo-Oke",
+		"aliases": [
+			"Sabo Oke",
+			"Sabooke",
+			"Sabo Oke Road"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.48927,
+		"lng": 4.57292,
+		"nearest_area": "Maraba",
+		"distance_km": 0.67,
+		"confidence": "medium",
+		"source_url": "https://ilorin.info/fullnews.php?id=31189",
+		"coord_source": "https://www.openstreetmap.org/node/13047975213",
+		"checked_on": "2026-12-19",
+		"note": "Point is a church mapped on Sabo Oke Road."
+	},
+	{
+		"name": "Baba Ode",
+		"aliases": [
+			"Baba-Ode",
+			"Babaode"
+		],
+		"kind": "neighbourhood",
+		"lat": 8.45633,
+		"lng": 4.56306,
+		"nearest_area": "Gaa Akanbi",
+		"distance_km": 1.53,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047975277",
+		"coord_source": "https://www.openstreetmap.org/node/13047975277",
+		"checked_on": "2026-12-19",
+		"note": "Point is Baba Ode Central Mosque, mapped on Coca-Cola Road."
+	},
+	{
+		"name": "Ita Amodu",
+		"aliases": [
+			"Ita-Amodu",
+			"Ita Amodu Market"
+		],
+		"kind": "neighbourhood",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://nigeriagalleria.com/Nigeria/States_Nigeria/Kwara/Popular-Markets-in-Kwara-State.html",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Two map points 1.9 km apart carry the name, so it is not placed."
+	},
+	{
+		"name": "Dada Pottery",
+		"aliases": [
+			"Dada Pottery Okelele",
+			"Dada Okelele",
+			"Dada Pottery Village"
+		],
+		"kind": "landmark",
+		"lat": 8.51814,
+		"lng": 4.5417,
+		"nearest_area": "Okelele",
+		"distance_km": 1.4,
+		"confidence": "high",
+		"source_url": "https://www.nigeriagalleria.com/Nigeria/States_Nigeria/Kwara/Dada-Pottery-Kwara.html",
+		"coord_source": "https://www.wikidata.org/wiki/Q110924108",
+		"checked_on": "2026-12-19",
+		"note": "Wikidata point; the page places it at Okelele."
+	},
+	{
+		"name": "Kwara State Polytechnic",
+		"aliases": [
+			"Kwara Poly",
+			"Kwarapoly",
+			"Kwara Polytechnic",
+			"Kwara State Poly"
+		],
+		"kind": "school",
+		"lat": 8.593575,
+		"lng": 4.660868,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://en.wikipedia.org/wiki/Kwara_State_Polytechnic",
+		"coord_source": "https://en.wikipedia.org/wiki/Kwara_State_Polytechnic",
+		"checked_on": "2026-12-19",
+		"note": "Single source for the point (Wikipedia). Outside the mapped everyday areas."
+	},
+	{
+		"name": "University of Ilorin Mini Campus",
+		"aliases": [
+			"Unilorin Mini Campus",
+			"Mini Campus"
+		],
+		"kind": "school",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://en.wikipedia.org/wiki/University_of_Ilorin",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Wikipedia's text and its coordinates disagree about where it is. Not placed."
+	},
+	{
+		"name": "Kwara State College of Education",
+		"aliases": [
+			"COED",
+			"Kwara COED",
+			"College of Education Ilorin",
+			"Kwara College of Education",
+			"College of Education"
+		],
+		"kind": "school",
+		"lat": 8.47537,
+		"lng": 4.5275,
+		"nearest_area": "Adewole",
+		"distance_km": 1.5,
+		"confidence": "high",
+		"source_url": "https://en.wikipedia.org/wiki/Kwara_State_College_of_Education,_Ilorin",
+		"coord_source": "https://en.wikipedia.org/wiki/Kwara_State_College_of_Education,_Ilorin",
+		"checked_on": "2026-12-19",
+		"note": "Wikipedia point, 300 m from Sawmill on College of Education Road."
+	},
+	{
+		"name": "College of Arabic and Islamic Legal Studies",
+		"aliases": [
+			"CAILS",
+			"Kwara CAILS"
+		],
+		"kind": "school",
+		"lat": 8.48281,
+		"lng": 4.52429,
+		"nearest_area": "Adewole",
+		"distance_km": 1.25,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q48773741",
+		"coord_source": "https://www.wikidata.org/wiki/Q48773741",
+		"checked_on": "2026-12-19",
+		"note": "Single source (Wikidata)."
+	},
+	{
+		"name": "Kwara State University, Malete",
+		"aliases": [
+			"KWASU",
+			"Kwasu Malete",
+			"Kwara State University"
+		],
+		"kind": "school",
+		"lat": 8.721,
+		"lng": 4.484,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://en.wikipedia.org/wiki/Kwara_State_University",
+		"coord_source": "https://en.wikipedia.org/wiki/Kwara_State_University",
+		"checked_on": "2026-12-19",
+		"note": "In Malete, outside Ilorin."
+	},
+	{
+		"name": "Queen Elizabeth School",
+		"aliases": [
+			"QES",
+			"QES Ilorin"
+		],
+		"kind": "school",
+		"lat": 8.478015,
+		"lng": 4.534535,
+		"nearest_area": "Oja Tuntun",
+		"distance_km": 1.14,
+		"confidence": "high",
+		"source_url": "https://ilorin.info/fullnews.php?id=29452",
+		"coord_source": "https://www.wikidata.org/wiki/Q112788135",
+		"checked_on": "2026-12-19",
+		"note": "Wikidata point; a directory places it opposite General Hospital, 500 m away."
+	},
+	{
+		"name": "Government Secondary School, Ilorin",
+		"aliases": [
+			"GSS Ilorin",
+			"GSS",
+			"Government Secondary School"
+		],
+		"kind": "school",
+		"lat": 8.49868,
+		"lng": 4.57325,
+		"nearest_area": "Maraba",
+		"distance_km": 0.6,
+		"confidence": "high",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": "https://www.openstreetmap.org/node/13078751232",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 150 m."
+	},
+	{
+		"name": "Federal Government College, Ilorin",
+		"aliases": [
+			"FGC Ilorin",
+			"FGC",
+			"Federal Government College"
+		],
+		"kind": "school",
+		"lat": 8.520934,
+		"lng": 4.498008,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": "https://www.wikidata.org/wiki/Q99333000",
+		"checked_on": "2026-12-19",
+		"note": "Single source for the point (Wikidata)."
+	},
+	{
+		"name": "Government Day Secondary School, Adeta",
+		"aliases": [
+			"GDSS Adeta"
+		],
+		"kind": "school",
+		"lat": 8.485175,
+		"lng": 4.511758,
+		"nearest_area": "Adeta",
+		"distance_km": 0.11,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q112820249",
+		"coord_source": "https://www.wikidata.org/wiki/Q112820249",
+		"checked_on": "2026-12-19",
+		"note": "Single source (Wikidata)."
+	},
+	{
+		"name": "Government Day Secondary School, Tanke",
+		"aliases": [
+			"GDSS Tanke"
+		],
+		"kind": "school",
+		"lat": 8.48486,
+		"lng": 4.59388,
+		"nearest_area": "Tanke",
+		"distance_km": 0.4,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13078767853",
+		"coord_source": "https://www.openstreetmap.org/node/13078767853",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Ilorin Grammar School",
+		"aliases": [
+			"IGS"
+		],
+		"kind": "school",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Listed by Wikipedia with no location. Not placed."
+	},
+	{
+		"name": "Ansarul Islam Secondary School",
+		"aliases": [
+			"Ansarul Islam"
+		],
+		"kind": "school",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Listed by Wikipedia with no location. Not placed."
+	},
+	{
+		"name": "Metropolitan Park",
+		"aliases": [
+			"Metro Park",
+			"Amusement Park",
+			"Ilorin Amusement Park",
+			"Ilorin Metro Park"
+		],
+		"kind": "park",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Unity",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://ilorin.info/fullnews.php?id=2445",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: on Unity Road."
+	},
+	{
+		"name": "Flower Garden",
+		"aliases": [
+			"Kwara Flower Garden",
+			"Ilorin Flower Garden",
+			"Flower Garden Road"
+		],
+		"kind": "park",
+		"lat": 8.48672,
+		"lng": 4.58191,
+		"nearest_area": "Tanke",
+		"distance_km": 0.94,
+		"confidence": "high",
+		"source_url": "https://dailytrust.com/kwara-flower-garden-from-criminals-den-to-fun-seekers-delight/",
+		"coord_source": "https://www.openstreetmap.org/node/13047974979",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 50 m."
+	},
+	{
+		"name": "Sobi Hill",
+		"aliases": [
+			"Sobi Hills",
+			"Oke Sobi"
+		],
+		"kind": "landmark",
+		"lat": 8.535833,
+		"lng": 4.5575,
+		"nearest_area": "Sobi",
+		"distance_km": 0.96,
+		"confidence": "high",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=5746",
+		"coord_source": "https://www.wikidata.org/wiki/Q108933996",
+		"checked_on": "2026-12-19",
+		"note": "Two Wikidata points agree within 300 m."
+	},
+	{
+		"name": "Sobi Specialist Hospital",
+		"aliases": [
+			"Sobi Specialist",
+			"Sobi Hospital"
+		],
+		"kind": "hospital",
+		"lat": 8.535611,
+		"lng": 4.5395,
+		"nearest_area": "Sobi",
+		"distance_km": 1.71,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q101921073",
+		"coord_source": "https://www.wikidata.org/wiki/Q101921073",
+		"checked_on": "2026-12-19",
+		"note": "Single source for the point; reports place it at Alagbado."
+	},
+	{
+		"name": "Civil Service Hospital",
+		"aliases": [
+			"Civil Service Clinic",
+			"Kwara State Civil Service Hospital"
+		],
+		"kind": "hospital",
+		"lat": 8.481325,
+		"lng": 4.566641,
+		"nearest_area": "GRA",
+		"distance_km": 0.37,
+		"confidence": "medium",
+		"source_url": "https://www.thecable.ng/?p=406288",
+		"coord_source": "https://www.wikidata.org/wiki/Q112076520",
+		"checked_on": "2026-12-19",
+		"note": "Single source for the point; reported on Ilofa Road."
+	},
+	{
+		"name": "Kwara State Secretariat",
+		"aliases": [
+			"State Secretariat"
+		],
+		"kind": "government",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://inecnigeria.org/wp-content/uploads/2024/04/KWARA-STATE.pdf",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "An older listing says Adewole area; a new one is planned on Ilofa Road. Not placed."
+	},
+	{
+		"name": "Federal Secretariat",
+		"aliases": [
+			"Fed Secretariat",
+			"Federal Secretariat Fate Road"
+		],
+		"kind": "government",
+		"lat": 8.49588,
+		"lng": 4.5906,
+		"nearest_area": "Fate",
+		"distance_km": 0.42,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13087613549",
+		"coord_source": "https://www.openstreetmap.org/node/13087613549",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Fate Road."
+	},
+	{
+		"name": "Federal High Court",
+		"aliases": [
+			"Federal High Court Fate Road"
+		],
+		"kind": "government",
+		"lat": 8.49681,
+		"lng": 4.58817,
+		"nearest_area": "Fate",
+		"distance_km": 0.7,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13087626664",
+		"coord_source": "https://www.openstreetmap.org/node/13087626664",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Fate Road."
+	},
+	{
+		"name": "NTA Ilorin",
+		"aliases": [
+			"NTA"
+		],
+		"kind": "landmark",
+		"lat": 8.49725,
+		"lng": 4.58679,
+		"nearest_area": "Fate",
+		"distance_km": 0.86,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13078751820",
+		"coord_source": "https://www.openstreetmap.org/node/13078751820",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Fate Road."
+	},
+	{
+		"name": "Kwara State Library",
+		"aliases": [
+			"State Library",
+			"Kwara Library"
+		],
+		"kind": "landmark",
+		"lat": 8.486269,
+		"lng": 4.565144,
+		"nearest_area": "Post Office",
+		"distance_km": 0.13,
+		"confidence": "medium",
+		"source_url": "https://en.wikipedia.org/wiki/Kwara_state_library",
+		"coord_source": "https://www.wikidata.org/wiki/Q68652831",
+		"checked_on": "2026-12-19",
+		"note": "Single source for the point (Wikidata)."
+	},
+	{
+		"name": "Ilorin National Museum",
+		"aliases": [
+			"National Museum"
+		],
+		"kind": "landmark",
+		"lat": 8.48216,
+		"lng": 4.5844,
+		"nearest_area": "Tanke",
+		"distance_km": 0.78,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/way/1036276640",
+		"coord_source": "https://www.openstreetmap.org/way/1036276640",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Kwara Hotel",
+		"aliases": [],
+		"kind": "landmark",
+		"lat": 8.482393,
+		"lng": 4.576138,
+		"nearest_area": "GRA",
+		"distance_km": 1.07,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q107355221",
+		"coord_source": "https://www.wikidata.org/wiki/Q107355221",
+		"checked_on": "2026-12-19",
+		"note": "Single source (Wikidata)."
+	},
+	{
+		"name": "Kwara Mall",
+		"aliases": [
+			"Shoprite",
+			"Shoprite Kwara Mall"
+		],
+		"kind": "landmark",
+		"lat": 8.49908,
+		"lng": 4.58612,
+		"nearest_area": "Fate",
+		"distance_km": 1.02,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047974729",
+		"coord_source": "https://www.openstreetmap.org/node/13047974729",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map, on Fate Road."
+	},
+	{
+		"name": "Michael Imoudu Institute",
+		"aliases": [
+			"Michael Imoudu",
+			"MINILS",
+			"Michael Imoudu National Institute for Labour Studies"
+		],
+		"kind": "school",
+		"lat": 8.43895,
+		"lng": 4.59546,
+		"nearest_area": "Offa Garage",
+		"distance_km": 2.24,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047974818",
+		"coord_source": "https://www.openstreetmap.org/node/13047974818",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Banquet Hall",
+		"aliases": [
+			"Ilorin Banquet Hall"
+		],
+		"kind": "landmark",
+		"lat": 8.48163,
+		"lng": 4.57573,
+		"nearest_area": "GRA",
+		"distance_km": 1.0,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13048286681",
+		"coord_source": "https://www.openstreetmap.org/node/13048286681",
+		"checked_on": "2026-12-19",
+		"note": "Mapped on Ahmadu Bello Way opposite Government House."
+	},
+	{
+		"name": "Baseball Park",
+		"aliases": [
+			"Baseball Park Adewole"
+		],
+		"kind": "park",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Adewole",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://en.wikipedia.org/wiki/Ilorin",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Wikipedia: a durbar venue in Adewole."
+	},
+	{
+		"name": "Emir's Palace",
+		"aliases": [
+			"Emirs Palace",
+			"Emir Palace",
+			"Emir of Ilorin's Palace",
+			"Palace of the Emir"
+		],
+		"kind": "landmark",
+		"lat": 8.49582,
+		"lng": 4.54987,
+		"nearest_area": "Ago",
+		"distance_km": 0.35,
+		"confidence": "high",
+		"source_url": "https://dailytrust.com/ilorin-the-emirs-palace-its-rich-history-memories/",
+		"coord_source": "https://www.openstreetmap.org/node/13048286714",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 20 m."
+	},
+	{
+		"name": "Ilorin Central Mosque",
+		"aliases": [
+			"Central Mosque",
+			"Ilorin Central Jumaat Mosque",
+			"Central Jumat Mosque",
+			"Ilorin Jummah Mosque"
+		],
+		"kind": "mosque",
+		"lat": 8.496686,
+		"lng": 4.548258,
+		"nearest_area": "Oja Oba",
+		"distance_km": 0.26,
+		"confidence": "high",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=13361",
+		"coord_source": "https://www.wikidata.org/wiki/Q109002578",
+		"checked_on": "2026-12-19",
+		"note": "Two Wikidata points agree within 150 m, beside the Emir's Palace."
+	},
+	{
+		"name": "Mosalasi Ojude Oba",
+		"aliases": [
+			"Ojude Oba Mosque"
+		],
+		"kind": "mosque",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Oja Oba",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=13361",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: in the frontage of the Emir's palace."
+	},
+	{
+		"name": "Sheikh Alimi Mosque",
+		"aliases": [
+			"Alimi Mosque"
+		],
+		"kind": "mosque",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Ago",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.ilorin.info/fullnews.php?id=13361",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "ilorin.info: inside Ago Market; Wikidata's point is 2.8 km away, so no point is kept."
+	},
+	{
+		"name": "Imam Gambari Mosque",
+		"aliases": [],
+		"kind": "mosque",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://ilorin.info/fullnews.php?id=37416",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "The article gives no area. Not placed."
+	},
+	{
+		"name": "Ummul Khairah Memorial Central Mosque",
+		"aliases": [
+			"Ummul Khairah Mosque"
+		],
+		"kind": "mosque",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Tanke",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://gazettengr.com/kwara-govt-denies-authorising-construction-of-mosque-beside-church/",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Reported beside the Catholic Diocese around Tanke Junction."
+	},
+	{
+		"name": "Catholic Bishop's House",
+		"aliases": [
+			"Catholic Diocese Tanke",
+			"Catholic Diocese"
+		],
+		"kind": "church",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Tanke",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://gazettengr.com/kwara-govt-denies-authorising-construction-of-mosque-beside-church/",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Reported around Tanke Junction."
+	},
+	{
+		"name": "St Joseph's Cathedral",
+		"aliases": [
+			"St Joseph Cathedral",
+			"St. Joseph's Cathedral",
+			"St Joseph Catholic Cathedral",
+			"Catholic Cathedral"
+		],
+		"kind": "church",
+		"lat": 8.48244,
+		"lng": 4.55781,
+		"nearest_area": "Unity",
+		"distance_km": 0.3,
+		"confidence": "high",
+		"source_url": "https://gcatholic.org/churches/africa/3002",
+		"coord_source": "https://www.wikidata.org/wiki/Q123054293",
+		"checked_on": "2026-12-19",
+		"note": "Wikidata point; GCatholic gives Taiwo Road."
+	},
+	{
+		"name": "St Barnabas Cathedral",
+		"aliases": [
+			"Cathedral Church of St Barnabas",
+			"Saint Barnabas Cathedral",
+			"St. Barnabas Cathedral"
+		],
+		"kind": "church",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://ilorin.info/fullnews.php?id=31189",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "Reported at Sabo-Oke; the building itself is not mapped."
+	},
+	{
+		"name": "All Souls Anglican Church",
+		"aliases": [
+			"All Souls Church",
+			"All Souls Fate"
+		],
+		"kind": "church",
+		"lat": null,
+		"lng": null,
+		"nearest_area": "Fate",
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://au.trip.com/travel-guide/destination/ilorin-20075",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "A travel listing gives only 'Fate Tanke'."
+	},
+	{
+		"name": "Chapel of Light",
+		"aliases": [
+			"Unilorin Chapel",
+			"Chapel of the Light",
+			"Unilorin Chapel of Light"
+		],
+		"kind": "church",
+		"lat": null,
+		"lng": null,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "low",
+		"source_url": "https://www.unilorin.edu.ng/wp-content/uploads/2025/12/Bulletin-November24-2025.pdf",
+		"coord_source": null,
+		"checked_on": "2026-12-19",
+		"note": "On the university's main campus. Not placed."
+	},
+	{
+		"name": "First ECWA Church",
+		"aliases": [
+			"First ECWA",
+			"ECWA Taiwo",
+			"ECWA Taiwo Road"
+		],
+		"kind": "church",
+		"lat": 8.48348,
+		"lng": 4.55842,
+		"nearest_area": "Unity",
+		"distance_km": 0.36,
+		"confidence": "high",
+		"source_url": "https://www.wikidata.org/wiki/Q125465340",
+		"coord_source": "https://www.openstreetmap.org/node/13048286704",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 10 m, on Ibrahim Taiwo Road."
+	},
+	{
+		"name": "ECWA Church Fate-Tanke",
+		"aliases": [
+			"ECWA Fate Tanke",
+			"ECWA Fate"
+		],
+		"kind": "church",
+		"lat": 8.49254,
+		"lng": 4.60404,
+		"nearest_area": "Fate",
+		"distance_km": 1.12,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13047975224",
+		"coord_source": "https://www.openstreetmap.org/node/13047975224",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Winners Chapel",
+		"aliases": [
+			"Winners Chapel Ilorin",
+			"Winners Chapel Gaa Imam",
+			"Living Faith Gaa Imam"
+		],
+		"kind": "church",
+		"lat": 8.46487,
+		"lng": 4.56462,
+		"nearest_area": "Gaa Akanbi",
+		"distance_km": 0.63,
+		"confidence": "high",
+		"source_url": "https://www.wikidata.org/wiki/Q125455856",
+		"coord_source": "https://www.openstreetmap.org/node/13048283344",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 100 m, on Gaa-Imam Road."
+	},
+	{
+		"name": "Winners Chapel Adewole",
+		"aliases": [],
+		"kind": "church",
+		"lat": 8.47839,
+		"lng": 4.51936,
+		"nearest_area": "Adewole",
+		"distance_km": 0.59,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13062038464",
+		"coord_source": "https://www.openstreetmap.org/node/13062038464",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	},
+	{
+		"name": "Emmanuel Baptist Church",
+		"aliases": [
+			"Emmanuel Baptist",
+			"Emmanuel Baptist Sabo Oke"
+		],
+		"kind": "church",
+		"lat": 8.48927,
+		"lng": 4.57292,
+		"nearest_area": "Maraba",
+		"distance_km": 0.67,
+		"confidence": "high",
+		"source_url": "https://www.wikidata.org/wiki/Q125403357",
+		"coord_source": "https://www.openstreetmap.org/node/13047975213",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 30 m, on Sabo Oke Road."
+	},
+	{
+		"name": "Unilorin Central Mosque",
+		"aliases": [
+			"University Central Mosque",
+			"University of Ilorin Central Mosque",
+			"Unilorin Mosque"
+		],
+		"kind": "mosque",
+		"lat": 8.47793,
+		"lng": 4.67097,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "high",
+		"source_url": "https://www.wikidata.org/wiki/Q111492537",
+		"coord_source": "https://www.openstreetmap.org/way/1147907307",
+		"checked_on": "2026-12-19",
+		"note": "Map point and Wikidata's point agree within 100 m."
+	},
+	{
+		"name": "Ganmo Central Mosque",
+		"aliases": [],
+		"kind": "mosque",
+		"lat": 8.41968,
+		"lng": 4.609959,
+		"nearest_area": null,
+		"distance_km": null,
+		"confidence": "medium",
+		"source_url": "https://www.wikidata.org/wiki/Q125455817",
+		"coord_source": "https://www.wikidata.org/wiki/Q125455817",
+		"checked_on": "2026-12-19",
+		"note": "Single source (Wikidata)."
+	},
+	{
+		"name": "Rhema Chapel",
+		"aliases": [
+			"Rhema Chapel Headquarters"
+		],
+		"kind": "church",
+		"lat": 8.48189,
+		"lng": 4.60499,
+		"nearest_area": "Tanke",
+		"distance_km": 1.66,
+		"confidence": "medium",
+		"source_url": "https://www.openstreetmap.org/node/13058358573",
+		"coord_source": "https://www.openstreetmap.org/node/13058358573",
+		"checked_on": "2026-12-19",
+		"note": "Named only on the map."
+	}
+]

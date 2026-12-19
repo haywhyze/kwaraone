@@ -3,7 +3,7 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getProviders, markUnavailable, shouldFallBack } from "@/lib/llm";
-import { findArea, loadAreas } from "@/lib/areas";
+import { matchArea } from "@/lib/areas";
 import { todayInKwara } from "@/lib/agent/prompt";
 
 // Job 9: the public report tracker. Counts per local government over the last 4 weeks, read from
@@ -178,7 +178,7 @@ export async function lookupTracker(input: { query: string; area?: string }, ori
 	const text = `${input.area ?? ""} ${input.query}`;
 	let lga = TRACKER_LGAS.find((l) => text.toLowerCase().includes(l.toLowerCase())) ?? null;
 	if (!lga) {
-		const area = findArea(text, await loadAreas());
+		const area = await matchArea(text);
 		lga = asLga(area?.lga);
 		if (area && !lga) {
 			return {
