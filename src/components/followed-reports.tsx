@@ -50,8 +50,6 @@ export function FollowedReports() {
 	);
 }
 
-const ALIGN = ["text-left", "text-center", "text-center", "text-right"];
-
 /**
  * Filed, Routed, Chased, Fixed, joined by the thread up to where the report has got to. Each stop
  * is ticked only from the report itself: an office it was sent to, a posted chase, the fix.
@@ -82,9 +80,14 @@ function MiniThread({ code, fixed }: { code: string; fixed: boolean }) {
 					</span>
 				))}
 			</span>
-			<span className="mt-1.5 flex text-xs">
+			{/* Each label sits under its dot: the dots are 16px wide and spread edge to edge. */}
+			<span className="relative mt-1.5 block h-4 text-xs leading-4">
 				{labels.map((label, i) => (
-					<span key={label} className={`flex-1 ${ALIGN[i]} ${i === current ? "font-bold text-ink" : "text-ink-3"}`}>
+					<span
+						key={label}
+						style={i === 0 ? { left: 0 } : i === 3 ? { right: 0 } : { left: `calc(8px + (100% - 16px) * ${i} / 3)`, transform: "translateX(-50%)" }}
+						className={`absolute top-0 whitespace-nowrap ${i === current ? "font-bold text-ink" : "text-ink-3"}`}
+					>
 						{label}
 						{!done[i] && <span className="sr-only"> (not yet)</span>}
 					</span>
