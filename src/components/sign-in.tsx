@@ -136,7 +136,7 @@ export function SignInForm({ reason, onDone, onCancel }: { reason?: string; onDo
 export function SignInSheet({ reason, onDone, onClose }: { reason?: string; onDone: () => void; onClose: () => void }) {
 	return (
 		<div className="fixed inset-0 z-[1100] flex items-end bg-black/40" role="dialog" aria-modal="true" aria-label="Sign in">
-			<div className="mx-auto max-h-dvh w-full max-w-xl overflow-y-auto rounded-t-2xl bg-surface p-4">
+			<div data-signin-sheet className="mx-auto max-h-dvh w-full max-w-xl overflow-y-auto rounded-t-2xl bg-surface px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
 				<SignInForm reason={reason} onDone={onDone} onCancel={onClose} />
 			</div>
 		</div>
