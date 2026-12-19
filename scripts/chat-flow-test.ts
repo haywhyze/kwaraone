@@ -1,7 +1,7 @@
 // Exercise the actual chat handler with a scripted provider and in-memory
 // job results. No network, model credits, session cookies or database writes.
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
+import { register } from "node:module";
 import test from "node:test";
 import { sendChat } from "../src/lib/chat-client.ts";
 import type { Pickup, PickupWalk } from "../src/lib/pickup.ts";
@@ -40,38 +40,26 @@ export function recordRouteFeedback(_previous: string, answer: string) {
 }
 
 test("model precedes job selection and votes, and a refusal never runs tools", async () => {
-	const replacements = new Set(["agent/tools", "agent/prompt", "llm", "fares", "miniapp/chat", "voice-server"]);
-	const hooks = registerHooks({
-		resolve(id, context, next) {
-			if (!id.startsWith("@/lib/")) return next(id, context);
-			const name = id.slice(6);
-			const url = replacements.has(name) ? import.meta.url : new URL(`../src/lib/${name}.ts`, import.meta.url).href;
-			return { url, shortCircuit: true };
-		},
-	});
-	try {
-		const { POST } = await import("../src/app/api/chat/route.ts");
-		async function chat(messages: { role: "user" | "assistant"; content: string; pickup?: Pickup }[]) {
-			calls.length = 0;
-			const res = await POST(new Request("http://localhost/api/chat", {
-				method: "POST", body: JSON.stringify({ messages }),
-			}));
-			assert.equal(res.status, 200);
-			return res.text();
-		}
-		const pickup = { stop: "Post Office", metres: 277 };
-		await chat([{ role: "user", content: "Post Office to Tanke" }]);
-		assert.deepEqual(calls, ["model", "lookup"]);
-		await chat([{ role: "user", content: "Tanke", pickup }]);
-		assert.equal(modelInput, "[Selected pickup: Post Office]\nTanke");
-		assert.deepEqual(calls, ["model", "lookup"]);
-		await chat([{ role: "user", content: "Post Office to Tanke" }, { role: "assistant", content: "Did I get this right?" }, { role: "user", content: "yes" }]);
-		assert.deepEqual(calls, ["model", "vote"]);
-		await chat([{ role: "user", content: "stop" }]);
-		assert.deepEqual(calls, ["model"]);
-	} finally {
-		hooks.deregister();
+	register("./chat-flow-loader.mjs", import.meta.url);
+	const { POST } = await import("../src/app/api/chat/route.ts");
+	async function chat(messages: { role: "user" | "assistant"; content: string; pickup?: Pickup }[]) {
+		calls.length = 0;
+		const res = await POST(new Request("http://localhost/api/chat", {
+			method: "POST", body: JSON.stringify({ messages }),
+		}));
+		assert.equal(res.status, 200);
+		await res.text();
 	}
+	const pickup = { stop: "Post Office", metres: 277 };
+	await chat([{ role: "user", content: "Post Office to Tanke" }]);
+	assert.deepEqual(calls, ["model", "lookup"]);
+	await chat([{ role: "user", content: "Tanke", pickup }]);
+	assert.equal(modelInput, "[Selected pickup: Post Office]\nTanke");
+	assert.deepEqual(calls, ["model", "lookup"]);
+	await chat([{ role: "user", content: "Post Office to Tanke" }, { role: "assistant", content: "Did I get this right?" }, { role: "user", content: "yes" }]);
+	assert.deepEqual(calls, ["model", "vote"]);
+	await chat([{ role: "user", content: "stop" }]);
+	assert.deepEqual(calls, ["model"]);
 });
 
 test("chat sends only stop and distance and restores the local geometry for the map", async t => {
