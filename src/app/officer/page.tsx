@@ -6,7 +6,6 @@ import { useLive } from "@/lib/use-live";
 import { Logo } from "@/components/ui";
 import { Evidence, ReportUpdate } from "@/components/report-update";
 import type { OfficerReport as Report } from "@/lib/officer";
-import { nextStage, STATUS } from "@/lib/report-lifecycle";
 
 type View = { office: string; reports: Report[]; minutes: number };
 
@@ -175,7 +174,6 @@ export default function OfficerPage() {
 }
 
 function ReportCard({ report: r, flash, onChange }: { report: Report; flash: boolean; onChange: () => Promise<void> }) {
-	const next = nextStage(r.status);
 	const unseen = r.status === "new" || r.status === "reopened";
 	const event = r.dispute ?? r.last_event;
 	const media = event?.media_url ?? r.fix_photo_url;
@@ -187,8 +185,8 @@ function ReportCard({ report: r, flash, onChange }: { report: Report; flash: boo
 				</Link>
 				{r.is_sample && <span className="rounded-tag bg-sample px-1.5 py-0.5 text-xs font-semibold uppercase text-sample-ink">sample</span>}
 				{r.chased && unseen && <span className="text-xs text-ink-3">Reminder sent</span>}
-				<span className={`rounded-tag px-2 py-1 text-xs font-semibold ${unseen ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-strong"}`}>
-					{STATUS[r.status]}
+				<span className={`max-w-full rounded-tag px-2 py-1 text-xs font-semibold break-words ${unseen ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-strong"}`}>
+					{r.status_label}
 				</span>
 			</div>
 			<p className="mt-2 text-sm break-words text-ink">{r.line}</p>
@@ -200,9 +198,9 @@ function ReportCard({ report: r, flash, onChange }: { report: Report; flash: boo
 				</div>
 			)}
 			{media && <Evidence url={media} />}
-			{next && (
+			{r.status !== "fixed" && (
 				<div className="mt-3">
-					<ReportUpdate key={next} code={r.code} action={next} onChange={onChange} />
+					<ReportUpdate key={r.updated_at} code={r.code} action="officer" updatedAt={r.updated_at} onChange={onChange} />
 				</div>
 			)}
 		</li>

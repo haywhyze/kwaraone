@@ -54,7 +54,7 @@ The list below is from before the cleanup.
 
 ## Report lifecycle checks · 19 Dec 2026
 
-The local checks used the chat model, an isolated PostgreSQL database with all migrations, local substitutes for Storage and Realtime, and separate 360px Chrome sessions. The database emitted both notifications and the pages refreshed by fallback polling. Hosted delivery and physical phones still need the check below. No demo reports were written to the live project.
+The first local checks used the chat model, an isolated PostgreSQL database with all migrations, local substitutes for Storage and Realtime, and separate 360px Chrome sessions. The database emitted both notifications and the pages refreshed by fallback polling. These checks preceded the live deployment. See the release entries below for hosted results.
 
 **Test phrases that passed**
 
@@ -67,13 +67,13 @@ The local checks used the chat model, an isolated PostgreSQL database with all m
 
 **Two-phone checklist for the coordinated release**
 
-Use the merged code and migration together. Keep the live database unchanged until the code is released. Use non-identifying test evidence because the timeline is public.
+Refresh both phones after release. Use non-identifying test evidence because the timeline is public. The updates below are examples. Officers can post any number of updates and mark a report fixed whenever the work is done.
 
 - [ ] On phone B sign in at /officer for KWARMA. On phone A tap the chat paperclip, choose a photo and send “Please report a deep pothole in Tanke, Ilorin.” Open the returned report link and keep that browser session. Confirm both phones show the same code and photo.
-- [ ] On B mark Received → Looking into it → Confirmed by staff or agent → Repair in progress → Fixed. Add a short note at each stage, a video at repair and a photo at fixed. On A check each step, note, time and attachment arrives without refreshing. Play the clip. Check the original GPS tags are absent. Photos are at most 1280 px and 950 KB, clips about 10 seconds or less, silent and at most 2 MB.
+- [ ] On B tap Post update. Check the suggestions describe the pothole. Pick one, edit it to “Surveying the pothole” and save. Write “Waiting for asphalt” in your own words. Include a note and video. Tap Mark fixed and confirm with a photo. On A check each step, note, time and attachment arrives without refreshing. Play the clip. Check the original GPS tags are absent. Photos are at most 1280 px and 950 KB, clips about 10 seconds or less, silent and at most 2 MB.
 - [ ] Open A’s link in a private tab on B. Check the timeline is readable and there is no dispute button. On A tap Dispute this fix. Check a blank note or missing file blocks submission. Enter “The hole is still open by the kerb”, choose a video and tap Reopen report.
-- [ ] On B check the alert, unseen count, reopened card, note and playable clip. On A verify the previous fix and evidence remain in the timeline. Check chat status with the actual code. Leave the report unacknowledged for the reminder interval, then repeat the stages to a second fix. Verify only one reminder for this cycle.
-- [ ] Repeat with a video at filing and a photo at dispute. Try an oversized file and check that no original is sent. Verify an ordinary text-only report still works.
+- [ ] On B check the alert, unseen count, reopened card, note and playable clip. On A verify the previous fix and evidence remain in the timeline. Ask “What’s happening with KW-1234?” using the actual code. Leave the report unacknowledged for the reminder interval. Open Post update and check suggestions reflect the dispute. Enter “Checking the kerb again” and mark fixed once more. Verify only one reminder for this cycle.
+- [ ] Repeat with a video at filing and a photo at dispute. Try an oversized file and check that no original is sent. Verify an ordinary text-only report still works. Try “Gutter for Tanke don block, water dey enter road” with KWEPA and check the suggestions concern drains. Verify Mark fixed also works with no intermediate steps.
 
 | time | brief | what changed | agent | test phrases passed |
 | ---- | ----- | ------------ | ----- | ------------------- |
@@ -141,3 +141,4 @@ Use the merged code and migration together. Keep the live database unchanged unt
 | 2026-12-19 04:31 WAT | Ilorin road planner | Post Office–GRA, Tanke–Unilorin, Offa Garage, Sango–Kwara Poly, Shao, Oko-Olowo and airport corridors. OSM roads, 483 junction points, 85 stops, KWARTMA access and state hours. Three Daily Trust fares, other fares, services and times marked sample. | Codex | 12/12 English and Pidgin chat phrases, 4,118 paths, 11 study junctions, mobile map, SQL and build passed. |
 | 2026-12-19 04:46 WAT | Yoruba voice benchmark | Five recordings across Whisper Large V3 Turbo, Large V3 and Chirp 3. All 15 requests completed, $0.006942 total. Audio and transcripts excluded from Git. | Codex | Pothole, rice and pharmacy failed. Chirp preserved fare and booking intent but missed Tanke. Approximate script WER without diacritics 91.5% / 91.5% / 57.4%. Typecheck passed, lint 6 existing warnings. |
 | 2026-12-19 04:52 WAT | Yoruba voice benchmark round 2 | Added --round2 for Gemini 3.8 Flash with fixed Kwara context and Scribe V2. 10/10 OpenRouter calls completed ($0.009175). | Codex | Gemini passed pothole, rice and fare, missed medicine and morning. Scribe passed rice, struggled with locations. Script WER without diacritics 12.8% and 34.0% respectively. Typecheck passed, lint 6 existing warnings. |
+| 2026-12-19 04:57 WAT | Flexible report progress | Released 20261219060000 after deploying the original code. Follow-up 20261219061000 lets officers post any number of editable updates or mark fixed directly. Haiku offers drafts from the current problem and recent public history only when the editor opens. | Codex | “What's happening with KW-8147?” returned Waiting for asphalt, then Reopened. “KW-8147 still no fix. How I fit dispute am?” gave the correct page and evidence instructions. Local 360px photo, video, draft editing, manual fallback, alert, dispute and second fix passed, as did API races, SQL and legacy history. |
