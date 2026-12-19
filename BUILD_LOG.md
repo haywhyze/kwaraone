@@ -52,6 +52,29 @@ The list below is from before the cleanup.
 - Sample data added on purpose, all is_sample and tagged: 60 tracker reports (KW-90001 to KW-90060), 10 jobs, 10 buy-and-sell items and 10 rentals.
 
 
+## Report lifecycle checks · 19 Dec 2026
+
+The local checks used the chat model, an isolated PostgreSQL database with all migrations, local substitutes for Storage and Realtime, and separate 360px Chrome sessions. The database emitted both notifications and the pages refreshed by fallback polling. Hosted delivery and physical phones still need the check below. No demo reports were written to the live project.
+
+**Test phrases that passed**
+
+- “Gutter for Tanke don block, water dey enter road” → KWEPA. Repeating it merged the reports.
+- “Please report a pothole near Unity roundabout” → KWARMA.
+- “Report a broken public streetlight in Gaa Akanbi to the government” → IBEDC and the electricity guide.
+- “Something dey wrong for my street” → one request for the problem and area. “Pipe burst for Fate, water dey run everywhere” → Water Corporation.
+- “What's happening with KW-3896?” → Confirmed by staff or agent, then Reopened after the dispute, with the latest note and Lagos date and time.
+- “KW-3896 still no fix. How I fit dispute am?” → instructions for the report page, no duplicate filing. Replace the local code with the current report code.
+
+**Two-phone checklist for the coordinated release**
+
+Use the merged code and migration together. Keep the live database unchanged until the code is released. Use non-identifying test evidence because the timeline is public.
+
+- [ ] On phone B sign in at /officer for KWARMA. On phone A tap the chat paperclip, choose a photo and send “Please report a deep pothole in Tanke, Ilorin.” Open the returned report link and keep that browser session. Confirm both phones show the same code and photo.
+- [ ] On B mark Received → Looking into it → Confirmed by staff or agent → Repair in progress → Fixed. Add a short note at each stage, a video at repair and a photo at fixed. On A check each step, note, time and attachment arrives without refreshing. Play the clip. Check the original GPS tags are absent. Photos are at most 1280 px and 950 KB, clips about 10 seconds or less, silent and at most 2 MB.
+- [ ] Open A’s link in a private tab on B. Check the timeline is readable and there is no dispute button. On A tap Dispute this fix. Check a blank note or missing file blocks submission. Enter “The hole is still open by the kerb”, choose a video and tap Reopen report.
+- [ ] On B check the alert, unseen count, reopened card, note and playable clip. On A verify the previous fix and evidence remain in the timeline. Check chat status with the actual code. Leave the report unacknowledged for the reminder interval, then repeat the stages to a second fix. Verify only one reminder for this cycle.
+- [ ] Repeat with a video at filing and a photo at dispute. Try an oversized file and check that no original is sent. Verify an ordinary text-only report still works.
+
 | time | brief | what changed | agent | test phrases passed |
 | ---- | ----- | ------------ | ----- | ------------------- |
 | 2026-12-18 14:20 WAT | Brief 1: deployed empty app | Next.js 16 + OpenNext on Workers scaffold, strict TS, Tailwind, ESLint flat config, images.unoptimized, no KV, manifest + 192/512 icons, Supabase (browser/server/admin) and Anthropic clients, .env.example, home page; deployed to kwaraone.elewu-adangba.workers.dev | Claude Code (Opus 5.5) | n/a (no chat yet); build, typecheck, lint, Workers preview passed |
@@ -113,3 +136,4 @@ The list below is from before the cleanup.
 | 2026-12-19 03:36 WAT | Deploy main and verify live | Published 699283d to app.kwaraone.workers.dev, version eee91cd1 (100%, BUILD_ID matched) | Codex | Typecheck, build, lint (6 warnings), places 2159/2159. All 24 job prompts replied. Passed rice prices, NIN steps, light token, synthetic letter, 360px map/tracker and KW-5517 (6/23/6). Failed source label for “Who dey sell yam tubers near Ilorin?” — different sample dates imply real posts and “latest on undated”. No live filing, booking, officer changes or cron trigger tested. |
 | 2026-12-19 03:42 WAT | Harvest listing labels | e5b1f54 groups by sample status and dates each source separately. Deployed app 0f8f8910 (100%, matching build ID). | Codex | Passed 5 label tests, typecheck, lint (6 existing warnings), 2159 place checks and build. Live “Who dey sell yam tubers near Ilorin?” passed via API and 360px UI (sample badge, one dated sample line). Cassava, groundnut, rice and keke source checks passed. Farmer-only and mixed results tested offline. |
 | 2026-12-19 03:47 WAT | Route planner | 29 stops across Post Office, Unity, Challenge, Offa Garage, Tanke–Unilorin, Sango–Fate, Mandate, UITH, GRA and airport corridors. Daily Trust (29 Dec 2025) covers Olunlade–Offa Garage, Olunlade–Post Office and Offa Garage–Mandate, vehicle unspecified. Other fares, walks and all times are sample. | Codex | 12/12 English and Pidgin phrases offline and in local chat, yes/no, 360px, places, harvest, four local SQL suites, typecheck, lint and build passed. |
+| 2026-12-19 04:20 WAT | Report lifecycle | Five officer stages, live timeline, public photo or silent video per filing and stage, reporter-only disputes, office alerts and a fresh reminder cycle. Migration 20261219060000 travels with the code. Live database untouched. | Codex | Passed the English and Pidgin phrases below, 360px resident and officer flows, API permissions and races, five local SQL suites, places, routes, harvest, typecheck, lint (six existing warnings) and build. Fixed a missing filing grant on fresh databases and incorrect chat instructions for disputes. |

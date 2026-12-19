@@ -4,9 +4,13 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLive } from "@/lib/use-live";
-import { AppHeader, Card, HeaderLink, PageError, PageLoading, Pill, SampleTag, SectionLabel, Steps, Timeline, TimelineItem } from "@/components/ui";
+import { AppHeader, Card, HeaderLink, PageError, PageLoading, Pill, SampleTag, SectionLabel, Timeline, TimelineItem } from "@/components/ui";
+import { Evidence, ReportUpdate } from "@/components/report-update";
+import { STATUS, STAGES, nextStage, type ReportEvent, type ReportStatus } from "@/lib/report-lifecycle";
 
 type Page = {
+	canAttach: boolean;
+	canDispute: boolean;
 	report: {
 		code: string;
 		category: string;
@@ -15,7 +19,7 @@ type Page = {
 		lga: string | null;
 		office: string | null;
 		office_source: string | null;
-		status: "new" | "seen" | "in_progress" | "fixed";
+		status: ReportStatus;
 		report_count: number;
 		created_at: string;
 		updated_at: string;
@@ -26,15 +30,16 @@ type Page = {
 		is_sample: boolean;
 		pinned: boolean;
 	};
-	events: { created_at: string; actor: "agent" | "officer" | "resident"; kind: string; text: string | null }[];
+	events: ReportEvent[];
 };
 
 const when = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const WHO = { agent: "KwaraOne", officer: "Officer", resident: "Resident" } as const;
-const day = (iso?: string | null) => (iso ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short" }).format(new Date(iso)) : null);
-const STATUS = { new: "New", seen: "Seen by office", in_progress: "In progress", fixed: "Fixed" } as const;
-const KIND = { filed: "Filed", routed: "Routed", merged: "Merged", notified: "Listed", chased: "Chased", seen: "Seen", fixed: "Fixed", replied: "Reply" } as Record<string, string>;
+const KIND: Record<string, string> = {
+	...STATUS, filed: "Filed", routed: "Routed", merged: "Merged", notified: "Listed",
+	chased: "Chased", replied: "Reply", evidence: "Resident evidence", reopened: "Fix disputed · Reopened",
+};
 
 export default function ReportPage() {
 	const { code } = useParams<{ code: string }>();
@@ -63,19 +68,16 @@ export default function ReportPage() {
 	if (!page) return error ? <PageError message={error} /> : <PageLoading label="Loading…" />;
 
 	const r = page.report;
-	// The report's journey in three steps, in the same words as its status.
-	const steps = [
-		{ label: STATUS.new, note: day(r.created_at) },
-		{ label: r.status === "in_progress" ? STATUS.in_progress : STATUS.seen, note: day(r.seen_at) },
-		{ label: STATUS.fixed, note: day(r.fixed_at) },
-	];
-	const current = r.status === "fixed" ? 2 : r.status === "new" ? 0 : 1;
+	const next = nextStage(r.status);
+	const reached = next ? STAGES.indexOf(next) : STAGES.length;
+	const legacyFix = r.status === "fixed" && !page.events.some((e) => e.kind === "fixed");
 
 	// When many residents report the same problem the log repeats itself: a "Merged" line and a
 	// reply to that resident each time. Show the latest merge only, with the full log one tap away.
 	const lastMerge = page.events.reduce((last, e, i) => (e.kind === "merged" ? i : last), -1);
 	const brief = page.events.filter((e, i) => (e.kind === "merged" ? i === lastMerge : !(e.kind === "replied" && page.events[i - 1]?.kind === "merged")));
 	const events = showAll ? page.events : brief;
+	const latestUpdate = events.findLast((e) => e.kind !== "replied");
 	return (
 		<div className="min-h-dvh bg-paper">
 			<AppHeader>
@@ -92,7 +94,30 @@ export default function ReportPage() {
 					{r.lga ? `, ${r.lga}` : ""} · <span className="capitalize">{r.category}</span>
 				</p>
 				<Card className="mt-5 px-4 pt-4 pb-3.5">
-					<Steps steps={steps} current={current} />
+					<div role="status">
+						<p className="text-lg font-semibold text-accent-strong">{STATUS[r.status]}</p>
+						<ol aria-label="Office stages" className="my-2 flex gap-1">
+							{STAGES.map((stage, i) => (
+								<li key={stage} aria-current={i === reached - 1 ? "step" : undefined}
+									className={`h-1.5 flex-1 rounded-full ${i < reached ? "bg-accent" : "bg-line"}`}>
+									<span className="sr-only">{STATUS[stage]}{i >= reached && " (not yet)"}</span>
+								</li>
+							))}
+						</ol>
+						<p className="text-sm text-ink-3">
+							{next ? reached === 0 ? "Waiting for the office to acknowledge this report." : `Next · ${STATUS[next]}` : `Marked fixed · ${when(r.fixed_at ?? r.updated_at)}`}
+						</p>
+					</div>
+					{latestUpdate && (
+						<a href="#latest-update" className="inline-flex min-h-11 items-center text-sm font-medium text-accent-strong underline underline-offset-2">
+							Latest update · {when(latestUpdate.created_at)}
+						</a>
+					)}
+					{(page.canAttach || page.canDispute) && (
+						<div className="mt-1">
+							<ReportUpdate key={r.fixed_at ?? r.code} code={r.code} action={page.canDispute ? "dispute" : "attach"} fixedAt={r.fixed_at} onChange={load} />
+						</div>
+					)}
 				</Card>
 				<div className="mt-3 flex flex-wrap items-center gap-2">
 					<Pill>
@@ -111,29 +136,27 @@ export default function ReportPage() {
 						</p>
 					)}
 					<p className="text-sm leading-normal text-ink-3">
-						Office from KwaraOne&apos;s directory notes{r.office_source ? ` (${r.office_source})` : ""}. Not confirmed routing: the office hasn&apos;t confirmed it receives these yet.
+						Office from KwaraOne&apos;s directory notes{r.office_source ? ` (${r.office_source})` : ""}. This directory doesn’t confirm that the office accepts reports here.
 					</p>
 				</div>
 
-				{r.status === "fixed" && (r.fix_note || r.fix_photo_url) && (
+				{legacyFix && (r.fix_note || r.fix_photo_url) && (
 					<div className="mt-5 rounded-control bg-accent-soft px-4 py-3 text-base leading-normal text-accent-strong">
 						{r.fix_note && <p>Office note: {r.fix_note}</p>}
-						{r.fix_photo_url && (
-							// eslint-disable-next-line @next/next/no-img-element
-							<img src={r.fix_photo_url} alt="Photo of the fix" className="mt-2 max-h-56 w-full rounded-tag object-cover" />
-						)}
+						{r.fix_photo_url && <Evidence url={r.fix_photo_url} />}
 					</div>
 				)}
 
 				<div className="mt-8">
-					<SectionLabel>Activity</SectionLabel>
+					<SectionLabel>Report timeline</SectionLabel>
 				</div>
 				<Card className="mt-2 px-4 py-4">
 					{page.events.length === 0 && <p className="text-base text-ink-3">Nothing logged yet.</p>}
 					<Timeline>
-						{events.map((e, i) => (
-							<TimelineItem key={i} tone={e.kind === "merged" ? "sample" : "accent"} meta={`${WHO[e.actor]} · ${when(e.created_at)}`}>
-								<span className="font-semibold">{KIND[e.kind] ?? e.kind}.</span> {e.text}
+						{events.map((e) => (
+							<TimelineItem key={e.id} tone={e.kind === "merged" ? "sample" : "accent"} meta={`${WHO[e.actor]} · ${when(e.created_at)}`}>
+								<span id={e === latestUpdate ? "latest-update" : undefined} className="scroll-mt-5 font-semibold">{KIND[e.kind] ?? e.kind}.</span> {e.text}
+								{e.media_url && <Evidence url={e.media_url} />}
 							</TimelineItem>
 						))}
 					</Timeline>
