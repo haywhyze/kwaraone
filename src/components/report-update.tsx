@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { prepareEvidence } from "@/lib/report-media";
-import { CLIP_SECONDS, STATUS, type Stage } from "@/lib/report-lifecycle";
+import { CLIP_SECONDS, STAGE_LIMIT, validStage } from "@/lib/report-lifecycle";
 
 export function Evidence({ url }: { url: string }) {
 	return /\.(mp4|webm)$/i.test(url) ? (
@@ -65,15 +65,16 @@ export function EvidencePicker({ media, disabled }: { media: ReturnType<typeof u
 	);
 }
 
-type Action = Stage | "attach" | "dispute";
+type Action = "in_progress" | "fixed" | "attach" | "dispute";
 
-export async function postUpdate(code: string, action: Action, media: File | null, note = "", fixedAt?: string | null) {
+export async function postUpdate(code: string, action: Action, media: File | null, note = "", version?: string | null, stage?: string) {
 	const form = new FormData();
 	form.set("action", action);
 	form.set("code", code);
 	if (media) form.set("media", media);
 	if (note.trim()) form.set("note", note.trim());
-	if (fixedAt) form.set("fixed_at", fixedAt);
+	if (version) form.set(action === "dispute" ? "fixed_at" : "updated_at", version);
+	if (stage) form.set("stage", stage);
 	const url = action === "attach" || action === "dispute" ? `/api/r/${code}` : "/api/officer";
 	const res = await fetch(url, { method: "POST", body: form }).catch(() => null);
 	if (res?.ok) return null;
@@ -81,40 +82,79 @@ export async function postUpdate(code: string, action: Action, media: File | nul
 	return body?.error ?? "Couldn’t save that. Check your connection and try again.";
 }
 
-export function ReportUpdate({ code, action, fixedAt, onChange }: {
-	code: string; action: Action; fixedAt?: string | null; onChange: () => Promise<void>;
+export function ReportUpdate({ code, action, fixedAt, updatedAt, onChange }: {
+	code: string; action: "officer" | "dispute" | "attach"; fixedAt?: string | null; updatedAt?: string; onChange: () => Promise<void>;
 }) {
-	const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState<Action | null>(null);
+	const [stage, setStage] = useState("");
+	const [suggestions, setSuggestions] = useState<string[] | null>(null);
+	const [loading, setLoading] = useState(false);
 	const [note, setNote] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	const media = useEvidence();
 	const dispute = action === "dispute";
-	const button = dispute ? "Dispute this fix" : action === "attach" ? "Add a photo or video" : `Mark as ${STATUS[action].toLowerCase()}`;
+	const button = dispute ? "Dispute this fix" : action === "attach" ? "Add a photo or video" : "Post update";
 	const primary = "min-h-11 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
 	const disabled = busy || media.preparing;
 
+	async function editProgress() {
+		setOpen("in_progress");
+		if (loading || suggestions) return;
+		setLoading(true);
+		const data = await fetch(`/api/officer/suggestions?code=${code}`, { method: "POST" })
+			.then((res) => res.ok ? res.json() as Promise<{ suggestions: string[] }> : null).catch(() => null);
+		setSuggestions(data?.suggestions ?? []);
+		setLoading(false);
+	}
+
 	function close() {
-		setOpen(false);
+		setOpen(null);
+		setStage("");
 		setNote("");
 		media.clear();
 		setError("");
 	}
 
-	if (!open) return <button type="button" onClick={() => setOpen(true)} className={primary}>{button}</button>;
+	if (!open) return action === "officer" ? (
+		<div className="flex flex-wrap gap-2">
+			<button type="button" onClick={editProgress} className={primary}>Post update</button>
+			<button type="button" onClick={() => setOpen("fixed")} className="min-h-11 rounded-control border border-line px-4 text-sm font-semibold text-accent-strong">Mark fixed</button>
+		</div>
+	) : <button type="button" onClick={() => setOpen(action)} className={primary}>{button}</button>;
+	const invalid = open === "in_progress" && !validStage(stage);
 	return (
 		<form className="space-y-2" onSubmit={async (e) => {
 			e.preventDefault();
-			if (disabled) return;
+			if (disabled || invalid) return;
 			setError("");
 			setBusy(true);
-			const failure = await postUpdate(code, action, media.file, note, fixedAt);
+			const failure = await postUpdate(code, open, media.file, note, dispute ? fixedAt : updatedAt, stage.trim());
 			if (failure) setError(failure);
 			else close();
 			await onChange();
 			setBusy(false);
 		}}>
-			<p className="font-semibold text-ink">{button}</p>
+			{open === "in_progress" ? (
+				<>
+					<label className="block text-sm font-semibold text-ink">
+						What’s happening now?
+						<input type="text" required value={stage} maxLength={STAGE_LIMIT} disabled={busy}
+							onChange={(e) => setStage(e.target.value)} placeholder="Write a short public update"
+							className="mt-1 block w-full rounded-control border border-line bg-surface px-3 py-2.5 text-base font-normal text-ink" />
+					</label>
+					{stage.trim() && invalid && <p className="text-sm text-danger">Describe the work, or cancel and choose Mark fixed to close the report.</p>}
+					<div aria-live="polite" className="text-sm text-ink-2">
+						{loading ? "Finding suggestions…" : suggestions?.length ? "AI suggestions · Choose only what’s true. You can edit it." : "Describe what your office is doing in your own words."}
+						<div className="mt-1 flex flex-wrap gap-1.5">
+							{suggestions?.map((label) => (
+								<button type="button" key={label} disabled={busy} onClick={() => setStage(label)}
+									className="min-h-11 max-w-full rounded-control bg-accent-soft px-3 py-2 text-left font-medium break-words text-accent-strong">{label}</button>
+							))}
+						</div>
+					</div>
+				</>
+			) : <p className="font-semibold text-ink">{open === "fixed" ? "Has the problem been fixed?" : button}</p>}
 			{action !== "attach" && (
 				<label className="block text-sm text-ink-2">
 					{dispute ? "What is still wrong? Add a note and evidence to reopen this report." : "Public note (optional)"}
@@ -125,8 +165,8 @@ export function ReportUpdate({ code, action, fixedAt, onChange }: {
 			<EvidencePicker media={media} disabled={busy} />
 			{error && <p role="alert" className="text-sm text-danger">{error}</p>}
 			<div className="flex gap-2">
-				<button type="submit" disabled={disabled || (dispute && !note.trim()) || ((dispute || action === "attach") && !media.file)} className={primary}>
-					{busy ? "Saving…" : dispute ? "Reopen report" : action === "attach" ? "Add evidence" : action === "fixed" ? "Confirm fixed" : "Save update"}
+				<button type="submit" disabled={disabled || invalid || (dispute && !note.trim()) || ((dispute || action === "attach") && !media.file)} className={primary}>
+					{busy ? "Saving…" : dispute ? "Reopen report" : action === "attach" ? "Add evidence" : open === "fixed" ? "Confirm fixed" : "Save update"}
 				</button>
 				<button type="button" disabled={disabled} onClick={close} className="min-h-11 px-3 text-sm text-ink-2 underline">Cancel</button>
 			</div>

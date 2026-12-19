@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { nextStage, PHOTO_BYTES, VIDEO_BYTES, STAGES, type ReportStatus } from "@/lib/report-lifecycle";
+import { PHOTO_BYTES, VIDEO_BYTES, validStage, type ReportEvent } from "@/lib/report-lifecycle";
 
 type Actor = { office: string } | { session: string; code: string };
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
@@ -59,6 +59,8 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 		const note = form.get("note") ?? "";
 		const media = form.get("media");
 		const fixedAt = form.get("fixed_at");
+		const stage = form.get("stage");
+		const expectedAt = form.get("updated_at");
 		if (!/^KW-\d{4,6}$/.test(code) || typeof action !== "string" || typeof note !== "string" || note.length > 500)
 			return fail("Check the report code, action and note.");
 		if (form.getAll("media").length > 1 || (media !== null && (!(media instanceof File) || !media.size)))
@@ -69,13 +71,16 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 		if (media && !ext) return fail("Choose a JPEG photo or a WebM or MP4 video.", 415);
 
 		const db = createSupabaseAdminClient();
-		const { data: report, error } = await db.from("reports").select("id, office, status, fixed_at").eq("code", code).maybeSingle();
+		const { data: report, error } = await db.from("reports").select("id, office, status, fixed_at, updated_at").eq("code", code).maybeSingle();
 		if (error) throw error;
 		if (!report) return fail("No report with that code.", 404);
 		if ("office" in actor) {
 			if (report.office !== actor.office) return fail("This is not your office’s report.", 403);
-			if (!STAGES.some((stage) => stage === action)) return fail("Unknown stage.");
-			if (nextStage(report.status as ReportStatus) !== action) return fail("Check the latest stage and try again.", 409);
+			if (report.status === "fixed" || !expectedAt || expectedAt !== report.updated_at)
+				return fail("This report has changed. Check the latest update.", 409);
+			if (action === "in_progress") {
+				if (typeof stage !== "string" || !validStage(stage)) return fail("Enter a short progress update.");
+			} else if (action !== "fixed" || stage !== null) return fail("Unknown action.");
 		} else {
 			const filing = await filingFor(report.id, actor.session);
 			if (!filing) return fail("Use the browser you reported from.", 403);
@@ -100,7 +105,7 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 			p_media_url: path ? bucket.getPublicUrl(path).data.publicUrl : null,
 		};
 		const result = "office" in actor
-			? await db.rpc("officer_act", { ...params, p_office: actor.office })
+			? await db.rpc("officer_act", { ...params, p_office: actor.office, p_stage: stage, p_expected_at: expectedAt })
 			: await db.rpc("resident_evidence", { ...params, p_session: actor.session, p_fixed_at: action === "dispute" ? fixedAt : null });
 		if (result.error) {
 			// Only remove a file on a definite rejection, never on an ambiguous network failure.
@@ -113,4 +118,12 @@ export async function submitReportUpdate(request: Request, actor: Actor) {
 	} catch {
 		return fail("That didn’t save. Check the latest update and try again.", 500);
 	}
+}
+
+// Read across a rolling migration (old events have no stage_label). Only these
+// fields may leave the server, even if more columns are added to report_events.
+export function publicTimeline(rows: ReportEvent[]) {
+	return rows.map(({ id, actor, kind, text, created_at, media_url, stage_label }) => ({
+		id, actor, kind, text, created_at, media_url, stage_label: stage_label ?? null,
+	})).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
 }

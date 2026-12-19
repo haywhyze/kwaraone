@@ -158,13 +158,20 @@ export async function runReportTool(name: string, rawInput: unknown, ctx: Report
 			.order("id", { ascending: false })
 			.limit(1)
 			.maybeSingle();
+		let status = STATUS[report.status as ReportStatus];
+		if (report.status === "in_progress") {
+			const { data: progress } = await supabase.from("report_events")
+				.select("stage_label").eq("report_id", report.id).eq("kind", "in_progress")
+				.order("id", { ascending: false }).limit(1).maybeSingle();
+			status = progress?.stage_label ?? status;
+		}
 		const { id: _omit, ...pub } = report;
 		void _omit;
 		const latest = last && {
 			...last,
 			created_at: new Date(last.created_at).toLocaleString("en-GB", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short" }) + " WAT",
 		};
-		return { ...ok({ ok: true, ...pub, status: STATUS[report.status as ReportStatus], latest, link: `${ctx.origin}/r/${code}` }), usedSample: report.is_sample };
+		return { ...ok({ ok: true, ...pub, status, latest, link: `${ctx.origin}/r/${code}` }), usedSample: report.is_sample };
 	}
 
 	if (name === "reply_to_resident") {

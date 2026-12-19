@@ -1,5 +1,5 @@
 import { getResidentSession } from "@/lib/session";
-import { filingFor, submitReportUpdate } from "@/lib/report-updates";
+import { filingFor, publicTimeline, submitReportUpdate } from "@/lib/report-updates";
 import type { ReportEvent } from "@/lib/report-lifecycle";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -14,7 +14,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 	const { data, error } = await createSupabaseAdminClient()
 		.from("reports")
 		.select(
-			"id, code, category, summary, area, lga, office, status, report_count, created_at, updated_at, seen_at, fixed_at, fix_note, fix_photo_url, is_sample, lat, offices(source), report_events(id, created_at, actor, kind, text, media_url)",
+			"id, code, category, summary, area, lga, office, status, report_count, created_at, updated_at, seen_at, fixed_at, fix_note, fix_photo_url, is_sample, lat, offices(source), report_events(*)",
 		)
 		.eq("code", code)
 		.maybeSingle();
@@ -22,7 +22,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 	if (!data) return Response.json({ error: "No report with that code." }, { status: 404 });
 
 	const { id, lat, offices, report_events, ...rest } = data as typeof data & { offices: { source: string | null } | null; report_events: ReportEvent[] };
-	const events = [...report_events].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
+	const events = publicTimeline(report_events);
 	const session = await getResidentSession();
 	const filing = session ? await filingFor(id, session) : null;
 	return Response.json(
