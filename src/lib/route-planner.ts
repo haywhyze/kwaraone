@@ -164,8 +164,8 @@ export function planRoute(input: FareInput, rows: FareRow[], areas: Area[], plac
 	if (minutes !== null && !trip && (bestTrip(graph, from, to, mode) || infer(null))) {
 		return plain(night + (yo ? " Mi ò rí ọkọ fún àsìkò yẹn. Ṣé ẹ lè yí àkókò padà?" : " I have no suitable route at that time. Could you travel earlier or later?"), true);
 	}
-	for (const stop of [from, to]) {
-		if (inferred) break;
+	const accessStops = inferred ? [] : [from, to];
+	for (const stop of accessStops) {
 		const hub = accessWalks[stop];
 		if (!hub) continue;
 		const path = stop === from ? [stop, hub] : [hub, stop];
