@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import type { Area } from "../src/lib/areas.ts";
 import type { Place } from "../src/lib/places.ts";
 import type { FareRow } from "../src/lib/transit.ts";
+import type { JunctionMap } from "../src/lib/junction-graph.ts";
+import { sampleTotalRange } from "../src/lib/fare-model.ts";
 import { formatDistance, mapLegs, type NetworkData } from "../src/lib/trip-map.ts";
 
 await import("./alias-loader.mjs");
@@ -33,6 +35,7 @@ function check(ok: unknown, message: string) {
 }
 
 const network: NetworkData = JSON.parse(readFileSync(new URL("../public/ilorin-trips.json", import.meta.url), "utf8"));
+const junctionMap: JunctionMap = JSON.parse(readFileSync(new URL("../public/ilorin-routing.json", import.meta.url), "utf8"));
 const cases: [string, string[], string | null][] = [
 	["Post Office to Tanke", ["Post Office → Tanke", "Take a cab to Tanke Junction (₦400 to ₦450)."], "₦400 to ₦450"],
 	["how I go reach Unilorin from Offa Garage", ["Offa Garage → University of Ilorin", "1. Take a keke to Tipper Garage", "2. Take a cab to University of Ilorin", "about 52 min."], "₦1,100 to ₦1,200"],
@@ -69,6 +72,20 @@ const cases: [string, string[], string | null][] = [
 	["Kwara State Library to Tanke", ["1. Walk to Post Office (259 m).", "Take a cab to Tanke Junction"], "₦400 to ₦450"],
 	["Tanke to Baboko Market", ["4. Walk to Baboko Market (654 m)."], "₦800 to ₦900"],
 	["Walk from Post Office to Tanke", ["Walk to Tanke Junction (3.2 km).", "about 43 min."], "₦0"],
+	["J1818779405 to J3460498828", ["Take a keke", "Murtala Muhammad Road (J3460498828)", "Sample route inferred", "about 18 min."], "₦350 to ₦400"],
+	["Abeg, how I go reach J3460498828 from J1818779405?", ["J1818779405 → J3460498828", "Confirm the destination and fare"], "₦350 to ₦400"],
+	["Charter a cab from J1818779405 to J3460498828", ["Charter a cab", "Sample route inferred"], "₦2,100 to ₦2,300"],
+	["J1818779405 to J3460498828 tonight", ["Take a cab", "Sample route inferred"], "₦500 to ₦600"],
+	["Bike from J1818779405 to J937788438", ["Take an okada", "Sample route inferred"], "₦1,000 to ₦1,100"],
+	["Cab from J937788438 to Tanke", ["Take a cab", "Sample route inferred", "about 69 min."], "₦700 to ₦800"],
+	["J937788438 to Sobi Hill", ["Take a keke", "Sample route inferred"], "₦500 to ₦600"],
+	["Walk from J3460498828 to Tanke", ["Walk to Tanke Junction (3.5 km)."], "₦0"],
+	["Walk from J1818779405 to J3460498828", ["Which other stop"], null],
+	["J2139319513 to J2477691202", ["Offa Garage → Fate", "Sample route inferred"], "₦400 to ₦450"],
+	["CBN Junction to Stadium Road Junction", ["Take a keke", "Sample route inferred"], "₦350 to ₦400"],
+	["Tanke to Fate tonight", ["Take a cab", "Sample route inferred"], "₦250 to ₦300"],
+	["J3460498828 to Post Office by keke", ["Take a keke", "Sample route inferred"], "₦100 to ₦150"],
+	["Okada from J3460498828 to Tanke", ["Which other stop"], null],
 ];
 
 for (const [query, phrases, total] of cases) {
@@ -80,8 +97,14 @@ for (const [query, phrases, total] of cases) {
 		check(!/shared seat|\(rounded\)|each extra km|20% less/i.test(reply), detail);
 		check(!missing && steps > 0 && steps <= 4 && reply.endsWith("Did I get this right?"), detail);
 		const token = reply.match(/^\/map\?trip=(\S+)$/m)?.[1];
-		const legs = token && mapLegs(token, network);
+		const legs = token && mapLegs(token, token.includes("-j") ? junctionMap : network);
 		if (!legs) throw new Error(detail);
+		if (legs[0]?.inferred) {
+			const leg = legs[0];
+			check(legs.length === 1 && reply.startsWith(leg.from + " → " + leg.to), detail);
+			check(leg.mode === "walk" || (leg.fare && reply.includes("Sample route inferred") &&
+				total === sampleTotalRange(leg.fare.min, leg.fare.max)), detail);
+		}
 		check(legs.every(l => l.metres > 0 && l.minutes > 0), detail);
 		const minutes = legs.reduce((sum, l) => sum + l.minutes, 0);
 		check(reply.includes(`Total fare ${total} · about ${minutes} min.`), detail);
@@ -131,6 +154,9 @@ const published: FareRow = {
 const withPublished = transitGraph([...rows, published], areas, places);
 const direct = bestTrip(withPublished, "Fate", "Tanke", "keke");
 check(direct?.legs.length === 1 && direct.min === 900 && !direct.legs[0]?.isSample, "published fare and fewest changes");
+const priority = planRoute({ query: "Keke from J2477691202 to J5582380489" }, [...rows, published], areas, places);
+check(priority.reply.includes("Test fixture") && priority.reply.includes("₦900 to ₦950") &&
+	!priority.reply.includes("inferred"), "named junction codes retain their published fare");
 const transfer = trip("Offa Garage", "Post Office");
 check(transfer?.legs[0]?.to === "Challenge" && transfer.min === 400 && transfer.max === 500, "cheapest transfer among equal ride counts");
 const unknown = planRoute({ query: cases[10]![0], from: "Tanke", to: "Fate" }, rows, areas, places);
@@ -163,13 +189,15 @@ mapped("Sango to Kwara Poly", "Kwara State Polytechnic");
 mapped("Oko Olowo to Adeta", "Oko-Olowo Junction");
 mapped("Airport Junction to Tanke", "Ilorin International Airport");
 mapped("Geri Alimi Interchange to Mandate", "Take a keke");
-const coded = mapped("J3460498828 to Tanke", "Walk to Post Office");
+const coded = mapped("J3460498828 to Tanke", "Take a keke to Tanke Junction");
+check(!coded.includes("Walk") && coded.includes("Sample route inferred"), coded);
 check(routeFeedback(coded, "yes")?.vote === "yes", "junction code feedback");
-for (const q of ["J1810724465 to Tanke", "J999999999 to Tanke", "J937788438 to Tanke", "Atlantis to Offa Garage"]) {
+for (const q of ["J1810724465 to Tanke", "J999999999 to Tanke", "J937788438 to J999999999", "Atlantis to Offa Garage"]) {
 	const r = route(q);
 	check(r.missing && !r.reply.includes("/map") && !r.reply.includes("₦") && r.reply.split("?").length === 2, q + "\n" + r.reply);
 }
 for (const q of ["Okada from Offa Garage to Tanke at 21:00", "Keke from Tanke to Post Office by 5:59am",
+	"Keke from J937788438 to Tanke tonight", "Keke from J1818779405 to J3460498828 at 8:43 pm",
 	"Keke from Post Office to Tanke at 8:55 pm", "okada from Tanke to Fate tonight", "Keke from Tanke to Post Office at 2:30 AM"]) {
 	const r = route(q);
 	check(r.missing && r.reply.includes("9 pm to 6 am") && !r.reply.includes("/map?trip="), q + "\n" + r.reply);
@@ -191,7 +219,7 @@ for (const name of ["Oja-Oba Pakata", "Offa Garage Roundabout", "Tanke Junction"
 }
 console.log("PASS road distances, timed trips, all 11 study junctions, walking, map codes, and follow-ups");
 
-const { distancePrice, roundFare, sampleFare, sampleTotalRange } = await import("../src/lib/fare-model.ts");
+const { distancePrice, roundFare, sampleFare } = await import("../src/lib/fare-model.ts");
 const close = (actual: number, expected: number) => Math.abs(actual - expected) < 1e-8;
 check(close(distancePrice(100, 1000), 100) && close(distancePrice(100, 2000), 180), "₦100 then ₦80 example");
 check(close(distancePrice(200, 3000), 488), "₦200 + ₦160 + ₦128 before rounding");
@@ -265,6 +293,12 @@ const oldQuestion = "I don't have a route for Ojagboro Market yet. Is it near Ip
 const oldRepeat = "I can't place your destination yet. Is it near Ipata or another stop?\nKwaraOne stops, written 2026-12-19.";
 const yesAfter = "Yes, it is just after Ipata";
 const yoruba = replay(original);
+const inferredYo = replay("Láti J1818779405 sí J3460498828");
+check(replay("Abeg, how I go reach J3460498828 from J1818779405?").includes("Sample route inferred"), "Pidgin junction request");
+check(replay("Keke from J1818779405 to J3460498828 tonight").includes("9 pm to 6 am"), "timed junction request");
+check(!routeRequest(turns("Report a pothole from J1818779405 to J3460498828")), "leave incident reports to the agent");
+check(inferredYo.includes("Àpẹẹrẹ ọ̀nà") && inferredYo.includes("₦350 sí ₦400") &&
+	routeFeedback(inferredYo, "Rárá")?.vote === "no" && !speechText(inferredYo).includes("trip="), inferredYo);
 check(yoruba.startsWith("Tanke → Ojagboro Market\n1. Ẹ wọ kẹ̀kẹ́ lọ sí Post Office") &&
 	yoruba.includes("2. Ẹ wọ kẹ̀kẹ́ mìíràn kọjá Ipata lọ sí Ojagboro Market") && !yoruba.includes("\n3. ") &&
 	yoruba.includes("Àpapọ̀ owó ọkọ ₦600 sí ₦700 · nǹkan bí ìṣẹ́jú 29.") && yoruba.endsWith("Ṣé ó tọ́?"), yoruba);
