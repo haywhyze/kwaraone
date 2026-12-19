@@ -1,3 +1,4 @@
+import { authorLabel, signReview } from "@/lib/auth/types";
 import "server-only";
 
 import type Anthropic from "@anthropic-ai/sdk";
@@ -264,7 +265,7 @@ async function findArtisan(input: z.infer<typeof FindInput>): Promise<ToolOutcom
 					services: p.offerings.map((o) => ({ title: o.title, rough_price: [money(o.price_min), money(o.price_max)].filter(Boolean).join("–"), unit: o.unit })),
 				};
 			}),
-			reviews_note: "Ratings and reviews come only from residents whose job was booked through KwaraOne and marked done. Give the average and the number of reviews; you may quote a recent review's stars and text. Reviews are anonymous: never say or guess who wrote one.",
+			reviews_note: "Ratings and reviews come only from residents whose job was booked through KwaraOne and marked done. Give the average and the number of reviews; you may quote a recent review's stars and text. Older reviews are anonymous; a newer one may carry by (display name and home area) and phone_verified_demo: you may say 'by <name>, <area> (phone verified, demo)' exactly as given. Never guess who wrote one.",
 			source: "KwaraOne artisan list (sample data), rough prices only; the artisan quotes the real price.",
 		},
 		inTrade.some((p) => p.is_sample),
@@ -353,9 +354,11 @@ async function review(input: z.infer<typeof ReviewInput>, ctx: MiniAppContext): 
 	const { row } = found;
 	if (row.status === "reviewed") return refuse(`${row.code} already has a review. Each finished job takes one review.`);
 	if (row.status !== "done") return refuse(`${row.code} is ${row.status}. Only a finished job can be reviewed: they can review it once the artisan marks it done.`);
-	const saved = await reviewRequest({ code: row.code, actor: "agent", stars: input.stars, text: input.text });
+	// Reviews carry the reviewer's display name and home area, so they need a signed-in resident (demo identity).
+	if (!ctx.identity) return refuse(`They must sign in before leaving a review, so it shows their name and area. Tell them to sign in at ${ctx.signInUrl ?? "/signin"} (a demo sign-in: no SMS is sent) and then send the review again. Do not save anything yet.`);
+	const saved = await reviewRequest({ code: row.code, actor: "agent", stars: input.stars, text: signReview(input.text, ctx.identity) });
 	const rating = (await providerRatings([row.provider_id])).get(row.provider_id)!;
-	return ok({ code: saved.code, status: saved.status, stars: saved.rating, artisan_rating_now: ratingText(rating), message: "Review saved. Thank them." });
+	return ok({ code: saved.code, status: saved.status, stars: saved.rating, artisan_rating_now: ratingText(rating), reviewed_as: authorLabel(ctx.identity), message: "Review saved under their display name and area. Thank them." });
 }
 
 // ---- Artisan (provider) tools ----

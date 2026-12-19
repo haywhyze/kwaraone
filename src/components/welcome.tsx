@@ -46,6 +46,58 @@ function Arrow() {
 	);
 }
 
+/** Every service by group: live ones are buttons that hand an example to the chat box; the rest are listed as coming soon. */
+export function ServiceList({ onPick, disabled, className = "" }: { onPick: (text: string) => void; disabled: boolean; className?: string }) {
+	return (
+		<Card className={`divide-y divide-line overflow-hidden ${className}`}>
+			{GROUPS.map((group) => {
+				const jobs = JOBS.filter((j) => j.group === group.id);
+				const live = jobs.filter(isLive);
+				const soon = jobs.filter((j) => !isLive(j));
+				return (
+					<div key={group.id} className="px-4 pt-3.5 pb-2">
+						<p className="text-base font-semibold text-ink">{group.title}</p>
+						{live.length > 0 && (
+							<ul className="mt-1.5 space-y-1 text-base text-ink">
+								{live.map((j) => (
+									<li key={j.id}>
+										{j.examples[0] ? (
+											<button
+												type="button"
+												disabled={disabled}
+												onClick={() => onPick(j.examples[0]!)}
+												className="flex min-h-11 w-full items-center justify-between gap-3 rounded-tag px-2 text-left hover:bg-sunken active:bg-accent-soft"
+											>
+												{j.title}
+												<Arrow />
+											</button>
+										) : (
+											j.title
+										)}
+									</li>
+								))}
+							</ul>
+						)}
+						{soon.length > 0 && (
+							<details className="group mt-0.5">
+								<summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-ink-3 select-none [&::-webkit-details-marker]:hidden">
+									<span className="group-open:hidden">Coming soon ({soon.length}) ▸</span>
+									<span className="hidden group-open:inline">Coming soon ({soon.length}) ▾</span>
+								</summary>
+								<ul className="mb-2 space-y-1 text-sm text-ink-2">
+									{soon.map((j) => (
+										<li key={j.id}>{j.title}</li>
+									))}
+								</ul>
+							</details>
+						)}
+					</div>
+				);
+			})}
+		</Card>
+	);
+}
+
 export function Suggestions({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
 	return (
 		<section className="mx-auto mt-6 max-w-3xl pb-8 sm:mt-8">
@@ -100,52 +152,7 @@ export function Suggestions({ onPick, disabled }: { onPick: (text: string) => vo
 						<path d="M6 9l6 6 6-6" />
 					</svg>
 				</summary>
-				<Card className="mt-3 divide-y divide-line overflow-hidden">
-					{GROUPS.map((group) => {
-						const jobs = JOBS.filter((j) => j.group === group.id);
-						const live = jobs.filter(isLive);
-						const soon = jobs.filter((j) => !isLive(j));
-						return (
-							<div key={group.id} className="px-4 pt-3.5 pb-2">
-								<p className="text-base font-semibold text-ink">{group.title}</p>
-								{live.length > 0 && (
-									<ul className="mt-1.5 space-y-1 text-base text-ink">
-										{live.map((j) => (
-											<li key={j.id}>
-												{j.examples[0] ? (
-													<button
-														type="button"
-														disabled={disabled}
-														onClick={() => onPick(j.examples[0]!)}
-														className="flex min-h-11 w-full items-center justify-between gap-3 rounded-tag px-2 text-left hover:bg-sunken active:bg-accent-soft"
-													>
-														{j.title}
-														<Arrow />
-													</button>
-												) : (
-													j.title
-												)}
-											</li>
-										))}
-									</ul>
-								)}
-								{soon.length > 0 && (
-									<details className="group mt-0.5">
-										<summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-ink-3 select-none [&::-webkit-details-marker]:hidden">
-											<span className="group-open:hidden">Coming soon ({soon.length}) ▸</span>
-											<span className="hidden group-open:inline">Coming soon ({soon.length}) ▾</span>
-										</summary>
-										<ul className="mb-2 space-y-1 text-sm text-ink-2">
-											{soon.map((j) => (
-												<li key={j.id}>{j.title}</li>
-											))}
-										</ul>
-									</details>
-								)}
-							</div>
-						);
-					})}
-				</Card>
+				<ServiceList className="mt-3" disabled={disabled} onPick={onPick} />
 			</details>
 			<p className="mt-3 flex items-center justify-between gap-2 border-t border-line px-2 pt-2 text-sm">
 				<Link href="/demand" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">

@@ -1,3 +1,4 @@
+import { getIdentity, signInLink } from "@/lib/auth/server";
 import { YORUBA_FEEDBACK, YORUBA_PROMPT, type SpeechTicket } from "@/lib/yoruba";
 import { issueSpeech } from "@/lib/voice-server";
 import { routeRequest } from "@/lib/route-request";
@@ -62,8 +63,9 @@ export async function POST(request: Request) {
 		userText: history.filter((m) => m.role === "user").map((m) => m.content).join("\n"),
 		lastUser: history.at(-1)?.content ?? "",
 		lastAssistant: history.findLast((m) => m.role === "assistant")?.content ?? "",
+		identity: await getIdentity(),
 	};
-	const miniCtx = { ...mini.ctx, lastAssistant: reportCtx.lastAssistant };
+	const miniCtx = { ...mini.ctx, lastAssistant: reportCtx.lastAssistant, identity: reportCtx.identity, signInUrl: signInLink(reportCtx.origin) };
 	const encoder = new TextEncoder();
 
 	const body = new ReadableStream<Uint8Array>({

@@ -1,4 +1,5 @@
-import { addComment, addPost, BoardError, flagPost, getFeed, likeCard } from "@/lib/board";
+import { getIdentity } from "@/lib/auth/server";
+import { addComment, addPost, BoardError, flagPost, getFeed, likeCard, SignInNeeded } from "@/lib/board";
 import { getResidentSession, newResidentSessionCookie } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -26,13 +27,14 @@ export async function POST(request: Request) {
 		headers.append("Set-Cookie", fresh.header);
 	}
 	try {
-		if (input.action === "post") await addPost({ area: input.area, kind: input.kind, body: input.body }, session);
+		if (input.action === "post") await addPost({ area: input.area, kind: input.kind, body: input.body }, session, await getIdentity());
 		else if (input.action === "like") await likeCard(input.key, session);
-		else if (input.action === "comment") await addComment(input.key, input.body, session);
+		else if (input.action === "comment") await addComment(input.key, input.body, session, await getIdentity());
 		else if (input.action === "flag") await flagPost(input.key);
 		else return Response.json({ error: "Bad request." }, { status: 400 });
 		return Response.json({ ok: true }, { headers });
 	} catch (err) {
+		if (err instanceof SignInNeeded) return Response.json({ error: err.message, signIn: true }, { status: 401, headers });
 		if (err instanceof BoardError) return Response.json({ error: err.message }, { status: 400, headers });
 		console.error("board action failed", err);
 		return Response.json({ error: "That didn't go through. Try again in a moment." }, { status: 500, headers });
