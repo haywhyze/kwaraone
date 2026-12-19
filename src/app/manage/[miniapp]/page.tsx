@@ -7,6 +7,7 @@ import { ProviderChat } from "@/components/provider-chat";
 import { getMiniApp } from "@/lib/miniapps";
 import { useLive } from "@/lib/use-live";
 import TutorConsole from "./tutor-console";
+import { Logo } from "@/components/ui";
 
 type Action = { action: string; label: string; needs: "amount" | "scheduled_at" | null };
 type Req = {
@@ -121,8 +122,8 @@ function ProviderConsole() {
 	return (
 		<div className="min-h-dvh bg-neutral-50 pb-10">
 			<header className="sticky top-0 z-10 flex items-center gap-2 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur">
-				<Link href="/" aria-label="KwaraOne home" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-700 text-sm font-bold text-white">
-					K
+				<Link href="/" aria-label="KwaraOne home" className="shrink-0">
+					<Logo />
 				</Link>
 				<div className="min-w-0 flex-1">
 					<p className="truncate text-sm font-semibold text-neutral-900">
