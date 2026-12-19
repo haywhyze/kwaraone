@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
+import { findWorshipPlaces } from "@/lib/worship";
 import { lookupMotorPark } from "@/lib/motorpark";
 import { lookupReps } from "@/lib/reps";
 import { lookupPrice } from "@/lib/prices";
@@ -166,6 +167,10 @@ async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): P
 	}
 	if (job.id === "pharmacy") {
 		const places = await findHealthPlaces({ ...input, said: ctx.lastUser });
+		return result(places.data, places.usedSample);
+	}
+	if (job.id === "mosque") {
+		const places = await findWorshipPlaces({ ...input, said: ctx.lastUser });
 		return result(places.data, places.usedSample);
 	}
 

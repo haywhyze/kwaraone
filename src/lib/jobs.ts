@@ -555,12 +555,13 @@ export const JOBS: Job[] = [
 	},
 	{
 		id: "mosque",
-		shape: "soon",
+		shape: "lookup",
 		plannedShape: "lookup",
 		group: "home",
-		title: "Mosque times and events",
-		description: "Prayer times and mosque events.",
-		examples: ["What time is Jumat prayer at the central mosque?", "Mosque wey dey near Tanke?", "Any tafsir this Ramadan?"],
+		title: "Mosque, church and hall finder",
+		description:
+			"Find the nearest mosques, churches and event halls to an area in Ilorin, from OpenStreetMap, with distance in km. No prayer, service or event times and no prices. Call lookup with job mosque, their words as query and the area if they gave one.",
+		examples: ["Mosque near Tanke", "Church close to GRA", "Which hall dey near Gaa Akanbi?"],
 	},
 	{
 		id: "waste",
