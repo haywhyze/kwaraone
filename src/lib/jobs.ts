@@ -629,8 +629,8 @@ export const JOBS: Job[] = [
 		group: "home",
 		title: "Neighbourhood board",
 		description:
-			"What is happening in one neighbourhood: residents' posts, reports and fixes, items for sale and jobs for that area, on the board page. Call lookup with job notices and the area as area (or their words as query). You cannot post for them: if they ask you to post, still call lookup for that area, say posting is done with the Post button on the board page and give the link. Liking, commenting and flagging are on the board page too. No private messages or phone numbers.",
-		examples: ["What's happening in Tanke?", "Wetin dey happen for Gaa Akanbi?", "Show me the Fate neighbourhood board"],
+			"What is happening in one neighbourhood: residents' posts, reports and fixes, items for sale and jobs for that area, on the board page. Call lookup with job notices and the area as area (or their words as query). To post for them (\"post on the Tanke board: ...\", \"put am for Gaa Akanbi board: ...\"), call post_to_board with the area and their exact words instead; it is not a water, waste or notice alert. Liking, commenting and flagging are on the board page. No private messages or phone numbers.",
+		examples: ["What's happening in Tanke?", "Post on the Tanke board: water truck is at the junction now", "Wetin dey happen for Gaa Akanbi?"],
 	},
 	{
 		id: "watch",

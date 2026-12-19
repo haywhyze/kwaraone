@@ -49,7 +49,7 @@ function Card({ card, ready, onChange, onNotice }: { card: BoardCard; ready: boo
 	const who = card.who.replace(/\s*\(sample\)$/i, "");
 
 	return (
-		<article data-card={card.type} className="rounded-bubble border border-line bg-surface p-4">
+		<article id={`card-${card.key}`} data-card={card.type} className="scroll-mt-20 rounded-bubble border border-line bg-surface p-4">
 			<div className="flex items-start gap-3">
 				<span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-base font-bold text-accent-strong">
 					{who.charAt(0).toUpperCase()}
@@ -132,6 +132,8 @@ export default function BoardPage() {
 	const [body, setBody] = useState("");
 	const [sending, setSending] = useState(false);
 	const area = useRef<string | null>(null);
+	const scrolled = useRef(false);
+	const wantedPost = useRef<string | null>(null);
 
 	const load = useCallback(async (next?: string) => {
 		if (next !== undefined) area.current = next;
@@ -141,11 +143,24 @@ export default function BoardPage() {
 		area.current = data.area;
 		setError(null);
 		setFeed(data);
-		window.history.replaceState(null, "", `/board?area=${encodeURIComponent(data.area)}`);
+		// A link from chat names one post (?post=<id>): keep it in the address until the area changes, and scroll to it once.
+		const wanted = wantedPost.current;
+		const shown = wanted && data.cards.some((c) => c.key === `post:${wanted}`);
+		window.history.replaceState(null, "", `/board?area=${encodeURIComponent(data.area)}${shown ? `&post=${wanted}` : ""}`);
+		if (shown && !scrolled.current) {
+			scrolled.current = true;
+			window.requestAnimationFrame(() => {
+				const el = document.getElementById(`card-post:${wanted}`);
+				el?.scrollIntoView({ block: "center" });
+				el?.classList.add("border-accent", "border-2");
+			});
+		}
 	}, []);
 
 	useEffect(() => {
-		void load(new URLSearchParams(window.location.search).get("area") ?? "");
+		const params = new URLSearchParams(window.location.search);
+		wantedPost.current = params.get("post");
+		void load(params.get("area") ?? "");
 		const timer = window.setInterval(() => void load(), 30000); // the live dot: the feed refreshes itself
 		return () => window.clearInterval(timer);
 	}, [load]);
@@ -174,7 +189,10 @@ export default function BoardPage() {
 							<span className="relative inline-flex size-2.5 rounded-full bg-accent" />
 						</span>
 						<span className="sr-only">Neighbourhood</span>
-						<select data-area-picker value={feed?.area ?? ""} onChange={(e) => void load(e.target.value)} className="min-h-11 min-w-0 flex-1 truncate rounded-control border border-line bg-surface px-2 text-lg font-bold text-ink">
+						<select data-area-picker value={feed?.area ?? ""} onChange={(e) => {
+								wantedPost.current = null;
+								void load(e.target.value);
+							}} className="min-h-11 min-w-0 flex-1 truncate rounded-control border border-line bg-surface px-2 text-lg font-bold text-ink">
 							{!feed && <option value="">Loading…</option>}
 							{feed?.areas.map((a) => (
 								<option key={a} value={a}>

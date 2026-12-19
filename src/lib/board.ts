@@ -1,6 +1,6 @@
 import "server-only";
 
-import { loadAreas, matchArea } from "@/lib/areas";
+import { loadAreas, matchArea, normalise } from "@/lib/areas";
 import { SAMPLE_POSTS } from "@/lib/board-samples";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -279,11 +279,109 @@ function checkKey(key: unknown): string {
 	return key;
 }
 
-export async function addPost(input: { area: unknown; kind: unknown; body: unknown }, session: string): Promise<void> {
+export async function addPost(input: { area: unknown; kind: unknown; body: unknown }, session: string): Promise<{ id: string; area: string; body: string }> {
 	const area = await resolveArea(String(input.area ?? ""));
 	if (!area) throw new BoardError("Pick an area first.");
 	const body = cleanText(input.body, 500);
-	await store().addPost({ area, kind: input.kind === "ask" ? "ask" : "share", body, session });
+	const post = await store().addPost({ area, kind: input.kind === "ask" ? "ask" : "share", body, session });
+	return { id: post.id, area, body };
+}
+
+// ---- posting from chat: same rules as the Post button, and the replies are fixed text so they stay clear in Pidgin too.
+
+const PIDGIN = /\b(wetin|abeg|dey|una|wan|fit|na|sef|abi|pikin|don|never|no be|make i|make we|i go|we go|put am|how far)\b/i;
+const YES = /^\s*(oya|yes o|yes|yeah|yep|yea|ok|okay|sure|go ahead|do am|post am|post it|post this|abeg post|na so|correct|confirm(ed)?)\b/i;
+const NO = /\b(no|don't|dont|wait|change|not)\b/i;
+
+export type ChatPost = { posted: boolean; reply: string; data: Record<string, unknown> };
+
+/**
+ * A post asked for in chat ("post on the Tanke board: ..."). Posts at once when the area is one the
+ * person named and the text is their own words as typed; otherwise shows the post and asks
+ * "Post this?" first, and posts on their yes.
+ */
+export async function postFromChat(input: { area?: string; text: string; kind?: string }, ctx: { session: string; origin: string; said: string; lastUser: string; lastAssistant: string }): Promise<ChatPost> {
+	const pidgin = PIDGIN.test(ctx.lastUser) || PIDGIN.test(input.text) || /Make I post am\?/.test(ctx.lastAssistant);
+	const stop = (reply: string, why: string): ChatPost => ({ posted: false, reply, data: { ok: false, posted: false, message: why } });
+	const said = ` ${normalise(ctx.said)} `;
+
+	// The area must be one the person named themselves, never a guess.
+	const area = input.area?.trim() ? await resolveArea(input.area) : null;
+	const named = Boolean(area) && (said.includes(` ${normalise(area!)} `) || said.includes(` ${normalise(input.area!)} `));
+	if (!area || !named) {
+		return stop(
+			pidgin ? "Which area board you want make I put am? Like Tanke, Gaa Akanbi or Fate." : "Which area's board should I post it on? For example Tanke, Gaa Akanbi or Fate.",
+			"No area named. The person has been asked which area.",
+		);
+	}
+
+	const shownText = /:\n\n"([\s\S]+)"\n\n(?:Make I post am\? \()?Post this\?/.exec(ctx.lastAssistant)?.[1];
+	const yes = YES.test(ctx.lastUser) && !NO.test(ctx.lastUser);
+	let body: string;
+	try {
+		// Also refuse when the message asking for the post carries a contact detail, even if it was left out of the text passed in.
+		if (CONTACT.test(ctx.lastUser)) throw new BoardError("contact");
+		// A yes to "Post this?" posts exactly the words that were shown, whatever text comes in this time.
+		body = cleanText((yes && shownText) || input.text, 500);
+	} catch (err) {
+		if (!(err instanceof BoardError)) throw err;
+		const contact = CONTACT.test(String(input.text)) || CONTACT.test(ctx.lastUser);
+		return stop(
+			contact
+				? pidgin
+					? "I no fit post am. Phone number, email, link or handle no dey allowed for the board, and private message no dey. Send am again without am, I go post am."
+					: "I can't post that. Board posts can't include phone numbers, emails, links or handles, and the board has no private messages. Send it again without them and I'll post it."
+				: pidgin
+					? "The post too short or too long. Tell me wetin you want make I put for the board (3 to 500 letters)."
+					: "That post is too short or too long. Tell me what you want on the board (3 to 500 characters).",
+			contact ? "Refused: contact details are not allowed on the board." : err.message,
+		);
+	}
+
+	// Clear = their own words exactly as typed, coming after they asked for the board ("post on the Tanke board: ..."),
+	// more than a couple of words, and not the request itself or only a topic ("something about the road"). Anything else is shown first.
+	const text = normalise(body);
+	const at = said.indexOf(` ${text} `);
+	const clear = text.split(" ").length >= 3 && at >= 0 && !/\bboard\b/.test(text) && /\bboard\b/.test(said.slice(0, at + 1)) && !/ about( the)? $/.test(said.slice(0, at + 1));
+	const shown = Boolean(shownText) && normalise(shownText!) === text;
+	if (!clear && !(shown && yes)) {
+		return stop(
+			pidgin
+				? `Na this one I go put for ${area} board as "Resident":\n\n"${body}"\n\nMake I post am? (Post this?)`
+				: `Here is the post for the ${area} board, shown as "Resident":\n\n"${body}"\n\nPost this?`,
+			"Not posted yet. The person has been shown the post and asked to confirm. When they say yes, call post_to_board again with the same area and text.",
+		);
+	}
+
+	const link = `${ctx.origin}/board?area=${encodeURIComponent(area)}`;
+	try {
+		// The same words already on this board (a repeated "yes", a retry): point to that post instead of posting twice.
+		const twin = (await store().posts(area)).find((p) => normalise(p.body) === text);
+		if (twin) {
+			const twinLink = `${link}&post=${twin.id}`;
+			return {
+				posted: false,
+				reply: pidgin ? `That post don dey for ${area} board already, so I no post am again. See am here: ${twinLink}` : `That post is already on the ${area} board, so I haven't posted it again. See it here: ${twinLink}`,
+				data: { ok: true, posted: false, area, link: twinLink, message: "Already on the board." },
+			};
+		}
+		const kind = input.kind === "ask" || (input.kind !== "share" && body.endsWith("?")) ? "ask" : "share";
+		const post = await addPost({ area, kind, body }, ctx.session);
+		const postLink = `${link}&post=${post.id}`;
+		return {
+			posted: true,
+			reply: pidgin
+				? `I don put am for ${area} board as "Resident":\n\n"${body}"\n\nSee am here: ${postLink}\nAnybody fit flag post make ward officer check am. Private message no dey for the board.`
+				: `Posted on the ${area} board as "Resident":\n\n"${body}"\n\nSee it here: ${postLink}\nAnyone can flag a post for a ward officer to review. The board has no private messages.`,
+			data: { ok: true, posted: true, area, link: postLink },
+		};
+	} catch (err) {
+		if (!tablesMissing(err)) throw err;
+		return stop(
+			pidgin ? `Posting for the board never dey on yet. You fit still read the board here: ${link}` : `Posting to the board isn't switched on yet. You can still read the board here: ${link}`,
+			"Board posts are not switched on yet.",
+		);
+	}
 }
 
 export async function likeCard(key: unknown, session: string): Promise<void> {
@@ -332,6 +430,6 @@ export async function boardSummary(areaText: string, origin: string): Promise<Re
 		counts: { resident_posts: count(["post"]), open_reports: count(["report"]), fixed_reports: count(["fix"]), for_sale: count(["buysell"]), jobs: count(["job"]), weekend_gigs: count(["gig"]), event_halls: count(["hall"]) },
 		latest: feed.cards.slice(0, 3).map((c) => ({ kind: c.tag, text: c.text, sample: c.isSample })),
 		message:
-			"Say in one or two short sentences what is on this area's board (the counts, and one or two of the latest items; say which are sample), then give the link. To post, like, comment or flag, they open the board and use the Post button there: you can't post for them. The board has no private messages and no phone numbers; never offer to connect people.",
+			"Say in one or two short sentences what is on this area's board (the counts, and one or two of the latest items; say which are sample), then give the link. To post for them, call post_to_board with the area and their exact words. Liking, commenting and flagging happen on the board page. The board has no private messages and no phone numbers; never offer to connect people.",
 	};
 }

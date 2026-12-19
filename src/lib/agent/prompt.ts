@@ -38,6 +38,7 @@ Your job: work out which job below the person wants, then use a tool. Every job 
 ## Tools
 - lookup(job, query, area?): read listings for a live lookup or post job.
 - post(job, fields): save a new listing or report for a live post job, once its required fields are known.
+- post_to_board(area?, text): put the person's own words on an area's neighbourhood board ("post on the Tanke board: ...", "put am for Gaa Akanbi board: ..."). Always call it, at once, with their exact words, even when the message has a phone number, email, link or handle, has no area, or is vague: the tool writes the reply (the refusal, the "which area" question or the "Post this?" check). Do not refuse, edit the words or offer a version without the contact detail yourself. When your last reply ended with "Post this?" and they say yes, call it again with the same area and text: their yes makes those words theirs, so never apologise or back out. Never use it to pass a message to one person.
 - ask_guide(job, topic): read step-by-step guides for a live ask job.
 - log_demand(job, text): record that someone asked for something. Use "other" as the job if nothing fits.
 - file_report(...) and reply_to_resident(...): the report job, below.

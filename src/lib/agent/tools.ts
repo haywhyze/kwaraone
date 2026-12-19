@@ -7,7 +7,7 @@ import { lookupFare } from "@/lib/fares";
 import { findHealthPlaces } from "@/lib/health";
 import { healthCheck } from "@/lib/healthcheck";
 import { findWorshipPlaces } from "@/lib/worship";
-import { boardSummary } from "@/lib/board";
+import { boardSummary, postFromChat } from "@/lib/board";
 import { findNearby, isNearbyJob } from "@/lib/nearby";
 import { findOffices } from "@/lib/offices";
 import { lookupMotorPark } from "@/lib/motorpark";
@@ -83,6 +83,20 @@ export const TOOLS: Anthropic.Tool[] = [
 		},
 	},
 	{
+		name: "post_to_board",
+		description:
+			"Post a resident's message on one area's neighbourhood board, shown as \"Resident\" (\"post on the Tanke board: water truck is at the junction now\", \"put am for Gaa Akanbi board: ...\"). Call it straight away, without asking or refusing first, even if the message has a phone number or email: the tool itself asks which area, shows an unclear post for a \"Post this?\" check, and refuses phone numbers, emails, links and handles. When the person says yes to \"Post this?\", call it again with the same area and text.",
+		input_schema: {
+			type: "object",
+			properties: {
+				area: { type: "string", description: "The area the person named, in their words. Leave it out if they named none; never guess one." },
+				text: { type: "string", description: "The post: the person's own words exactly as typed (the part after \"post on the X board:\"), not reworded, corrected or translated. If they only said what it should be about, write one short plain post from their words; the tool shows it to them first." },
+				kind: { type: "string", enum: ["ask", "share"], description: "ask for a question to neighbours, share for news." },
+			},
+			required: ["text"],
+		},
+	},
+	{
 		name: "log_demand",
 		description:
 			"Record that someone asked for something: for coming-soon jobs, and whenever a tool found no data. Use job 'other' if nothing in the list fits.",
@@ -132,6 +146,7 @@ const PostInput = z.object({
 });
 const AskGuideInput = z.object({ job: jobId, topic: shortText });
 const HealthCheckInput = z.object({ symptoms: shortText, area: z.string().trim().max(100).optional() });
+const BoardPostInput = z.object({ area: z.string().trim().max(100).optional(), text: z.string().trim().min(1).max(600), kind: z.enum(["ask", "share"]).optional() });
 const LogDemandInput = z.object({ job: z.enum([...JOB_IDS, "other"]), text: shortText });
 
 export type ToolOutcome = { content: string; isError: boolean; usedSample: boolean; finalReply?: string };
@@ -389,6 +404,12 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
 				if (!parsed.success) return invalid(parsed.error);
 				const check = await healthCheck({ ...parsed.data, said: ctx.userText ?? ctx.lastUser });
 				return { ...result(check.data), finalReply: check.reply };
+			}
+			case "post_to_board": {
+				const parsed = BoardPostInput.safeParse(rawInput);
+				if (!parsed.success) return invalid(parsed.error);
+				const done = await postFromChat(parsed.data, { session: ctx.residentSession, origin: ctx.origin, said: ctx.userText ?? ctx.lastUser ?? "", lastUser: ctx.lastUser ?? "", lastAssistant: ctx.lastAssistant ?? "" });
+				return { ...result(done.data), finalReply: done.reply };
 			}
 			case "log_demand": {
 				const parsed = LogDemandInput.safeParse(rawInput);
