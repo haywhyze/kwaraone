@@ -1,0 +1,408 @@
+import "server-only";
+
+import { loadAreas, normalise, findArea, type Area } from "@/lib/areas";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+// Post-and-find jobs built on the harvest pattern (Job 4): a listing is a row in listings with a
+// map pin from its area; a phone number goes to listing_private only if the person typed it, and is
+// returned only to someone searching that job. Posting needs a one-line confirmation first.
+// Each job is a config below: the job board ('jobs'). Buy and sell and rent add their own.
+
+export type ClassifiedResult = { data: Record<string, unknown>; usedSample: boolean };
+export type ClassifiedContext = { residentSession: string; userText: string };
+
+type Field = { key: string; label: string; required: boolean; ask: string };
+type Fields = Record<string, string>;
+
+type Config = {
+	job: string;
+	noun: string;
+	nouns: string;
+	poster: string;
+	posters: string;
+	/** Public fields, in the order they are asked for. Phone is separate and never public. */
+	fields: Field[];
+	titleKey: string;
+	/** Field holding a naira amount: stored as price_min/price_max for "under 300k" searches. */
+	priceKey?: string;
+	priceRequired?: boolean;
+	/** unit for the listings row, e.g. "per year". */
+	priceUnit?: string;
+	/** How far from the place asked about still counts as near. */
+	nearKm: number;
+	/** Everyday words -> one search word. Longer phrases are replaced first. */
+	synonyms: Record<string, string[]>;
+	/** Words that say what kind of request it is, not what's wanted ("work", "rent", "sell"). */
+	generic: string[];
+	/** One line describing a listing, for the confirmation and for results. */
+	describe: (f: Fields, area: string) => string;
+	/** Added after the label line on every reply about this job, posts included (rent: inspect before paying). */
+	reminder?: string;
+	/** Added after the label line on search results only. */
+	searchWarning?: string;
+	resultHint: string;
+};
+
+const COMMON_STOP = `a an the i me my we our you your am is are be dey de don na for in at on to of near around inside
+ilorin kwara any some there get find need want wan looking look search abeg pls please who where which what how
+much and or with this that one person people someone somebody fit go come make e o oh una`.split(/\s+/);
+
+// ---- Job board ----
+
+const JOBS: Config = {
+	job: "jobs",
+	noun: "job",
+	nouns: "jobs",
+	poster: "employer",
+	posters: "employers",
+	fields: [
+		{ key: "title", label: "Job title", required: true, ask: "the job (e.g. sales girl, driver)" },
+		{ key: "employer", label: "Employer", required: true, ask: "the employer or shop name" },
+		{ key: "area", label: "Area", required: true, ask: "where the work is" },
+		{ key: "pay", label: "Pay", required: false, ask: "the pay" },
+		{ key: "how_to_apply", label: "How to apply", required: true, ask: "how people should apply (e.g. walk in and ask for the manager)" },
+	],
+	titleKey: "title",
+	priceKey: "pay",
+	nearKm: 20,
+	synonyms: {
+		sales: ["sales girl", "sales boy", "salesgirl", "salesboy", "sales person", "salesperson", "sales rep", "sales attendant", "shop attendant", "shop girl", "shop boy", "sales"],
+		driver: ["driver", "driving", "drive"],
+		teacher: ["teacher", "teaching", "lesson teacher", "tutor"],
+		cook: ["cook", "chef", "caterer", "cooking"],
+		cashier: ["cashier", "pos attendant", "pos operator"],
+		security: ["security guard", "security", "gateman", "gate man", "guard", "watchman", "night guard"],
+		cleaner: ["cleaner", "cleaning", "housekeeper"],
+		nanny: ["nanny", "house help", "househelp", "maid"],
+		rider: ["dispatch rider", "delivery rider", "dispatch", "delivery", "rider"],
+		apprentice: ["apprentice", "apprenticeship", "learn work", "learn handwork"],
+		tailor: ["tailor", "tailoring", "fashion designer", "sewing"],
+		receptionist: ["receptionist", "front desk"],
+		farmhand: ["farm hand", "farmhand", "farm work", "farm labourer", "farm labour", "labourer", "farm"],
+	},
+	generic: ["work", "job", "jobs", "vacancy", "vacancies", "opening", "openings", "hiring", "employ", "employment", "hire", "staff", "worker", "workers", "available", "shop", "business", "company"],
+	describe: (f, area) => `${f.title} at ${f.employer}, ${area}${f.pay ? `, pay ${f.pay}` : ""}. How to apply: ${f.how_to_apply}`,
+	searchWarning: "Never pay money to apply for a job or to get one.",
+	resultHint: "For each: job, employer, area, pay if given, how to apply, and phone only if given. End with the say line word for word; don't add your own warning.",
+};
+
+const CONFIGS: Record<string, Config> = { jobs: JOBS };
+
+export function isClassified(job: string): boolean {
+	return job in CONFIGS;
+}
+
+// ---- Helpers ----
+
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
+
+/** "₦40,000 a month" -> 40000, "300k" -> 300000, "1.2m" -> 1200000. */
+export function parseNaira(text: string | undefined): number | null {
+	if (!text) return null;
+	const m = text.replace(/,/g, "").match(/(\d+(?:\.\d+)?)\s*(k|m|million|thousand)?\b/i);
+	if (!m) return null;
+	const mult = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 }[m[2]?.toLowerCase() ?? ""] ?? 1;
+	const n = Number(m[1]) * mult;
+	return n > 0 ? Math.round(n) : null;
+}
+
+/** "under 300k", "below ₦50,000", "not more than 200k", "max 1m" -> the amount. */
+function maxPrice(text: string): number | null {
+	const m = text.replace(/,/g, "").match(/\b(?:under|below|less than|not more than|no more than|max(?:imum)?|within|budget(?: of| is)?|at most)\s*₦?\s*(\d+(?:\.\d+)?\s*(?:k|m|million|thousand)?)/i);
+	return m ? parseNaira(m[1]) : null;
+}
+
+/** "30000 per month" -> "₦30,000 per month": an amount at the start is written in naira. */
+function nairaText(text: string): string {
+	const m = text.match(/^\s*(?:₦|n|ngn)?\s*(\d[\d,]*(?:\.\d+)?\s*(?:k|m|million|thousand)?)\b(?:\s*naira)?/i);
+	const n = m ? parseNaira(m[1]) : null;
+	return m && n ? `${naira(n)}${text.slice(m[0].length)}` : text;
+}
+
+const PHONE = /(?:\+?234|0)[\s-]?[789][01](?:[\s-]?\d){8}/g;
+
+/** Take phone numbers out of free text; keep one only if it appears in the person's own messages. */
+function pullPhones(fields: Fields, userText: string): { fields: Fields; phone: string | null; dropped: boolean } {
+	const found: string[] = [];
+	const clean = Object.fromEntries(
+		Object.entries(fields).map(([k, v]) => [
+			k,
+			k === "phone"
+				? v
+				: v
+						.replace(PHONE, (p) => {
+							found.push(p);
+							return "";
+						})
+						.replace(/\s{2,}/g, " ")
+						.replace(/[\s,;:]+$/, "")
+						.trim(),
+		]),
+	);
+	if (clean.phone) found.unshift(clean.phone);
+	delete clean.phone;
+	const typed = userText.replace(/\D/g, "");
+	const keep = found.map((p) => p.replace(/[^\d+]/g, "")).find((d) => d.replace(/\D/g, "").length >= 10 && typed.includes(d.replace(/\D/g, "")));
+	return { fields: clean, phone: keep ?? null, dropped: found.length > 0 && !keep };
+}
+
+function metres(a: { lat: number | null; lng: number | null }, b: { lat: number | null; lng: number | null }): number {
+	if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) return Number.POSITIVE_INFINITY;
+	const rad = Math.PI / 180;
+	const x = (b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+	const y = (b.lat - a.lat) * rad;
+	return Math.sqrt(x * x + y * y) * 6_371_000;
+}
+
+const ILORIN: Area = { name: "Ilorin", lga: null, lat: null, lng: null, kind: "area", aliases: [] };
+
+/** The place a search names, "Ilorin" as the centre of the Ilorin areas, or null. */
+function findPlace(text: string, areas: Area[]): Area | null {
+	const area = findArea(text, areas);
+	if (area) return area;
+	if (!/\bilorin\b/i.test(text)) return null;
+	const pts = areas.filter((a) => a.lga?.startsWith("Ilorin") && a.lat != null && a.lng != null);
+	return { ...ILORIN, lat: pts.reduce((s, a) => s + a.lat!, 0) / pts.length, lng: pts.reduce((s, a) => s + a.lng!, 0) / pts.length };
+}
+
+/** Search words: synonyms folded to one word, plurals trimmed, area names and filler dropped. */
+function searchWords(text: string, cfg: Config, areas: Area[]): string[] {
+	let t = ` ${normalise(text)} `;
+	const pairs = Object.entries(cfg.synonyms)
+		.flatMap(([word, list]) => list.map((v) => [normalise(v), word] as const))
+		.sort((a, b) => b[0].length - a[0].length);
+	for (const [v, word] of pairs) t = t.replaceAll(` ${v} `, ` ${word} `);
+	const drop = new Set([...COMMON_STOP, ...cfg.generic, ...areas.flatMap((a) => [a.name, ...a.aliases].flatMap((n) => normalise(n).split(" ")))]);
+	return [...new Set(t.split(" ").map((w) => (w.length > 3 && w.endsWith("s") && !(w in cfg.synonyms) ? w.slice(0, -1) : w)))].filter(
+		(w) => w.length > 1 && !/^\d+k?$/.test(w) && !drop.has(w),
+	);
+}
+
+function labelLine(cfg: Config, rows: { is_sample: boolean; observed_on: string | null }[]): string {
+	const latest = (rs: typeof rows) => rs.map((r) => r.observed_on ?? "").sort().at(-1) || "undated";
+	const samples = rows.filter((r) => r.is_sample);
+	const others = rows.filter((r) => !r.is_sample);
+	let line: string;
+	if (!others.length) line = `${samples.length === 1 ? `This is a sample ${cfg.noun}` : `These are sample ${cfg.nouns}`}, not real ${cfg.posters}' (source: sample, written ${latest(samples)}).`;
+	else if (!samples.length) line = `Posted by the ${others.length === 1 ? cfg.poster : cfg.posters} on KwaraOne, latest on ${latest(others)}; KwaraOne has not checked ${others.length === 1 ? "it" : "them"}.`;
+	else
+		line = `${cap(cfg.nouns)} marked (sample) are sample data, not real ${cfg.posters}' (written ${latest(samples)}); the others were posted by ${cfg.posters} on KwaraOne, latest on ${latest(others)}, and KwaraOne has not checked them.`;
+	return [line, cfg.searchWarning, cfg.reminder].filter(Boolean).join("\n");
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+async function logDemand(job: string, text: string) {
+	const { error } = await createSupabaseAdminClient().from("demand").insert({ job, text: text.slice(0, 500) });
+	if (error) console.error(`${job}: log demand failed`, error.message);
+}
+
+// ---- Post ----
+
+export async function postClassified(job: string, raw: Fields, confirmed: boolean, ctx: ClassifiedContext): Promise<ClassifiedResult> {
+	const cfg = CONFIGS[job]!;
+	const extra = cfg.reminder ? { say: cfg.reminder } : {};
+	const trimmed = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, String(v ?? "").trim().slice(0, 300)]).filter(([, v]) => v));
+	const { fields, phone, dropped } = pullPhones(trimmed, ctx.userText);
+
+	const missing = cfg.fields.filter((f) => f.required && !fields[f.key]).map((f) => f.ask);
+	if (missing.length) return { data: { ok: false, message: `Missing ${missing.join(", ")}. Ask one short question for what's missing. Never ask for a phone number.`, ...extra }, usedSample: false };
+
+	const areas = await loadAreas();
+	const area = findArea(fields.area!, areas);
+	if (!area) return { data: { ok: false, message: `"${fields.area}" isn't a place KwaraOne knows yet. Ask for the nearest area or junction.`, ...extra }, usedSample: false };
+
+	const price = cfg.priceKey ? parseNaira(fields[cfg.priceKey]) : null;
+	if (cfg.priceKey && cfg.priceRequired && !price) {
+		return { data: { ok: false, message: `Ask for ${cfg.fields.find((f) => f.key === cfg.priceKey)!.ask} as an amount in naira.`, ...extra }, usedSample: false };
+	}
+	const pub: Fields = Object.fromEntries(
+		cfg.fields.filter((f) => fields[f.key] && f.key !== "area").map((f) => [f.key, f.key === cfg.priceKey ? nairaText(fields[f.key]!) : fields[f.key]!]),
+	);
+	const pinned = area.lat != null;
+	const where = pinned ? "on the KwaraOne map" : `in KwaraOne search (no map pin: KwaraOne has no location for ${area.name} yet)`;
+	const summary = `${cfg.describe({ ...pub, ...(price && cfg.priceKey && cfg.priceRequired ? { [cfg.priceKey]: naira(price) } : {}) }, area.name)}${phone ? `, phone ${phone}` : ""}`;
+
+	if (!confirmed) {
+		return {
+			data: {
+				ok: false,
+				message: `Not posted yet. Confirm in one line first: "I'll post this: ${summary}. It will show ${where}${phone ? `, and the phone only to people searching ${cfg.nouns}` : ""}. Shall I go ahead?" Then call post again with confirmed: true.`,
+				...(dropped ? { phone_note: "A phone number was left out: only a number they typed themselves is kept." } : {}),
+				...extra,
+			},
+			usedSample: false,
+		};
+	}
+
+	// One post per confirmation: the model sometimes sends the same confirmed post twice in one
+	// turn (parallel tool calls), or again on the next turn.
+	const key = `${ctx.residentSession}|${job}|${summary}`;
+	const pending = inFlight.get(key);
+	if (pending) return pending;
+	const run = insertListing(cfg, job, pub, area, price, phone, summary, where, ctx);
+	inFlight.set(key, run);
+	try {
+		return await run;
+	} finally {
+		inFlight.delete(key);
+	}
+}
+
+const inFlight = new Map<string, Promise<ClassifiedResult>>();
+
+async function insertListing(
+	cfg: Config,
+	job: string,
+	pub: Fields,
+	area: Area,
+	price: number | null,
+	phone: string | null,
+	summary: string,
+	where: string,
+	ctx: ClassifiedContext,
+): Promise<ClassifiedResult> {
+	const extra = cfg.reminder ? { say: cfg.reminder } : {};
+	const db = createSupabaseAdminClient();
+	const title = cap(pub[cfg.titleKey] ?? cfg.noun).slice(0, 120);
+	const { data: recent } = await db
+		.from("listings")
+		.select("id, attrs, listing_private!inner(poster_session)")
+		.eq("job", job)
+		.eq("title", title)
+		.eq("area", area.name)
+		.eq("listing_private.poster_session", ctx.residentSession)
+		.gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
+		.limit(5);
+	if ((recent ?? []).some((r) => JSON.stringify(r.attrs) === JSON.stringify(pub))) {
+		return { data: { ok: true, posted: summary, already_posted: true, message: `Already posted a moment ago; don't post it again. Say it shows ${where}.`, ...extra }, usedSample: false };
+	}
+	const { data, error } = await db
+		.from("listings")
+		.insert({
+			job,
+			title,
+			area: area.name,
+			lat: area.lat,
+			lng: area.lng,
+			price_min: price,
+			price_max: price,
+			unit: price ? (cfg.priceUnit ?? null) : null,
+			attrs: pub,
+			source: `Posted by the ${cfg.poster} on KwaraOne`,
+			observed_on: today(),
+			is_sample: false,
+		})
+		.select("id")
+		.single();
+	if (error) throw error;
+	const { error: privErr } = await db.from("listing_private").insert({ listing_id: data.id, phone, poster_session: ctx.residentSession });
+	if (privErr) console.error(`${job}: private row failed`, privErr.message);
+	return {
+		data: {
+			ok: true,
+			posted: summary,
+			on_map: area.lat != null,
+			phone_saved: Boolean(phone),
+			message: `Posted. Say it now shows ${where} and people searching ${cfg.nouns} will find it.`,
+			...extra,
+		},
+		usedSample: false,
+	};
+}
+
+// ---- Search ----
+
+type Row = {
+	id: string;
+	title: string;
+	area: string | null;
+	lat: number | null;
+	lng: number | null;
+	price_min: number | null;
+	attrs: Fields;
+	observed_on: string | null;
+	created_at: string;
+	is_sample: boolean;
+};
+
+export async function findClassified(job: string, input: { query: string; area?: string }): Promise<ClassifiedResult> {
+	const cfg = CONFIGS[job]!;
+	const asked = [input.query, input.area].filter(Boolean).join(" near ");
+	const areas = await loadAreas();
+	const words = searchWords(input.query, cfg, areas);
+	const ceiling = maxPrice(input.query);
+
+	const db = createSupabaseAdminClient();
+	const { data, error } = await db
+		.from("listings")
+		.select("id, title, area, lat, lng, price_min, attrs, observed_on, created_at, is_sample")
+		.eq("job", job)
+		.order("created_at", { ascending: false })
+		.limit(200);
+	if (error) throw error;
+	const all = (data ?? []) as Row[];
+
+	const text = (r: Row) => ` ${searchWords([r.title, ...Object.values(r.attrs ?? {})].join(" "), cfg, []).join(" ")} `;
+	const scored = all
+		.map((r) => ({ r, score: words.filter((w) => text(r).includes(` ${w} `)).length }))
+		.filter((x) => !words.length || x.score > 0)
+		.filter((x) => !ceiling || (x.r.price_min != null && x.r.price_min <= ceiling));
+	const scoreOf = new Map(scored.map((x) => [x.r.id, x.score]));
+	let rows = scored.map((x) => x.r);
+
+	const what = words.length ? words.join(" ") : cfg.nouns;
+	const none = async (message: string) => {
+		await logDemand(job, asked);
+		return { data: { ok: true, found: false, demand_logged: true, message: `${message} Say so plainly. Demand is already logged; don't call log_demand.`, ...(cfg.reminder ? { say: cfg.reminder } : {}) }, usedSample: false };
+	};
+	if (!rows.length) return none(`No ${what} listed${ceiling ? ` at or under ${naira(ceiling)}` : ""} yet.`);
+
+	const place = findPlace([input.area, input.query].filter(Boolean).join(" "), areas);
+	let note: string | undefined;
+	if (input.area && !place) note = `KwaraOne doesn't know "${input.area}" yet, so these are all matching ${cfg.nouns}, newest first.`;
+	if (place) {
+		const isNear = (r: Row) => r.area === place.name || metres(place, r) <= cfg.nearKm * 1000 || (place.name === "Ilorin" && r.lat == null);
+		const near = rows.filter(isNear);
+		if (near.length) rows = near;
+		else note = `Nothing matching within ${cfg.nearKm} km of ${place.name}. These are the nearest elsewhere; say that first.`;
+	}
+	// Best match first, then nearest, then newest (rows arrive newest first and the sort is stable).
+	rows = [...rows].sort((a, b) => scoreOf.get(b.id)! - scoreOf.get(a.id)! || (place ? metres(place, a) - metres(place, b) : 0));
+	// The same listing posted twice shows once.
+	const seen = new Set<string>();
+	const shown = rows
+		.filter((r) => {
+			const k = JSON.stringify([r.title, r.area, r.attrs]);
+			return !seen.has(k) && seen.add(k);
+		})
+		.slice(0, 5);
+
+	// Phones: only for these listings, and only because this is a search of this job.
+	const { data: priv } = await db.from("listing_private").select("listing_id, phone").in("listing_id", shown.map((r) => r.id)).not("phone", "is", null);
+	const phones = new Map((priv ?? []).map((p) => [p.listing_id as string, p.phone as string]));
+
+	return {
+		data: {
+			ok: true,
+			found: true,
+			near: place?.name ?? null,
+			...(ceiling ? { at_or_under: naira(ceiling) } : {}),
+			...(note ? { note } : {}),
+			listings: shown.map((r) => ({
+				...r.attrs,
+				...(cfg.priceKey && r.attrs?.[cfg.priceKey] ? { [cfg.priceKey]: nairaText(r.attrs[cfg.priceKey]) } : {}),
+				...(cfg.priceKey && r.price_min != null && cfg.priceRequired ? { [cfg.priceKey]: naira(r.price_min) } : {}),
+				area: r.area,
+				distance: place && place.name !== "Ilorin" && r.area !== place.name && Number.isFinite(metres(place, r)) ? `about ${Math.max(1, Math.round(metres(place, r) / 1000))} km from ${place.name}` : null,
+				phone: phones.get(r.id) ?? null,
+				posted: r.observed_on,
+				is_sample: r.is_sample,
+			})),
+			say: labelLine(cfg, shown),
+			message: cfg.resultHint,
+		},
+		usedSample: shown.some((r) => r.is_sample),
+	};
+}

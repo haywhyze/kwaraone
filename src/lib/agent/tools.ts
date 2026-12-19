@@ -9,6 +9,7 @@ import { lookupPrice } from "@/lib/prices";
 import { findHarvest, postHarvest } from "@/lib/harvest";
 import { askGuide as askHowtoGuide } from "@/lib/guides";
 import { lookupTracker } from "@/lib/tracker";
+import { findClassified, isClassified, postClassified } from "@/lib/classifieds";
 import { JOB_IDS, getJob, isLive, type Job } from "@/lib/jobs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -146,6 +147,10 @@ async function lookup(input: z.infer<typeof LookupInput>, ctx: ReportContext): P
 		const fare = await lookupFare(input);
 		return result(fare.data, fare.usedSample);
 	}
+	if (isClassified(job.id)) {
+		const found = await findClassified(job.id, input);
+		return result(found.data, found.usedSample);
+	}
 	if (job.id === "tracker") {
 		const found = await lookupTracker(input, ctx.origin);
 		return result(found.data, found.usedSample);
@@ -184,6 +189,11 @@ async function post(input: z.infer<typeof PostInput>, ctx: ReportContext): Promi
 	if (job.id === "harvest") {
 		const confirmed = Boolean(input.confirmed) || saidYesToPost(ctx.lastAssistant ?? "", ctx.lastUser ?? "");
 		const posted = await postHarvest(input.fields, confirmed, { residentSession: ctx.residentSession, userText: ctx.userText ?? "" });
+		return result(posted.data, posted.usedSample);
+	}
+	if (isClassified(job.id)) {
+		const confirmed = Boolean(input.confirmed) || saidYesToPost(ctx.lastAssistant ?? "", ctx.lastUser ?? "");
+		const posted = await postClassified(job.id, input.fields, confirmed, { residentSession: ctx.residentSession, userText: ctx.userText ?? "" });
 		return result(posted.data, posted.usedSample);
 	}
 	if (job.id === "report") return refuse("Reports go through file_report, not post.");
