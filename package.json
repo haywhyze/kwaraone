@@ -17,6 +17,7 @@
 		"places:test": "node --no-warnings scripts/places-test.ts",
 		"roads:build": "node --no-warnings scripts/roads/build.ts",
 		"roads:test": "node --no-warnings scripts/roads/build.ts --check && node --no-warnings scripts/roads/test.ts",
+		"inbox:test": "node --no-warnings --test scripts/inbox-test.ts",
 		"chat-store:test": "node --no-warnings --test scripts/chat-store-test.ts",
 		"triage:test": "node --no-warnings --test scripts/triage-test.ts",
 		"routes:test": "node --no-warnings scripts/routes-test.ts",
