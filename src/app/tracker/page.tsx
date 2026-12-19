@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InboxBell } from "@/components/inbox";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "@/components/ui";
 
@@ -175,6 +176,9 @@ export default function TrackerPage() {
 				</Link>
 				<span className="text-sm text-neutral-400">/</span>
 				<h1 className="text-[15px] font-semibold text-neutral-900">Report tracker</h1>
+				<nav aria-label="Main" className="ml-auto">
+					<InboxBell />
+				</nav>
 			</header>
 
 			<main className="mx-auto w-full max-w-md space-y-4 px-4 py-5">

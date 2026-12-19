@@ -58,7 +58,8 @@ const KIND: Record<InboxKind, { label: string; icon: string }> = {
 
 const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export function InboxBell() {
+/** `compact` shows the bell alone, for headers that already hold two text links. */
+export function InboxBell({ compact = false }: { compact?: boolean }) {
 	const [items, setItems] = useState<InboxItem[]>([]);
 	const [topics, setTopics] = useState<string[]>([]);
 	const [failed, setFailed] = useState(false);
@@ -110,7 +111,7 @@ export function InboxBell() {
 						</span>
 					)}
 				</span>
-				Updates
+				{!compact && "Updates"}
 			</button>
 
 			<Sheet open={open} onClose={() => setOpen(false)} title="Updates" note="Your reports, bookings and board posts. Read marks stay on this phone.">
