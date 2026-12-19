@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GROUPS, JOBS, isLive } from "@/lib/jobs";
 import { sendChat, type ChatMessage } from "@/lib/chat-client";
 import { ManageLink } from "@/components/manage-link";
+import { AppHeader, Card, HeaderLink, SampleTag } from "@/components/ui";
 
 const SUGGESTIONS = [
 	"There's a big pothole on Tanke road",
@@ -30,8 +31,9 @@ export default function Home() {
 		return () => clearTimeout(t);
 	}, [busy]);
 
+	// Follow the conversation down; the welcome screen stays at the top.
 	useEffect(() => {
-		endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+		if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
 	}, [messages]);
 
 	function updateLast(change: (m: ChatMessage) => ChatMessage) {
@@ -81,44 +83,36 @@ export default function Home() {
 	}
 
 	return (
-		<div className="flex min-h-dvh flex-col bg-neutral-50">
-			<header className="sticky top-0 z-10 flex items-center gap-2 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur">
-				<div aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700 text-sm font-bold text-white">
-					K
-				</div>
-				<div className="flex flex-col leading-tight">
-					<span className="text-lg font-bold tracking-tight text-green-800">KwaraOne</span>
-					<span className="text-[11px] whitespace-nowrap text-neutral-500" title="Jobs live now, and jobs coming soon">
+		<div className="flex min-h-dvh flex-col bg-paper">
+			<AppHeader
+				sticky
+				subtitle={
+					<span className="text-xs whitespace-nowrap text-ink-3" title="Jobs live now, and jobs coming soon">
 						{LIVE_COUNT} live · {JOBS.length - LIVE_COUNT} soon
 					</span>
-				</div>
-				<Link
-					href="/map"
-					className="ml-auto flex items-center gap-1.5 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 active:bg-neutral-100"
-				>
+				}
+			>
+				<HeaderLink href="/map">
 					<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
 						<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
 						<circle cx="12" cy="11" r="2.2" />
 					</svg>
 					Map
-				</Link>
-				<Link
-					href="/tracker"
-					className="flex items-center gap-1.5 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 active:bg-neutral-100"
-				>
+				</HeaderLink>
+				<HeaderLink href="/tracker">
 					<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
 						<path d="M5 20V10M12 20V4M19 20v-7" />
 					</svg>
 					Tracker
-				</Link>
+				</HeaderLink>
 				<ManageLink />
-			</header>
+			</AppHeader>
 
-			<main className="mx-auto w-full max-w-md flex-1 px-4 pt-5 pb-28">
+			<main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-28">
 				{messages.length === 0 ? (
 					<Welcome onPick={send} disabled={busy} />
 				) : (
-					<p className="text-sm text-neutral-500">Ask me anything about getting things done in Kwara</p>
+					<p className="text-sm text-ink-3">Ask me anything about getting things done in Kwara</p>
 				)}
 
 				<ol className="mt-4 flex flex-col gap-3" aria-live="polite">
@@ -127,32 +121,28 @@ export default function Home() {
 							<div
 								className={
 									m.role === "user"
-										? "max-w-[85%] rounded-2xl rounded-br-md bg-green-700 px-4 py-2.5 text-[15px] leading-snug text-white"
-										: `max-w-[90%] rounded-2xl rounded-bl-md border px-4 py-2.5 text-[15px] leading-snug ${
-												m.error ? "border-red-200 bg-red-50 text-red-800" : "border-neutral-200 bg-white text-neutral-900"
+										? "max-w-[85%] rounded-bubble rounded-br-tag bg-accent px-4 py-2.5 text-base leading-normal text-white"
+										: `max-w-[92%] rounded-bubble rounded-bl-tag px-4 py-3 text-base leading-relaxed ${
+												m.error ? "bg-danger-soft text-danger" : "bg-surface text-ink shadow-card"
 											}`
 								}
 							>
-								{m.sample && (
-									<span className="mb-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800">
-										sample
-									</span>
-								)}
+								{m.sample && <SampleTag className="mb-1.5" />}
 								{m.content ? (
 									<p className="whitespace-pre-wrap break-words">{linkify(m.content)}</p>
 								) : (
-									<span className="inline-flex items-center gap-1 py-1" aria-label="KwaraOne is typing">
+									<span className="inline-flex items-center gap-1 py-1.5" aria-label="KwaraOne is typing">
 										<Dot delay="0ms" />
 										<Dot delay="150ms" />
 										<Dot delay="300ms" />
-										{slow && i === messages.length - 1 && <span className="ml-2 text-sm text-neutral-500">Still checking…</span>}
+										{slow && i === messages.length - 1 && <span className="ml-2 text-sm text-ink-3">Still checking…</span>}
 									</span>
 								)}
 								{m.error && i === messages.length - 1 && !busy && (
 									<button
 										type="button"
 										onClick={retry}
-										className="mt-2 rounded-full border border-red-300 bg-white px-3 py-1.5 text-sm font-semibold text-red-800 active:bg-red-50"
+										className="mt-3 flex h-11 items-center rounded-control bg-surface px-4 text-base font-semibold text-danger shadow-card active:bg-danger-soft"
 									>
 										Try again
 									</button>
@@ -165,7 +155,7 @@ export default function Home() {
 			</main>
 
 			<form
-				className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+				className="fixed inset-x-0 bottom-0 border-t border-line bg-surface px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
 				onSubmit={(e) => {
 					e.preventDefault();
 					void send(input);
@@ -183,13 +173,13 @@ export default function Home() {
 						autoComplete="off"
 						enterKeyHint="send"
 						maxLength={2000}
-						className="h-12 min-w-0 flex-1 rounded-full border border-neutral-300 bg-neutral-50 px-4 text-[16px] outline-none focus:border-green-700 focus:bg-white"
+						className="h-12 min-w-0 flex-1 rounded-control border border-transparent bg-sunken px-4 text-base text-ink outline-none placeholder:text-ink-3 focus:border-accent focus:bg-surface"
 					/>
 					<button
 						type="submit"
 						disabled={busy || !input.trim()}
 						aria-label="Send"
-						className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-700 text-white transition-opacity disabled:opacity-40"
+						className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-accent text-white transition-opacity active:bg-accent-strong disabled:opacity-40"
 					>
 						<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
 							<path d="M5 12h14M13 6l6 6-6 6" />
@@ -202,51 +192,57 @@ export default function Home() {
 }
 
 function Dot({ delay }: { delay: string }) {
-	return <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: delay }} />;
+	return <span className="h-2 w-2 animate-bounce rounded-full bg-ink-3" style={{ animationDelay: delay }} />;
 }
 
 function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
 	return (
 		<section>
-			<h1 className="text-2xl font-bold tracking-tight text-green-800">KwaraOne</h1>
-			<p className="mt-1 text-[15px] leading-snug text-neutral-700">Ask me anything about getting things done in Kwara</p>
+			<h1 className="text-2xl font-bold tracking-tight text-ink">KwaraOne</h1>
+			<p className="mt-1 text-base leading-normal text-ink-2">Ask me anything about getting things done in Kwara</p>
 
-			<div className="mt-4 flex flex-wrap gap-2">
+			<Card className="mt-5 divide-y divide-line overflow-hidden">
 				{SUGGESTIONS.map((s) => (
 					<button
 						key={s}
 						type="button"
 						disabled={disabled}
 						onClick={() => onPick(s)}
-						className="rounded-full border border-green-700/30 bg-white px-3 py-2 text-left text-sm text-green-900 active:bg-green-50 disabled:opacity-50"
+						className="flex min-h-13 w-full items-center gap-3 px-4 py-3 text-left text-base leading-snug text-ink active:bg-accent-soft disabled:opacity-50"
 					>
-						{s}
+						<span className="flex-1">{s}</span>
+						<svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+							<path d="M5 12h14M13 6l6 6-6 6" />
+						</svg>
 					</button>
 				))}
-			</div>
+			</Card>
 
-			<div className="mt-5 divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+			<Card className="mt-8 divide-y divide-line overflow-hidden">
 				{GROUPS.map((group) => {
 					const jobs = JOBS.filter((j) => j.group === group.id);
 					const live = jobs.filter(isLive);
 					const soon = jobs.filter((j) => !isLive(j));
 					return (
-						<div key={group.id} className="px-4 py-3">
-							<p className="text-sm font-semibold text-neutral-900">{group.title}</p>
+						<div key={group.id} className="px-4 pt-3.5 pb-2">
+							<p className="text-base font-semibold text-ink">{group.title}</p>
 							{live.length > 0 && (
-								<ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-green-800">
+								<ul className="mt-1.5 space-y-1 text-base text-ink">
 									{live.map((j) => (
-										<li key={j.id}>{j.title}</li>
+										<li key={j.id} className="flex items-baseline gap-2.5">
+											<span aria-hidden className="h-2 w-2 shrink-0 -translate-y-px rounded-full bg-accent" />
+											{j.title}
+										</li>
 									))}
 								</ul>
 							)}
 							{soon.length > 0 && (
-								<details className="group mt-1">
-									<summary className="cursor-pointer list-none py-1 text-sm text-neutral-500 select-none">
+								<details className="group mt-0.5">
+									<summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-ink-3 select-none [&::-webkit-details-marker]:hidden">
 										<span className="group-open:hidden">Coming soon ({soon.length}) ▸</span>
 										<span className="hidden group-open:inline">Coming soon ({soon.length}) ▾</span>
 									</summary>
-									<ul className="mt-1 space-y-0.5 text-sm text-neutral-600">
+									<ul className="mb-2 space-y-1 text-sm text-ink-2">
 										{soon.map((j) => (
 											<li key={j.id}>{j.title}</li>
 										))}
@@ -256,12 +252,12 @@ function Welcome({ onPick, disabled }: { onPick: (text: string) => void; disable
 						</div>
 					);
 				})}
-			</div>
-			<p className="mt-3 flex gap-4 text-sm">
-				<Link href="/demand" className="text-green-800 underline">
+			</Card>
+			<p className="mt-3 flex gap-5 text-base">
+				<Link href="/demand" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">
 					What people ask for
 				</Link>
-				<Link href="/tracker" className="text-green-800 underline">
+				<Link href="/tracker" className="flex min-h-11 items-center text-accent-strong underline underline-offset-2">
 					Report tracker
 				</Link>
 			</p>
@@ -276,7 +272,7 @@ function linkify(text: string) {
 		if (i % 2 === 0) return part;
 		const path = part.replace(/^https?:\/\/[^/]+/i, "");
 		return (
-			<Link key={i} href={path} className="font-medium underline">
+			<Link key={i} href={path} className="font-medium underline underline-offset-2">
 				{part}
 			</Link>
 		);

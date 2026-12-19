@@ -6,11 +6,15 @@ import Link from "next/link";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { JOBS, getJob } from "@/lib/jobs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { SampleTag } from "@/components/ui";
 
 const ILORIN: [number, number] = [8.488, 4.568];
 
 // One colour per job, by its place in the registry, so a job keeps its colour as pins come and go.
-const PALETTE = ["#dc2626", "#2563eb", "#d97706", "#16a34a", "#9333ea", "#0891b2", "#db2777", "#65a30d", "#4f46e5", "#ea580c"];
+// Ten hues at a similar, slightly muted strength, so the map reads as one set rather than a riot.
+const PALETTE = ["#b8433b", "#3a6fb4", "#b47d22", "#2f7d4f", "#7a55a6", "#2a8591", "#b1517d", "#6c862b", "#4c55a4", "#bf642c"];
+const SAMPLE_EDGE = "#8a5a12";
+const INK = "#2a302c";
 function jobColour(job: string): string {
 	const i = JOBS.findIndex((j) => j.id === job);
 	return PALETTE[(i < 0 ? 0 : i) % PALETTE.length]!;
@@ -173,7 +177,7 @@ export default function MapView() {
 
 	return (
 		<div className="relative flex min-h-0 flex-1 flex-col">
-			<div className="z-[1000] flex gap-2 overflow-x-auto border-b border-neutral-200 bg-white px-4 py-2 [scrollbar-width:none]" role="toolbar" aria-label="Filter by job">
+			<div className="z-[1000] flex gap-2 overflow-x-auto border-b border-line bg-surface px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="toolbar" aria-label="Filter by job">
 				<Chip label="All" count={pins.length} active={!activeFilter} onClick={() => setFilter(null)} />
 				{jobs.map((id) => (
 					<Chip
@@ -197,7 +201,7 @@ export default function MapView() {
 					<FitToFilter filter={activeFilter} pins={shown} />
 					<ZoomWatch onZoom={setZoom} />
 					{placed.map(({ pin, at, from }) =>
-						from ? <Polyline key={`line-${pin.id}`} positions={[from, at]} pathOptions={{ color: "#525252", weight: 1, opacity: 0.5 }} interactive={false} /> : null,
+						from ? <Polyline key={`line-${pin.id}`} positions={[from, at]} pathOptions={{ color: INK, weight: 1, opacity: 0.4 }} interactive={false} /> : null,
 					)}
 					{placed.map(({ pin, at }) => (
 						<CircleMarker
@@ -206,34 +210,30 @@ export default function MapView() {
 							radius={pin.count && pin.count > 1 ? Math.min(9 + pin.count * 2, 20) : 9}
 							pathOptions={
 								pin.is_sample
-									? { color: "#b45309", weight: 2, dashArray: "3 3", fillColor: jobColour(pin.job), fillOpacity: 0.6 }
+									? { color: SAMPLE_EDGE, weight: 2, dashArray: "3 3", fillColor: jobColour(pin.job), fillOpacity: 0.55 }
 									: { color: "#fff", weight: 2, fillColor: jobColour(pin.job), fillOpacity: 0.9 }
 							}
 						>
 							{pin.count && pin.count > 1 ? (
-								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-[11px] !font-bold !text-white !shadow-none before:!hidden">
+								<Tooltip permanent direction="center" className="!m-0 !border-0 !bg-transparent !p-0 !text-xs !font-bold !text-white !shadow-none before:!hidden">
 									{pin.count}
 								</Tooltip>
 							) : null}
 							<Popup>
-								<div className="min-w-40 space-y-0.5 text-[13px] leading-snug [&_p]:!m-0">
-									{pin.is_sample && (
-										<span className="mb-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
-											sample
-										</span>
-									)}
-									<p className="font-semibold text-neutral-900">{pin.title}</p>
-									<p className="text-neutral-600">{pin.area ?? "Area not given"}</p>
-									<p className="text-neutral-500">{formatDate(pin)}</p>
+								<div className="min-w-44 space-y-0.5 pr-4 text-sm leading-snug [&_p]:!m-0">
+									{pin.is_sample && <SampleTag className="mb-1" />}
+									<p className="text-base leading-snug font-semibold text-ink">{pin.title}</p>
+									<p className="text-ink-2">{pin.area ?? "Area not given"}</p>
+									<p className="text-ink-3">{formatDate(pin)}</p>
 									{pin.code && (
-										<p className="text-neutral-700">
+										<p className="text-ink-2">
 											{pin.count} {pin.count === 1 ? "report" : "reports"} ·{" "}
-											<Link href={`/r/${pin.code}`} className="font-medium text-green-800 underline">
+											<Link href={`/r/${pin.code}`} className="font-semibold !text-accent-strong underline underline-offset-2">
 												{pin.code}
 											</Link>
 										</p>
 									)}
-									<p className="mt-1 flex items-center gap-1.5 text-neutral-500">
+									<p className="!mt-1.5 flex items-center gap-1.5 text-ink-3">
 										<span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: jobColour(pin.job) }} />
 										{getJob(pin.job)?.title ?? pin.job}
 									</p>
@@ -244,21 +244,21 @@ export default function MapView() {
 				</MapContainer>
 
 				<div className="pointer-events-none absolute top-3 right-3 left-14 z-[1000] flex flex-col items-end gap-2">
-					<span className="flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-sm">
-						<span aria-hidden className={`h-2 w-2 rounded-full ${live ? "bg-green-600" : "bg-neutral-400"}`} />
+					<span className="flex items-center gap-1.5 rounded-control bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-2 shadow-float">
+						<span aria-hidden className={`h-2 w-2 rounded-full ${live ? "bg-accent" : "bg-ink-3"}`} />
 						{live ? "Live" : "Connecting…"}
 					</span>
 					{shown.some((p) => p.is_sample) && (
-						<span className="flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-amber-900 shadow-sm">
-							<span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-amber-700" />
+						<span className="flex items-center gap-1.5 rounded-control bg-surface px-2.5 py-1.5 text-sm font-medium text-sample-ink shadow-float">
+							<span aria-hidden className="h-3 w-3 rounded-full border-2 border-dashed border-sample-ink" />
 							Dashed = sample data
 						</span>
 					)}
 					{status === "ready" && pins.length === 0 && (
-						<span className="rounded-lg bg-white/95 px-3 py-2 text-sm text-neutral-700 shadow-sm">No pins yet. New ones appear here as they come in.</span>
+						<span className="rounded-control bg-surface px-3 py-2.5 text-base text-ink-2 shadow-float">No pins yet. New ones appear here as they come in.</span>
 					)}
 					{status === "error" && (
-						<span className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 shadow-sm">Couldn&apos;t load pins. Check your connection and reload.</span>
+						<span className="rounded-control bg-danger-soft px-3 py-2.5 text-base text-danger shadow-float" role="alert">Couldn&apos;t load pins. Check your connection and reload.</span>
 					)}
 				</div>
 			</div>
@@ -272,13 +272,13 @@ function Chip({ label, count, active, colour, onClick }: { label: string; count:
 			type="button"
 			aria-pressed={active}
 			onClick={onClick}
-			className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap ${
-				active ? "border-green-700 bg-green-700 text-white" : "border-neutral-300 bg-white text-neutral-800 active:bg-neutral-100"
+			className={`flex h-11 shrink-0 items-center gap-2 rounded-control px-3 text-sm font-medium whitespace-nowrap ${
+				active ? "bg-ink text-white" : "bg-sunken text-ink active:bg-line"
 			}`}
 		>
 			{colour && <span aria-hidden className="h-2.5 w-2.5 rounded-full ring-1 ring-white" style={{ background: colour }} />}
 			{label}
-			<span className={active ? "text-white/80" : "text-neutral-400"}>{count}</span>
+			<span className={`font-normal tabular-nums ${active ? "text-white/75" : "text-ink-3"}`}>{count}</span>
 		</button>
 	);
 }

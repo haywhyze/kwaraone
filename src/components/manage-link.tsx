@@ -20,7 +20,7 @@ export function ManageLink() {
 	return (
 		<Link
 			href={`/manage/${encodeURIComponent(miniapp)}`}
-			className="rounded-full border border-green-700/30 px-3 py-1.5 text-sm font-medium text-green-800 active:bg-green-50"
+			className="flex h-11 items-center rounded-control bg-accent-soft px-3 text-sm font-medium text-accent-strong active:bg-line"
 		>
 			Manage
 		</Link>
