@@ -13,6 +13,8 @@ import { MAX_VOICE_SECONDS } from "@/lib/yoruba";
 import { Answer } from "@/components/answer";
 import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
+import { ChatBar, ChatsSheet, LongChatNotice, RecentChats, ServicesSheet, useThreads } from "@/components/chat-nav";
+import { SUGGEST_NEW_AT, carryOver, codesIn, saveThread, visibleCount, type Thread } from "@/lib/chat-store";
 
 // What the chat shows in place of a photo of a letter. The photo itself is never kept.
 const LETTER_PHOTO = "Photo of a letter";
@@ -42,6 +44,43 @@ export default function Home() {
 		setReview(true);
 	});
 	const blocked = busy || media.preparing || !!note.stage;
+	// Past chats live on this device. The open chat is saved under its id after each reply.
+	const threads = useThreads();
+	const threadId = useRef("");
+	const [sheet, setSheet] = useState<"services" | "chats" | null>(null);
+	useEffect(() => {
+		if (busy || !messages.length) return;
+		if (!threadId.current) threadId.current = crypto.randomUUID();
+		saveThread(threadId.current, messages);
+	}, [messages, busy]);
+
+	/** A fresh chat. With carry, report and request codes KwaraOne gave in this chat come along. */
+	function newChat(carry = false) {
+		if (blocked) return;
+		player.stop();
+		threadId.current = "";
+		mapDraft.current = null;
+		setMessages(carry ? carryOver(codesIn(messages), location.origin) : []);
+		setInput("");
+		setReview(false);
+		setSheet(null);
+	}
+
+	function openThread(thread: Thread) {
+		if (blocked) return;
+		player.stop();
+		threadId.current = thread.id;
+		setMessages(thread.messages);
+		setSheet(null);
+	}
+
+	/** A service picked from the list: its example goes in the message box of the chat that is open. */
+	function pickService(text: string) {
+		if (note.error) note.cancel();
+		setInput(text);
+		setSheet(null);
+		requestAnimationFrame(() => inputRef.current?.focus());
+	}
 	// Two pins may share a landmark. Carry the exact selection once, in
 	// this tab only. The passenger reviews the names and decides to send.
 	useEffect(() => {
@@ -243,6 +282,7 @@ export default function Home() {
 				<HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>
 				<ManageLink />
 			</AppHeader>
+			{!welcome && <ChatBar onServices={() => setSheet("services")} onChats={() => setSheet("chats")} onNew={() => newChat()} disabled={blocked} />}
 
 			<main ref={threadRef} aria-label="KwaraOne chat" className={welcome ? "mx-auto max-w-6xl px-3 pt-4 sm:px-8 sm:pt-8" : "min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
 				{welcome && <Invitation />}
@@ -251,6 +291,7 @@ export default function Home() {
 						<FollowedReports />
 						<ol className="flex flex-col gap-4" aria-live="polite">
 							{messages.map((m, i) => {
+								if (m.hidden) return null;
 								const preview = m.role === "user" ? messages[i + 1]?.preview : undefined;
 								return (
 									<li key={i} className={m.role === "user" ? "message-in flex justify-end" : "message-in flex justify-start"}>
@@ -321,6 +362,7 @@ export default function Home() {
 								);
 							})}
 						</ol>
+						{!busy && visibleCount(messages) >= SUGGEST_NEW_AT && <LongChatNotice codes={codesIn(messages)} onNew={() => newChat(true)} disabled={blocked} />}
 					</div>
 				)}
 			</main>
@@ -517,6 +559,7 @@ export default function Home() {
 			{welcome && (
 				<div className="mx-auto w-[calc(100%-2rem)] max-w-3xl pt-1 sm:w-[calc(100%-6rem)]">
 					<FollowedReports />
+					<RecentChats threads={threads} onOpen={openThread} onAll={() => setSheet("chats")} disabled={blocked} />
 					<Suggestions
 						disabled={blocked || review}
 						onPick={(text) => {
@@ -528,6 +571,8 @@ export default function Home() {
 					/>
 				</div>
 			)}
+			<ServicesSheet open={sheet === "services"} onClose={() => setSheet(null)} onPick={pickService} />
+			<ChatsSheet open={sheet === "chats"} onClose={() => setSheet(null)} threads={threads} onOpen={openThread} onNew={() => newChat()} disabled={blocked} />
 		</div>
 	);
 }
