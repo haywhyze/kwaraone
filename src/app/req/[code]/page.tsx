@@ -1,5 +1,6 @@
 "use client";
 
+import { InboxBell } from "@/components/inbox";
 import { VerifiedBadge } from "@/components/sign-in";
 import { splitReview } from "@/lib/auth/types";
 import Link from "next/link";
@@ -57,7 +58,9 @@ export default function RequestPage() {
 	const { request: r, provider } = page;
 	return (
 		<div className="min-h-dvh bg-paper">
-			<AppHeader subtitle={<span className="text-xs text-ink-3">Request details</span>} />
+			<AppHeader subtitle={<span className="text-xs text-ink-3">Request details</span>}>
+				<InboxBell />
+			</AppHeader>
 			<main className="mx-auto w-full max-w-xl px-4 pt-6 pb-10">
 				<Card className="overflow-hidden p-4 sm:p-6">
 					<div className="flex flex-wrap items-center justify-between gap-2">

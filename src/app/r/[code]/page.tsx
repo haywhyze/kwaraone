@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InboxBell } from "@/components/inbox";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useReport } from "@/lib/use-report";
@@ -64,6 +65,7 @@ export default function ReportPage() {
 			<AppHeader subtitle={<span className="text-xs text-ink-3">Report details</span>}>
 				<HeaderLink href={`/r/${r.code}/present`}>Present</HeaderLink>
 				<HeaderLink href="/">Chat</HeaderLink>
+				<InboxBell compact />
 			</AppHeader>
 			<main className="mx-auto w-full max-w-xl px-4 pt-5 pb-10 sm:pt-8 lg:max-w-5xl lg:px-8">
 				{error && (

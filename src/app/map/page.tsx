@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { InboxBell } from "@/components/inbox";
 import { AppHeader, HeaderLink } from "@/components/ui";
 
 // Leaflet reads `window` when imported, so the map only loads in the browser.
@@ -18,6 +19,7 @@ export default function MapPage() {
 		<div className="flex h-dvh flex-col bg-paper">
 			<AppHeader title="Map">
 				<HeaderLink href="/">Chat</HeaderLink>
+				<InboxBell />
 			</AppHeader>
 			<MapView />
 		</div>

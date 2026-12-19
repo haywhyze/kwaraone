@@ -13,6 +13,7 @@ import { MAX_VOICE_SECONDS } from "@/lib/yoruba";
 import { Answer } from "@/components/answer";
 import { junctionLabel } from "@/lib/junction-names";
 import { AppHeader, HeaderLink, SampleTag } from "@/components/ui";
+import { InboxBell } from "@/components/inbox";
 import { ChatBar, ChatsSheet, LongChatNotice, RecentChats, ServicesSheet, useThreads } from "@/components/chat-nav";
 import { SUGGEST_NEW_AT, carryOver, codesIn, saveThread, visibleCount, type Thread } from "@/lib/chat-store";
 
@@ -280,6 +281,7 @@ export default function Home() {
 			<AppHeader subtitle={<span className="text-xs whitespace-nowrap text-ink-3">{yoruba ? "Yorùbá" : "English or Pidgin"}</span>}>
 				<HeaderLink href="/map" icon="map">Map</HeaderLink>
 				<HeaderLink href="/tracker" icon="tracker">Tracker</HeaderLink>
+				<InboxBell />
 				<ManageLink />
 			</AppHeader>
 			{!welcome && <ChatBar onServices={() => setSheet("services")} onChats={() => setSheet("chats")} onNew={() => newChat()} disabled={blocked} />}

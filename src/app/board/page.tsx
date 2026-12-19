@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InboxBell } from "@/components/inbox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AccountButton, SignInSheet, VerifiedBadge } from "@/components/sign-in";
 import { Logo, SampleTag } from "@/components/ui";
@@ -218,6 +219,7 @@ export default function BoardPage() {
 							))}
 						</select>
 					</label>
+					<InboxBell />
 					<AccountButton onSignIn={() => setSignIn({ reason: "Sign in to post, comment and review as yourself." })} />
 				</div>
 			</header>
