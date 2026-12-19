@@ -58,8 +58,8 @@ const KIND: Record<InboxKind, { label: string; icon: string }> = {
 
 const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-/** `compact` shows the bell alone, for headers that already hold two text links. */
-export function InboxBell({ compact = false }: { compact?: boolean }) {
+/** On phones the bell and its count stand alone, to keep the top bar clear; the word shows from tablet width up. */
+export function InboxBell() {
 	const [items, setItems] = useState<InboxItem[]>([]);
 	const [topics, setTopics] = useState<string[]>([]);
 	const [failed, setFailed] = useState(false);
@@ -99,7 +99,7 @@ export function InboxBell({ compact = false }: { compact?: boolean }) {
 					void load();
 				}}
 				aria-label={unread ? `Updates, ${unread} unread` : "Updates"}
-				className="relative inline-flex min-h-[48px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-control px-[4px] text-xs font-semibold text-accent-strong hover:bg-sunken active:bg-line @xl:flex-row @xl:gap-2 @xl:px-4 @xl:text-base"
+				className="relative inline-flex min-h-11 min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-control px-[4px] text-xs font-semibold text-accent-strong hover:bg-sunken active:bg-line @xl:flex-row @xl:gap-2 @xl:px-4 @xl:text-base"
 			>
 				<span className="relative">
 					<svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -111,7 +111,7 @@ export function InboxBell({ compact = false }: { compact?: boolean }) {
 						</span>
 					)}
 				</span>
-				{!compact && "Updates"}
+				<span className="hidden sm:inline">Updates</span>
 			</button>
 
 			<Sheet open={open} onClose={() => setOpen(false)} title="Updates" note="Your reports, bookings and board posts. Read marks stay on this phone.">
