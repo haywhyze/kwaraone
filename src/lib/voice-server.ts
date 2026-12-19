@@ -65,7 +65,7 @@ export async function transcribe(wav: Uint8Array, signal: AbortSignal) {
 
 export async function speak(input: string, signal: AbortSignal) {
 	const res = await call("audio/speech", {
-		model: "google/gemini-3.8-flash-tts", voice: process.env.GEMINI_VOICE?.trim() || "Kore",
+		model: "google/gemini-3.8-flash-tts", voice: process.env.GEMINI_VOICE?.trim() || "Achird",
 		input, instructions, response_format: "wav",
 	}, signal);
 	if (!res.body || !/^(audio\/|application\/octet-stream)/i.test(res.headers.get("content-type") ?? "")) throw Error("No audio");

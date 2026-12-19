@@ -63,7 +63,7 @@ With voice enabled, tap **Speak Yorùbá** on HTTPS or localhost. Record up to 2
 The [voice endpoint](src/app/api/voice/route.ts) sends audio to Gemini 3.8 Flash via OpenRouter. Gemini 3.8 Flash TTS reads a short version of the reply. The app keeps recordings out of storage. A submitted report still follows the usual public reporting workflow. The full text, sources and dates stay on screen.
 
 - Set a separate server-only `OPENROUTER_VOICE_API_KEY` in the ignored local environment or as a Worker secret. Without it the microphone stays hidden and typed chat still works. Use a spending cap for a public demo. The Worker limits voice requests to 12 per minute per IP at each Cloudflare location.
-- The original blind-test voice B is **Kore**. Change `GEMINI_VOICE` in `.env.local` and restart locally, or update [the Worker configuration](wrangler.jsonc) and redeploy. No UI changes are required.
+- The default speaker is **Achird**, voice G in our second blind listening test. Change `GEMINI_VOICE` in `.env.local` and restart locally, or update [the Worker configuration](wrangler.jsonc) and redeploy. No UI changes are required.
 
 ### Verify locally
 

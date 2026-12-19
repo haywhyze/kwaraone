@@ -26,7 +26,7 @@ Snapshot at 05:47. GitHub main `85fa865`, local app and documentation reviewed a
 - [x] Compare five transcription approaches and two listening rounds. Gemini 3.8 Flash with local context scored best on five clips. It still confused medicine with a gown and missed a time constraint.
 - [x] Connect [Gemini voice](../README.md#yoruba-voice) to resident chat with provisional voice B (Kore). Verify editable transcripts, playback, cancel and denied microphone access in Chrome at 360px. The Tanke pothole rehearsal used simulated office records. The mixed clinic recording preserved tomorrow morning.
 - [ ] Demonstrate a Yoruba report and mixed-language request on a physical phone. Verify live with a budgeted voice key and fictional demo data.
-- [ ] Review the F–J listening ratings against original B before choosing a speaker. Keep test recordings and credentials private.
+- [x] Choose **G (Achird)** after the second listening round. F was Sulafat, H was Zephyr, I was Aoede and J was Algieba. The original B was Kore.
 
 ### 2 · Government reporting
 
